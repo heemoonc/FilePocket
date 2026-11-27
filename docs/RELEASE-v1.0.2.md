@@ -17,3 +17,7 @@ FilePocket-v1.0.2-build36.apk uses the same release signing key as official v1.0
 Build, unit/static checks, version/package and signing verification are performed before publishing. New-install and on-device language-switch GUI validation remain pending; automated tests are not device verification.
 
 [English user guide](USER_GUIDE.md) · [한국어 사용 설명서](USER_GUIDE.ko.md)
+
+## Post-install device check
+
+Language selection, activity relaunch and the Korean manual link were subsequently verified on the current Korean-language tablet. See the [device validation report](VALIDATION-v1.0.2.md) for evidence and limits.

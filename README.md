@@ -41,7 +41,7 @@ WebDAV connects to the HTTPS server you specify. Passwords you choose to save ar
 - ZIP files: up to 256 MiB; 20,000 entries including intermediate folders; each extracted file up to 512 MiB; total extraction up to 1 GiB. Additional path and metadata bounds apply.
 - Whole ZIP extraction only. No opening files directly inside ZIP, selected extraction, encrypted ZIP, 7z/RAR or all legacy filename encodings.
 - Failed/cancelled extraction removes its newly created incomplete folder when possible. Provider failures may prevent cleanup; the remaining folder is reported.
-- Previous development builds were tested on one tablet in full, split and floating windows. Build36 language-default changes have build/unit/static validation; a new installation and device GUI validation are pending. Other Android/OEM versions, TalkBack, maximum system font size, actual SAF ZIP extraction and near-limit archives need further testing.
+- Previous development builds were tested on one tablet in full, split and floating windows. Build36 language defaults and switching were verified on the current Korean-language tablet, including activity relaunch and the Korean user-guide link; see the [device validation report](docs/VALIDATION-v1.0.2.md). This does not cover all GUI or file-operation scenarios. Other Android/OEM versions, TalkBack, maximum system font size, actual SAF ZIP extraction and near-limit archives need further testing.
 
 ## Build
 

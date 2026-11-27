@@ -1,6 +1,8 @@
 # 파일포켓 · FilePocket
 
-[English](README.md) · [사용 설명서](docs/USER_GUIDE.ko.md)
+[English](README.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
+
+**앱 언어 변경:** 사이드바 하단 톱니바퀴 → **Settings → Language / 한국어 → 한국어**. v1.0.1/build35부터 지원하며 선택한 언어는 다음 실행에도 유지됩니다.
 
 Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿의 두 창 탐색, 로컬 파일 작업, HTTPS WebDAV, TXT/Markdown 및 ZIP 내장 보기를 제공합니다.
 

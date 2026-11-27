@@ -4,7 +4,7 @@ An Android file manager built with **Kotlin and Jetpack Compose**. Browse local 
 
 **Android 8.0+ · v1.0.1 / build35 · English by default · 한국어 지원**
 
-[Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [User guide](docs/USER_GUIDE.md) · [한국어](README.ko.md)
+[Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
 
 ## Install
 

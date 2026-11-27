@@ -25,25 +25,25 @@ import androidx.compose.ui.window.DialogProperties
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(filename, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        BrowserAction("ZIP 닫기", BrowserSymbol.Close, enabled = !state.extracting) { state.close() }
+                        BrowserAction(appText("ZIP 닫기"), BrowserSymbol.Close, enabled = !state.extracting) { state.close() }
                     }
                     HorizontalDivider()
                     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        BrowserAction("ZIP 상위 폴더", BrowserSymbol.Up, enabled = state.folder.isNotEmpty() && !state.extracting) { state.up() }
-                        Text(if (state.folder.isEmpty()) "ZIP 내부" else state.folder, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text("${state.visible.size}개", Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodySmall)
+                        BrowserAction(appText("ZIP 상위 폴더"), BrowserSymbol.Up, enabled = state.folder.isNotEmpty() && !state.extracting) { state.up() }
+                        Text(if (state.folder.isEmpty()) appText("ZIP 내부") else state.folder, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(appText("{0}개", state.visible.size), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodySmall)
                     }
                     HorizontalDivider()
                     when {
-                        state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(); Text("ZIP 내용을 읽는 중…", Modifier.padding(16.dp)) } }
+                        state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(); Text(appText("ZIP 내용을 읽는 중…"), Modifier.padding(16.dp)) } }
                         state.archive != null -> LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-                            if (state.visible.isEmpty()) item { Text("빈 폴더입니다.", Modifier.padding(16.dp)) }
+                            if (state.visible.isEmpty()) item { Text(appText("빈 폴더입니다."), Modifier.padding(16.dp)) }
                             items(state.visible, key = { it.path }) { item ->
                                 Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(enabled = item.directory && !state.extracting) { state.enter(item.path) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     FileGlyph(item.directory, item.path.substringAfterLast('/'))
                                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                         Text(item.path.substringAfterLast('/'), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                        Text(if (item.directory) "폴더" else zipSize(item.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(if (item.directory) appText("폴더") else zipSize(item.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     if (item.directory) BrowserIcon(BrowserSymbol.ChevronRight)
                                 }
@@ -56,22 +56,22 @@ import androidx.compose.ui.window.DialogProperties
                     if (state.extracting) LinearProgressIndicator(Modifier.fillMaxWidth())
                     HorizontalDivider()
                     FlowRow(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (state.extracting) TextButton(onClick = state::cancel, modifier = Modifier.heightIn(min = 48.dp)) { Text("압축 풀기 취소") }
-                        else Button(enabled = state.archive != null && !state.loading, onClick = { choose = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("압축 풀기") }
+                        if (state.extracting) TextButton(onClick = state::cancel, modifier = Modifier.heightIn(min = 48.dp)) { Text(appText("압축 풀기 취소")) }
+                        else Button(enabled = state.archive != null && !state.loading, onClick = { choose = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(appText("압축 풀기")) }
                     }
                 }
             }
         }
     }
-    if (choose) AlertDialog(onDismissRequest = { choose = false }, title = { Text("압축을 풀 위치") },
-        text = { Text("ZIP 전체를 새 폴더에 풉니다. 같은 이름의 폴더가 있으면 번호를 붙입니다.\n\n저장 위치: ${destination ?: "다른 위치를 선택해 주세요"}") },
-        confirmButton = { TextButton(onClick = { choose = false; pickDestination() }) { Text("다른 위치 선택") } },
-        dismissButton = { TextButton(enabled = destination != null, onClick = { choose = false; extractHere() }) { Text("이 폴더에 풀기") } })
+    if (choose) AlertDialog(onDismissRequest = { choose = false }, title = { Text(appText("압축을 풀 위치")) },
+        text = { Text(appText("ZIP 전체를 새 폴더에 풉니다. 같은 이름의 폴더가 있으면 번호를 붙입니다.\n\n저장 위치: {0}", destination ?: appText("다른 위치를 선택해 주세요"))) },
+        confirmButton = { TextButton(onClick = { choose = false; pickDestination() }) { Text(appText("다른 위치 선택")) } },
+        dismissButton = { TextButton(enabled = destination != null, onClick = { choose = false; extractHere() }) { Text(appText("이 폴더에 풀기")) } })
 }
 
 private fun zipSize(bytes: Long): String = when {
     bytes >= 1024L * 1024 * 1024 -> "%.1f GiB".format(bytes / (1024.0 * 1024 * 1024))
     bytes >= 1024L * 1024 -> "%.1f MiB".format(bytes / (1024.0 * 1024))
     bytes >= 1024 -> "%.1f KiB".format(bytes / 1024.0)
-    else -> "$bytes B"
+    else -> "${bytes} B"
 }

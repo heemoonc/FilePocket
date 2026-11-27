@@ -47,9 +47,9 @@ internal fun Modifier.activateOnTouch(activate: () -> Unit) = composed {
     BasicTextField(value = value, onValueChange = onValueChange, singleLine = true, cursorBrush = SolidColor(colors.primary),
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
         modifier = modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
-            .semantics { contentDescription = "이 폴더에서 검색" }
+            .semantics { contentDescription = appText("이 폴더에서 검색") }
             .border(if (focused) 2.dp else 1.dp, if (focused) colors.primary else colors.outline, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
-        decorationBox = { input -> Box(contentAlignment = Alignment.CenterStart) { if (value.isEmpty()) Text("이 폴더에서 검색", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium); input() } })
+        decorationBox = { input -> Box(contentAlignment = Alignment.CenterStart) { if (value.isEmpty()) Text(appText("이 폴더에서 검색"), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium); input() } })
 }
 
 @Composable internal fun FileGlyph(directory: Boolean, name: String = "", mime: String = "") {

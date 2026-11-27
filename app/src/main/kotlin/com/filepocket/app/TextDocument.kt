@@ -12,14 +12,14 @@ internal object TextDocument {
     fun supports(name: String) = name.substringAfterLast('.', "").lowercase() in setOf("txt", "md", "markdown")
     fun markdown(name: String) = !name.endsWith(".txt", true)
     fun read(input: InputStream, expected: Long? = null): ByteArray {
-        if (expected != null && expected > MAX_BYTES) throw IOException("내장 뷰어는 2 MiB 이하의 문서를 지원합니다.")
+        if (expected != null && expected > MAX_BYTES) throw IOException(appText("내장 뷰어는 2 MiB 이하의 문서를 지원합니다."))
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(8192)
         while (true) {
-            if (Thread.currentThread().isInterrupted) throw IOException("읽기를 취소했습니다.")
+            if (Thread.currentThread().isInterrupted) throw IOException(appText("읽기를 취소했습니다."))
             val count = input.read(buffer)
             if (count < 0) break
-            if (out.size() + count > MAX_BYTES) throw IOException("내장 뷰어는 2 MiB 이하의 문서를 지원합니다.")
+            if (out.size() + count > MAX_BYTES) throw IOException(appText("내장 뷰어는 2 MiB 이하의 문서를 지원합니다."))
             out.write(buffer, 0, count)
         }
         return out.toByteArray()
@@ -34,9 +34,9 @@ internal object TextDocument {
         val encoding = if (requested == "자동") bom?.first ?: "UTF-8" else requested
         val offset = if (bom?.first == encoding) bom.second else 0
         val text = try { strict(encoding, offset) } catch (_: java.nio.charset.CharacterCodingException) {
-            throw IOException("$encoding 인코딩으로 읽을 수 없습니다. 인코딩 메뉴에서 EUC-KR 또는 UTF-16을 선택해 주세요.")
+            throw IOException(appText("{0} 인코딩으로 읽을 수 없습니다. 인코딩 메뉴에서 EUC-KR 또는 UTF-16을 선택해 주세요.", encoding))
         }
-        if (text.any { it == '\u0000' }) throw IOException("텍스트가 아닌 파일이거나 인코딩이 다릅니다. 인코딩을 확인해 주세요.")
+        if (text.any { it == '\u0000' }) throw IOException(appText("텍스트가 아닌 파일이거나 인코딩이 다릅니다. 인코딩을 확인해 주세요."))
         return Decoded(text.replace("\r\n", "\n").replace('\r', '\n'), encoding)
     }
     // Bound each text layout, including documents containing a single very long line.
@@ -103,7 +103,7 @@ internal object MarkdownBlocks {
         while (index < lines.size) {
             val line = lines[index++]
             // Pathological files with hundreds of thousands of tiny blocks stay bounded.
-            if (result.size >= 10000) throw IOException("Markdown 서식이 너무 많습니다. 원문 보기로 읽어 주세요.")
+            if (result.size >= 10000) throw IOException(appText("Markdown 서식이 너무 많습니다. 원문 보기로 읽어 주세요."))
             val trim = line.trimStart()
             val marker = trim.firstOrNull()
             val run = if (marker == '`' || marker == '~') trim.takeWhile { it == marker }.length else 0
@@ -119,11 +119,11 @@ internal object MarkdownBlocks {
             if (header != null && separator != null && header.size == separator.size &&
                 separator.all { it.matches(Regex(":?-{3,}:?")) }) {
                 flush()
-                if (header.size > 32) throw IOException("표의 열이 너무 많습니다. 원문 보기로 읽어 주세요.")
+                if (header.size > 32) throw IOException(appText("표의 열이 너무 많습니다. 원문 보기로 읽어 주세요."))
                 val align = separator.map { when { it.startsWith(":") && it.endsWith(":") -> "center"; it.endsWith(":") -> "right"; else -> "left" } }
                 fun row(values: List<String>, heading: Boolean) {
                     if (result.size >= 10000 || values.any { it.length > 3000 })
-                        throw IOException("표가 너무 큽니다. 원문 보기로 읽어 주세요.")
+                        throw IOException(appText("표가 너무 큽니다. 원문 보기로 읽어 주세요."))
                     result += MarkdownBlock(if (heading) "table_header" else "table_row", "", cells = values.take(header.size) + List(maxOf(0, header.size - values.size)) { "" }, alignments = align, tableId = tableId)
                 }
                 row(header, true)

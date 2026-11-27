@@ -23,15 +23,15 @@ internal data class LocationShortcut(
                 color = if (shortcuts.any { it.selected }) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                 shape = MaterialTheme.shapes.small,
                 modifier = Modifier.size(48.dp).semantics {
-                    contentDescription = "$label 목록 열기"
-                    stateDescription = if (expanded) "펼쳐짐" else "접힘"
+                    contentDescription = appText("{0} 목록 열기", label)
+                    stateDescription = if (expanded) appText("펼쳐짐") else appText("접힘")
                 }) {
                 Box(contentAlignment = androidx.compose.ui.Alignment.Center) { BrowserIcon(symbol) }
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.widthIn(min = 240.dp, max = 360.dp).heightIn(max = 420.dp)) {
             DropdownMenuItem(text = { Text(label, style = MaterialTheme.typography.labelLarge) }, enabled = false, onClick = {})
-            if (shortcuts.isEmpty()) DropdownMenuItem(text = { Text("추가한 항목이 없습니다") }, enabled = false, onClick = {})
+            if (shortcuts.isEmpty()) DropdownMenuItem(text = { Text(appText("추가한 항목이 없습니다")) }, enabled = false, onClick = {})
             shortcuts.forEach { shortcut ->
                 key(shortcut.id) {
                     DropdownMenuItem(text = { Text(shortcut.label) }, leadingIcon = { BrowserIcon(shortcut.symbol) },

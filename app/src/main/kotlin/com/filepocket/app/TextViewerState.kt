@@ -35,7 +35,7 @@ internal class TextViewerState(private val scope: CoroutineScope) {
                 val data = withContext(Dispatchers.IO) { read() }
                 if (token == generation) { bytes = data; decode(token) }
             } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { if (token == generation) error = e.message ?: "문서를 읽을 수 없습니다." }
+            catch (e: Exception) { if (token == generation) error = e.message ?: appText("문서를 읽을 수 없습니다.") }
             finally { if (token == generation) { loading = false; cancelRead = null } }
         }
     }
@@ -60,7 +60,7 @@ internal class TextViewerState(private val scope: CoroutineScope) {
                 previewNotice = result.second.exceptionOrNull()?.message
                 if (previewNotice != null) preview = false }
         } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { if (token == generation) error = e.message ?: "문서를 읽을 수 없습니다." }
+        catch (e: Exception) { if (token == generation) error = e.message ?: appText("문서를 읽을 수 없습니다.") }
     }
     fun close() {
         generation++; job?.cancel(); cancelRead?.invoke(); cancelRead = null; job = null

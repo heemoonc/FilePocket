@@ -30,7 +30,7 @@ internal class ZipViewerState(private val scope: CoroutineScope, private val cac
                 }
                 if (token == generation) { archive = result; temp = null }
             } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { if (token == generation) error = "ZIP을 열 수 없습니다. 암호화·손상 여부와 압축 방식을 확인해 주세요.\n${e.message.orEmpty()}" }
+            catch (e: Exception) { if (token == generation) error = appText("ZIP을 열 수 없습니다. 암호화·손상 여부와 압축 방식을 확인해 주세요.\n{0}", e.message.orEmpty()) }
             finally { temp?.delete(); if (token == generation) { loading = false; cancelRead = null } }
         }
     }
@@ -41,14 +41,14 @@ internal class ZipViewerState(private val scope: CoroutineScope, private val cac
     fun extract(work: (ZipArchive, () -> Unit) -> String) {
         val source = archive ?: return
         if (extracting) return
-        extracting = true; error = null; message = "압축을 푸는 중…"
+        extracting = true; error = null; message = appText("압축을 푸는 중…")
         job = scope.launch {
             try {
                 val context = currentCoroutineContext()
                 val result = withContext(Dispatchers.IO) { work(source) { context.ensureActive() } }
-                message = "압축 풀기 완료: $result"
-            } catch (_: CancellationException) { message = "압축 풀기를 취소했습니다." }
-            catch (e: Exception) { error = e.message ?: "압축을 풀지 못했습니다."; message = null }
+                message = appText("압축 풀기 완료: {0}", result)
+            } catch (_: CancellationException) { message = appText("압축 풀기를 취소했습니다.") }
+            catch (e: Exception) { error = e.message ?: appText("압축을 풀지 못했습니다."); message = null }
             finally { extracting = false }
         }
     }

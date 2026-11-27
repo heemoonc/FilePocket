@@ -15,7 +15,7 @@ internal object DavEndpoint {
         val value = port.trim()
         if (value.isEmpty()) return url.toString()
         val number = value.takeIf { it.all { c -> c in '0'..'9' } }?.toIntOrNull()
-        if (number == null || number !in 1..65535) throw IOException("포트는 1~65535 사이의 숫자로 입력해 주세요.")
+        if (number == null || number !in 1..65535) throw IOException(appText("포트는 1~65535 사이의 숫자로 입력해 주세요."))
         return url.newBuilder().port(number).build().toString()
     }
 }
@@ -23,7 +23,7 @@ internal object DavEndpoint {
 internal object DavProfileCodec {
     private const val LIMIT = 16384
     fun encode(profiles: List<DavProfile>): ByteArray {
-        require(profiles.size <= 100) { "연결은 최대 100개까지 저장할 수 있습니다." }
+        require(profiles.size <= 100) { appText("연결은 최대 100개까지 저장할 수 있습니다.") }
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { out ->
             out.writeInt(1); out.writeInt(profiles.size)

@@ -12,6 +12,9 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 
 class DavClientTest {
+    @org.junit.Before fun useKoreanMessages() { AppText.language = AppLanguage.Korean }
+    @org.junit.After fun restoreDefaultLanguage() { AppText.language = AppLanguage.English }
+
     private val base get() = DavAddress.root("https://files.example/dav/")
     private fun response(href: String, properties: String, status: String = "200 OK") = """<d:response><d:href>$href</d:href><d:propstat><d:prop>$properties</d:prop><d:status>HTTP/1.1 $status</d:status></d:propstat></d:response>"""
     private fun listing(vararg children: String) = """<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">${response("/dav/", "<d:resourcetype><d:collection/></d:resourcetype>")}${children.joinToString("")}</d:multistatus>"""

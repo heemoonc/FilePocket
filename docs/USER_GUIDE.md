@@ -1,0 +1,98 @@
+# FilePocket user guide
+
+[Back to README](../README.md) · [한국어](USER_GUIDE.ko.md)
+
+## 1. Install and update
+
+Download the APK from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases/latest), open it, and confirm installation in Android. Allow installation from your download app when Android asks. Official v1.0.0 and newer APKs share a signing key. Earlier development APKs use a different key; they cannot be updated in place with official releases.
+
+To check a downloaded update from FilePocket, open **Settings → Updates → Choose update APK**. The app checks the package ID, signing certificate and newer version before handing installation to Android. Updates are manual. Installation permission and final approval belong to the Android system.
+
+## 2. Choose language and appearance
+
+First launch is in English. Use the gear at the bottom of the sidebar, then **Language / 한국어** to select English or 한국어. Your choice persists. Switching language preserves open files and pane locations; filenames and content stay unchanged.
+
+In **Settings → Appearance**, choose Light, Dark or System default. Appearance applies immediately and is saved independently of language.
+
+## 3. Access storage
+
+Select **Home** or **Storage**, then **Internal storage**. If access is missing, choose **Allow all files access** and confirm on the Android settings screen. On older Android versions, allow the requested storage permissions.
+
+Alternatively, choose **Connect a folder** and select a folder in Android's document picker. This grants access to that folder and its children without broad storage access. Extra document providers may be available here. Manage grants in **Settings → Permissions**. Revoking a grant does not delete files.
+
+All files access covers shared storage, not other apps' private data or every protected Android directory. An unavailable location may require a new grant or a connected storage device.
+
+## 4. Navigate and use panes
+
+Tap a folder to open it. The toolbar provides Back, Forward, Parent folder and Search. Breadcrumbs let you jump to an ancestor; an overflow entry exposes ancestors that do not fit.
+
+At a window width of at least 900 dp, two panes are visible. Tap within either pane to activate it; sidebar navigation targets the active pane. The active pane has an accent border when both panes are visible. A single visible pane has no accent border.
+
+Use the divider controls to collapse a pane. Restore it using the toolbar button on the corresponding side. On narrower, split-screen or floating windows, use the pane-switch controls to reach the other pane. Widening the window restores the two-pane layout when space permits.
+
+The sidebar can shrink to icons; shortcuts remain available. Favorites are shortcuts, not separate copies of files. Choose **Bookmark current folder** from the file menu to add one. Saved WebDAV profiles store server connection details rather than local-folder permissions.
+
+## 5. Search, filter and sort
+
+- **Search** searches names in the current folder; it is not a recursive whole-storage search.
+- **Filter** limits the current list to photos, videos, music, documents, APKs or other files.
+- **Sort** chooses Name, Modified or Size, then Ascending or Descending. Folders stay first in both directions.
+- **View mode** switches between List and Large icons / Thumbnails. Unsupported or damaged images show a file icon.
+- **Settings → File display** controls dot-prefixed hidden items. Existing selections remain selected when hidden.
+
+Each pane keeps its own navigation, query and sorting state.
+
+## 6. Manage files
+
+Use the checkbox to the left of an item or long-press to select it. Use **Select all** or **Clear selection** as needed. The item's overflow menu exposes relevant actions and Properties.
+
+Choose **Copy** or **Move**, navigate to the destination and choose **Paste here**. With two local panes, use **Copy to other pane** or **Move to other pane**. Move requires permission to delete the source. The destination must support creating items. Name collisions are reported instead of silently overwriting files.
+
+Use the file menu for **New folder** and **Bookmark current folder**. Rename and delete are available when the storage provider permits them. Deletion requires confirmation and does not use a trash folder. Properties shows provider capabilities; some providers do not support every operation.
+
+Keep the app open during file transfers. If an operation partly completes, read the result and check both source and destination before retrying.
+
+## 7. Connect to WebDAV
+
+1. Select **Connect WebDAV** or **New connection** in its menu.
+2. Enter a connection name and final **HTTPS address**, including the desired start path. Use your server's real address; query strings and fragments are unsupported.
+3. Enter a port when needed. A separate port overrides the port in the address. If blank, the address port or HTTPS default 443 is used.
+4. Enter username and password in their own fields. Leave username blank for anonymous access.
+5. Optionally enable **Save connection** and **Save password on this device**.
+6. **Test connection** reports success or failure without navigating or saving. Choose **Save and connect** or **Connect** to open the folder.
+
+Use **Saved connections** to open, edit or remove a profile. Removing a profile does not remove server files. If the password was not saved, enter it again when connecting.
+
+The app verifies HTTPS certificates and does not provide a bypass for untrusted certificates. Authentication, authorization, missing paths, timeouts and server errors are shown separately.
+
+## 8. Transfer WebDAV files
+
+Open a destination local folder in the other pane. Select remote files and choose **Download selected files to other pane**, or Download from a file's menu. To upload, select local files with a connected WebDAV pane on the other side and choose **Upload selected files to WebDAV**.
+
+Folder transfers and remote rename, move and delete are not supported. Creating a remote folder is supported. Cancelling an upload may leave a partial server file; refresh and inspect the remote destination. Concurrent uploads with the same name depend on server support even though existing names are checked first.
+
+## 9. Read TXT and Markdown
+
+Tap a `.txt`, `.md` or `.markdown` file to open the built-in reader. Markdown files offer **Text** and **Markdown** modes. The former shows the original source; the latter renders supported headings, lists, quotes, code, links and tables.
+
+Use **Text − / Text +** for font size and the encoding menu for Auto, UTF-8, EUC-KR, UTF-16LE or UTF-16BE. **Open with another app** is available for local documents. The built-in reader is read-only and supports files up to 2 MiB. HTML is not executed and remote images are not fetched automatically.
+
+## 10. Browse and extract ZIP
+
+Tap a `.zip` file to see a popup listing its contents. Tap folders to browse and use the parent control to go up. Choose **Extract**, then **Extract here** for the offered local destination, or **Choose another location** to use the Android folder picker. For remote ZIPs, first open a local destination in the other pane or choose another location.
+
+The entire archive is extracted into a newly created folder. An existing folder name receives a number; existing files are not overwritten. A progress dialog offers cancellation. Failed/cancelled extraction cleans up its new incomplete folder when possible; read the reported folder name if cleanup fails.
+
+Limits: archive 256 MiB; 20,000 entries including intermediate directories; each extracted file 512 MiB; total extracted content 1 GiB, plus path and metadata limits. Unsafe paths, path collisions, unsupported compression and damaged entries are rejected. Encrypted ZIP, selected extraction, opening files inside ZIP, 7z and RAR are not supported.
+
+## 11. Settings and troubleshooting
+
+**Settings** also includes storage/connection summaries, permission management, update verification, offline third-party license texts and app information. Open this guide from **About → User guide**.
+
+- Missing access: open Permissions and confirm the relevant Android grant.
+- WebDAV test fails: verify the final HTTPS URL, path, port, account and certificate.
+- Text looks wrong: change encoding. A binary file cannot be made readable by translation.
+- Cannot update: ensure the APK is newer and uses the same signing certificate.
+- Operation partly completed: inspect the reported destination before retrying.
+
+Validation details and remaining device-testing limits are listed in the [README](../README.md) and release notes.

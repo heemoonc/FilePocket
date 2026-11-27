@@ -98,7 +98,7 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
 }
 
 @Composable internal fun SidebarSection(label: String, symbol: BrowserSymbol, expanded: Boolean, compact: Boolean, change: () -> Unit) {
-    Surface(onClick = change, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().semantics { contentDescription = label + if (expanded) " 접기" else " 펼치기"; stateDescription = if (expanded) "펼쳐짐" else "접힘" }) {
+    Surface(onClick = change, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().semantics { contentDescription = label + if (expanded) appText(" 접기") else appText(" 펼치기"); stateDescription = if (expanded) appText("펼쳐짐") else appText("접힘") }) {
         Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (compact) BrowserIcon(symbol) else {
                 Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -112,7 +112,7 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
 @Composable internal fun BreadcrumbStep(label: String, current: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     Surface(onClick = onClick, enabled = enabled, color = Color.Transparent, shape = RoundedCornerShape(6.dp),
         contentColor = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
-        modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).semantics { if (current) stateDescription = "현재 폴더" }) {
+        modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).semantics { if (current) stateDescription = appText("현재 폴더") }) {
         Box(Modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             Text(label, modifier = Modifier.widthIn(max = 240.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelLarge, fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal)
@@ -162,7 +162,7 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
             if (first > 0) {
                 Box {
                     Surface(onClick = { menuOpen = true }, enabled = enabled, color = Color.Transparent,
-                        shape = RoundedCornerShape(6.dp), modifier = Modifier.size(48.dp).semantics { contentDescription = "상위 경로 목록" }) {
+                        shape = RoundedCornerShape(6.dp), modifier = Modifier.size(48.dp).semantics { contentDescription = appText("상위 경로 목록") }) {
                         Box(contentAlignment = Alignment.Center) { Text("…", color = MaterialTheme.colorScheme.primary) }
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.widthIn(max = 360.dp).heightIn(max = 420.dp)) {

@@ -6,6 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FileErrorsTest {
+    @org.junit.Before fun useKoreanMessages() { AppText.language = AppLanguage.Korean }
+    @org.junit.After fun restoreDefaultLanguage() { AppText.language = AppLanguage.English }
+
     @Test fun inaccessibleHistoryDestinationDoesNotExposeProviderInternals() {
         val error = SecurityException("Failed to determine if primary:Download/A/check is child of primary:Download/A: java.io.FileNotFoundException: Missing file at /storage/emulated/0/Download/A/check")
         val message = FileErrors.message(error)

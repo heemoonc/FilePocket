@@ -26,12 +26,12 @@ import androidx.compose.ui.unit.dp
     Column(modifier.width(48.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         val hidden = layout.collapsed
         if (hidden != null) {
-            BrowserAction(if (hidden == 0) "첫 번째 창 펼치기" else "두 번째 창 펼치기",
+            BrowserAction(if (hidden == 0) appText("첫 번째 창 펼치기") else appText("두 번째 창 펼치기"),
                 if (hidden == 0) BrowserSymbol.Expand else BrowserSymbol.Collapse) { restore(hidden) }
         } else {
-            BrowserAction("첫 번째 창 접기", BrowserSymbol.Collapse, enabled = !leftBusy) { collapse(0) }
+            BrowserAction(appText("첫 번째 창 접기"), BrowserSymbol.Collapse, enabled = !leftBusy) { collapse(0) }
             Spacer(Modifier.height(8.dp))
-            BrowserAction("두 번째 창 접기", BrowserSymbol.Expand, enabled = !rightBusy) { collapse(1) }
+            BrowserAction(appText("두 번째 창 접기"), BrowserSymbol.Expand, enabled = !rightBusy) { collapse(1) }
         }
     }
 }
@@ -45,7 +45,7 @@ internal val LocalPaneRestore = staticCompositionLocalOf<HiddenPaneRestore?> { n
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (side == 1) VerticalDivider(Modifier.padding(horizontal = 8.dp).height(24.dp))
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(8.dp)) {
-            BrowserAction(if (hidden.index == 0) "첫 번째 창 펼치기" else "두 번째 창 펼치기",
+            BrowserAction(if (hidden.index == 0) appText("첫 번째 창 펼치기") else appText("두 번째 창 펼치기"),
                 if (hidden.index == 0) BrowserSymbol.Expand else BrowserSymbol.Collapse) { hidden.restore() }
         }
         if (side == 0) VerticalDivider(Modifier.padding(horizontal = 8.dp).height(24.dp))

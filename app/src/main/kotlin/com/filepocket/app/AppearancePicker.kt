@@ -17,12 +17,12 @@ internal val LocalAppearance = staticCompositionLocalOf { Appearance(ThemeMode.S
     var open by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            Text("화면 테마", style = MaterialTheme.typography.labelLarge)
-            val actual = if (appearance.dark) "다크" else "라이트"
-            Text(if (appearance.mode == ThemeMode.System) "시스템 설정 · $actual" else appearance.mode.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(appText("화면 테마"), style = MaterialTheme.typography.labelLarge)
+            val actual = if (appearance.dark) appText("다크") else appText("라이트")
+            Text(if (appearance.mode == ThemeMode.System) appText("시스템 설정 · {0}", actual) else appearance.mode.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("화면 테마") }, text = {
+    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(appText("화면 테마")) }, text = {
         Column {
             ThemeMode.entries.forEach { mode ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).selectable(selected = appearance.mode == mode, role = Role.RadioButton, onClick = { appearance.change(mode); open = false }), verticalAlignment = Alignment.CenterVertically) {
@@ -32,5 +32,5 @@ internal val LocalAppearance = staticCompositionLocalOf { Appearance(ThemeMode.S
                 }
             }
         }
-    }, confirmButton = { TextButton(onClick = { open = false }) { Text("닫기") } })
+    }, confirmButton = { TextButton(onClick = { open = false }) { Text(appText("닫기")) } })
 }

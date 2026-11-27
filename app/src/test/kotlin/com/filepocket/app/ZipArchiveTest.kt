@@ -6,6 +6,9 @@ import java.io.*
 import java.util.zip.*
 
 class ZipArchiveTest {
+    @org.junit.Before fun useKoreanMessages() { AppText.language = AppLanguage.Korean }
+    @org.junit.After fun restoreDefaultLanguage() { AppText.language = AppLanguage.English }
+
     private fun archive(vararg entries: Pair<String, String>, stored: Boolean = false): File {
         val file = File.createTempFile("zip-test-", ".zip"); file.deleteOnExit()
         ZipOutputStream(file.outputStream()).use { zip -> entries.forEach { (name, text) ->

@@ -5,6 +5,9 @@ import org.junit.Test
 import java.io.IOException
 
 class TextDocumentTest {
+    @org.junit.Before fun useKoreanMessages() { AppText.language = AppLanguage.Korean }
+    @org.junit.After fun restoreDefaultLanguage() { AppText.language = AppLanguage.English }
+
     @Test fun supportedExtensionsAreCaseInsensitiveAndNarrow() {
         listOf("한글.TXT", "a.Md", "notes.markdown").forEach { assertTrue(TextDocument.supports(it)) }
         listOf("a.txt.exe", "md", "photo.jpg", "file.pdf").forEach { assertFalse(TextDocument.supports(it)) }

@@ -1,50 +1,58 @@
-# 파일포켓 · FilePocket
+# FilePocket
 
-Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿의 두 창 탐색, 로컬 파일 작업, HTTPS WebDAV, TXT/Markdown 및 ZIP 내장 보기를 제공합니다.
+An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, and preview text, Markdown and ZIP archives without leaving the app.
 
-**Android 8.0(API 26) 이상 · v1.0.0 / build34**
+**Android 8.0+ · v1.0.1 / build35 · English by default · 한국어 지원**
 
-## 설치
+[Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [User guide](docs/USER_GUIDE.md) · [한국어](README.ko.md)
 
-[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.0.0-build34.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
+## Install
 
-v1.0.0은 전용 배포 서명키를 사용합니다. 이전 개발판(build33 이하)과 서명이 달라 덮어설치할 수 없습니다. 개발판 삭제 시 앱 설정과 저장된 연결 정보가 지워질 수 있으므로 필요한 정보를 먼저 기록하세요. 이후 공식 배포판은 같은 서명키로 업데이트합니다.
+Download `FilePocket-v1.0.1-build35.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
-## 주요 기능
+Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
 
-- 로컬 파일·폴더 탐색, 복사·이동·이름 변경·삭제·새 폴더 생성
-- 두 창 탐색, 창 접기/복원, 활성 창으로 위치 이동, 즐겨찾기와 축소 사이드바
-- 검색, 종류 필터, 이름/수정일/크기 정렬과 오름차순/내림차순, 리스트/큰 아이콘
-- HTTPS WebDAV 연결 테스트·저장·연결, 파일 업로드/다운로드, 새 폴더
-- TXT 읽기, MD 텍스트/Markdown 전환, 표·목록·코드·인용 표시, 글자 크기·인코딩 선택
-- ZIP 내부 폴더 탐색과 새 폴더로 압축 풀기, 이름 충돌 시 번호 추가, 취소/오류 안내
-- 라이트·다크·시스템 테마, 설정·권한·오프라인 라이브러리 라이선스 안내
+## Features
 
-## 접근 권한과 데이터
+- Browse local files and folders; copy, move, rename, delete and create folders.
+- Two independent panes on wide windows, pane collapse/restore, favorites and a compact sidebar.
+- Search the current folder; filter by type; sort by name, modification date or size in either direction; list and thumbnail views.
+- HTTPS WebDAV connection testing, saved profiles, explicit ports, file upload/download and folder creation.
+- TXT and Markdown viewer with Text/Markdown modes, tables, lists, code, quotes, text sizing and encoding selection.
+- ZIP contents in a popup, folder navigation and whole-archive extraction into a new local folder.
+- Light, dark and system appearance; English and Korean; permission settings and offline third-party licenses.
 
-공유 저장소 전체 탐색에는 전체 파일 접근 권한을 사용합니다. 시스템 폴더 선택기(SAF)로 허용한 위치도 사용할 수 있습니다. 다른 앱의 비공개 영역과 Android가 제한한 경로에 대한 접근을 보장하지 않습니다.
+The layout follows the **available app window width**, including split-screen and floating windows. At least 900 dp is required for simultaneous panes; narrower windows show one pane with navigation controls.
 
-WebDAV는 사용자가 지정한 HTTPS 서버에 연결합니다. 저장하도록 선택한 비밀번호는 Android Keystore 기반으로 보호합니다. 앱 자체 광고·분석 SDK는 포함하지 않습니다. TXT/MD는 실행 중 메모리에, ZIP 미리보기는 앱의 임시 캐시에 읽습니다. HTML 실행이나 외부 이미지 자동 로딩은 하지 않습니다.
+## Language
 
-## 현재 범위
+The first launch uses **English**, including on a Korean device. Open **Settings → Language / 한국어** to choose English or 한국어. Your choice is saved. File names, server names, passwords and document contents are never translated.
 
-- 원격 폴더 전송과 원격 이름 변경·이동·삭제는 지원하지 않습니다.
-- TXT/MD는 2 MiB까지 지원하며 전체 CommonMark/GFM 구현은 아닙니다.
-- ZIP은 256 MiB, 중간 폴더를 포함한 항목 20,000개, 파일당 해제 크기 512 MiB / 전체 1 GiB까지 지원합니다. 경로/정보량 제한도 적용합니다.
-- ZIP 전체 추출만 지원합니다. 압축 내부 파일 직접 열기, 선택 추출, 암호 ZIP, 7z/RAR 및 일부 레거시 파일명 인코딩은 지원하지 않습니다.
-- 실패/취소 시 새로 만든 미완성 폴더를 정리합니다. 저장소 제공자 오류로 정리하지 못하면 남을 수 있는 폴더 이름을 알립니다.
-- 현재 태블릿에서 전체/분할/작은 창과 대표 기능을 확인했습니다. 다른 Android/OEM, TalkBack/최대 시스템 글꼴, SAF 제공자의 실제 ZIP 추출과 크기 상한 부근은 추가 검증이 필요합니다.
+## Permissions and data
 
-## 빌드
+All files access allows browsing shared storage. You may also connect individual folders through Android's system folder picker (SAF). Android-protected areas and other apps' private data remain restricted.
 
-JDK 17, Android SDK 35와 인터넷 연결이 필요합니다. Gradle Wrapper를 포함합니다.
+WebDAV connects to the HTTPS server you specify. Passwords you choose to save are protected using Android Keystore. No advertising or analytics SDK is included. TXT/MD content is read into memory; ZIP previews use temporary app cache. The viewer does not execute HTML or automatically load external images.
+
+## Current limitations
+
+- No remote folder transfers, remote rename, move or deletion.
+- TXT/MD files: up to 2 MiB. Markdown rendering implements a subset, not full CommonMark/GFM.
+- ZIP files: up to 256 MiB; 20,000 entries including intermediate folders; each extracted file up to 512 MiB; total extraction up to 1 GiB. Additional path and metadata bounds apply.
+- Whole ZIP extraction only. No opening files directly inside ZIP, selected extraction, encrypted ZIP, 7z/RAR or all legacy filename encodings.
+- Failed/cancelled extraction removes its newly created incomplete folder when possible. Provider failures may prevent cleanup; the remaining folder is reported.
+- Previous development builds were tested on one tablet in full, split and floating windows. Build35 language changes have build/unit/static validation; a new installation and device GUI validation are pending. Other Android/OEM versions, TalkBack, maximum system font size, actual SAF ZIP extraction and near-limit archives need further testing.
+
+## Build
+
+Requires JDK 17, Android SDK 35 and internet access. The Gradle Wrapper is included.
 
 ```sh
 ./gradlew assembleDebug testDebugUnitTest lintDebug
 ./gradlew assembleRelease testReleaseUnitTest lintRelease
 ```
 
-서명 설정이 없으면 release APK는 서명되지 않습니다. 공식 배포키는 저장소에 포함하지 않습니다. 자신의 키로 서명하려면 저장소 밖에 다음 형식의 properties 파일을 만들고 `FILEPOCKET_SIGNING_PROPERTIES`에 경로를 지정합니다.
+Release APKs are unsigned unless signing is configured. Official private keys are not included. To sign with your own key, create a properties file **outside the repository** and set `FILEPOCKET_SIGNING_PROPERTIES` to its absolute path:
 
 ```properties
 storeFile=/absolute/private/path/release.p12
@@ -53,11 +61,12 @@ keyAlias=YOUR_KEY_ALIAS
 keyPassword=YOUR_PRIVATE_PASSWORD
 ```
 
-ARM64 Android 개발 환경에서 별도 aapt2를 사용하는 경우 해당 환경에서만 `-Pandroid.aapt2FromMavenOverride=/absolute/path/to/aapt2`를 추가합니다. 일반 PC/CI에서는 필요하지 않습니다.
+For an ARM64 Android development environment that supplies its own aapt2, pass `-Pandroid.aapt2FromMavenOverride=/absolute/path/to/aapt2`. Standard desktop builds do not need this option.
 
-## 문서와 라이선스
+## Documentation and licenses
 
-- [v1.0.0 릴리스 안내](docs/RELEASE-v1.0.0.md)
-- 앱 설정 → 오픈소스 라이선스에서 포함 라이브러리의 고지와 전문을 볼 수 있습니다.
-- [라이브러리 고지](app/src/main/assets/open-source-libraries.json), [Apache 2.0](app/src/main/assets/APACHE-2.0.txt), [MPL 2.0](app/src/main/assets/MPL-2.0.txt), [Gradle Wrapper 라이선스](WRAPPER-LICENSE.txt)
-- 프로젝트 자체 소스의 별도 이용 라이선스는 아직 지정하지 않았습니다. 저장소 공개가 제3자 라이브러리 외의 코드에 대한 별도 이용 허락을 의미하지는 않습니다.
+- [User guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
+- [v1.0.1 release notes](docs/RELEASE-v1.0.1.md) · [v1.0.0 release notes](docs/RELEASE-v1.0.0.md)
+- Open **Settings → Open-source licenses** for complete offline license texts.
+- [Library notices](app/src/main/assets/open-source-libraries.json), [Apache 2.0](app/src/main/assets/APACHE-2.0.txt), [MPL 2.0](app/src/main/assets/MPL-2.0.txt), [Gradle Wrapper license](WRAPPER-LICENSE.txt)
+- A license for the project's own source has not yet been designated. Publishing this repository does not grant an additional license to code beyond the included third-party licenses.

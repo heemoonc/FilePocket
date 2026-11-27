@@ -29,15 +29,15 @@ internal object StorageAccess {
     fun volumes(context: Context): List<SharedVolume> {
         val manager = context.getSystemService(StorageManager::class.java)
         val volumes = manager.storageVolumes
-        val result = mutableListOf(SharedVolume(Environment.getExternalStorageDirectory(), "내부 저장소"))
+        val result = mutableListOf(SharedVolume(Environment.getExternalStorageDirectory(), appText("내부 저장소")))
         if (Build.VERSION.SDK_INT >= 30) {
             volumes.filter { it.state == Environment.MEDIA_MOUNTED || it.state == Environment.MEDIA_MOUNTED_READ_ONLY }.forEach { volume ->
-                volume.directory?.let { result += SharedVolume(it, if (volume.isPrimary) "내부 저장소" else volume.getDescription(context)) }
+                volume.directory?.let { result += SharedVolume(it, if (volume.isPrimary) appText("내부 저장소") else volume.getDescription(context)) }
             }
         } else {
             context.getExternalFilesDirs(null).filterNotNull().forEach { dir ->
                 val root = File(dir.absolutePath.substringBefore("/Android/"))
-                result += SharedVolume(root, if (root == result.first().directory) "내부 저장소" else "외부 저장소 · ${root.name}")
+                result += SharedVolume(root, if (root == result.first().directory) appText("내부 저장소") else appText("외부 저장소 · {0}", root.name))
             }
         }
         return result.distinctBy { it.directory.absolutePath }

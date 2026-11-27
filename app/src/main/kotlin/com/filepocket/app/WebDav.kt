@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
     val busy = model.busy != null
     fun validateTarget(requireName: Boolean): String? {
         nameError = null; addressError = null; portError = null
-        if (requireName && (connectionName.trim().isEmpty() || connectionName.trim().length > 80)) { nameError = "연결 이름은 1~80자로 입력해 주세요."; nameFocus.requestFocus(); return null }
+        if (requireName && (connectionName.trim().isEmpty() || connectionName.trim().length > 80)) { nameError = appText("연결 이름은 1~80자로 입력해 주세요."); nameFocus.requestFocus(); return null }
         try { DavAddress.root(address) } catch (e: Exception) { addressError = e.message; addressFocus.requestFocus(); return null }
         return try { DavEndpoint.address(address, port) } catch (e: Exception) { portError = e.message; portFocus.requestFocus(); null }
     }
@@ -71,13 +71,13 @@ import androidx.compose.ui.unit.dp
             PaneRestoreAction(0)
             Text(if (model.connected) model.path.last().let { it.host + if (it.port != 443) ":${it.port}" else "" } else "WebDAV", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Box {
-                BrowserAction("WebDAV 메뉴", BrowserSymbol.More) { activate(); menuOpen = true }
+                BrowserAction(appText("WebDAV 메뉴"), BrowserSymbol.More) { activate(); menuOpen = true }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(text = { Text("기기 폴더 보기") }, enabled = !busy, onClick = { menuOpen = false; onClose() })
-                    DropdownMenuItem(text = { Text("새 연결") }, enabled = !busy, onClick = { menuOpen = false; model.newConnection() })
-                    DropdownMenuItem(text = { Text("저장한 연결 (${profiles.profiles.size})") }, enabled = !busy, onClick = { menuOpen = false; managerOpen = true })
-                    DropdownMenuItem(text = { Text("지원 기능 안내") }, onClick = { menuOpen = false; helpOpen = true })
-                    if (model.connected) DropdownMenuItem(text = { Text("연결 해제") }, enabled = !busy, onClick = { menuOpen = false; model.disconnect(); password = "" })
+                    DropdownMenuItem(text = { Text(appText("기기 폴더 보기")) }, enabled = !busy, onClick = { menuOpen = false; onClose() })
+                    DropdownMenuItem(text = { Text(appText("새 연결")) }, enabled = !busy, onClick = { menuOpen = false; model.newConnection() })
+                    DropdownMenuItem(text = { Text(appText("저장한 연결 ({0})", profiles.profiles.size)) }, enabled = !busy, onClick = { menuOpen = false; managerOpen = true })
+                    DropdownMenuItem(text = { Text(appText("지원 기능 안내")) }, onClick = { menuOpen = false; helpOpen = true })
+                    if (model.connected) DropdownMenuItem(text = { Text(appText("연결 해제")) }, enabled = !busy, onClick = { menuOpen = false; model.disconnect(); password = "" })
                 }
             }
             PaneRestoreAction(1)
@@ -85,29 +85,29 @@ import androidx.compose.ui.unit.dp
         if (!model.connected) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Text("HTTPS WebDAV", style = MaterialTheme.typography.titleSmall)
-                OutlinedTextField(connectionName, { connectionName = it; nameError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text("연결 이름") }, isError = nameError != null, supportingText = nameError?.let { error -> { Text(error) } }, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(nameFocus))
+                OutlinedTextField(connectionName, { connectionName = it; nameError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("연결 이름")) }, isError = nameError != null, supportingText = nameError?.let { error -> { Text(error) } }, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(nameFocus))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(address, { address = it; addressError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text("HTTPS 주소 (경로 포함)") }, isError = addressError != null, supportingText = addressError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true, modifier = Modifier.weight(1f).focusRequester(addressFocus))
+                    OutlinedTextField(address, { address = it; addressError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("HTTPS 주소 (경로 포함)")) }, isError = addressError != null, supportingText = addressError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true, modifier = Modifier.weight(1f).focusRequester(addressFocus))
                     Spacer(Modifier.width(8.dp))
-                    OutlinedTextField(port, { port = it; portError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text("포트") }, placeholder = { Text("443") }, isError = portError != null, supportingText = portError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.width(100.dp).focusRequester(portFocus))
+                    OutlinedTextField(port, { port = it; portError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("포트")) }, placeholder = { Text("443") }, isError = portError != null, supportingText = portError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.width(100.dp).focusRequester(portFocus))
                 }
-                Text("포트를 비우면 주소의 포트 또는 443을 사용합니다. 입력한 포트가 주소보다 우선합니다.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(username, { username = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text("사용자 이름 (익명은 비움)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(password, { password = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text("비밀번호") }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = saveConnection, enabled = !busy && !profiles.busy, role = Role.Checkbox, onValueChange = { saveConnection = it }), verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = saveConnection, enabled = !busy && !profiles.busy, onCheckedChange = null); Spacer(Modifier.width(8.dp)); Text("연결 저장") }
+                Text(appText("포트를 비우면 주소의 포트 또는 443을 사용합니다. 입력한 포트가 주소보다 우선합니다."), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(username, { username = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("사용자 이름 (익명은 비움)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(password, { password = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("비밀번호")) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = saveConnection, enabled = !busy && !profiles.busy, role = Role.Checkbox, onValueChange = { saveConnection = it }), verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = saveConnection, enabled = !busy && !profiles.busy, onCheckedChange = null); Spacer(Modifier.width(8.dp)); Text(appText("연결 저장")) }
                 if (saveConnection) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = savePassword, enabled = !busy, role = Role.Checkbox, onValueChange = { savePassword = it }), verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = savePassword, enabled = !busy, onCheckedChange = null); Spacer(Modifier.width(8.dp)); Text("비밀번호도 이 기기에 저장") }
-                    Text(if (savePassword) "연결 정보와 비밀번호는 이 기기에서 암호화해 저장합니다." else "연결 이름·주소·포트·사용자 이름을 저장하고 비밀번호는 다시 입력합니다.", style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = savePassword, enabled = !busy, role = Role.Checkbox, onValueChange = { savePassword = it }), verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = savePassword, enabled = !busy, onCheckedChange = null); Spacer(Modifier.width(8.dp)); Text(appText("비밀번호도 이 기기에 저장")) }
+                    Text(if (savePassword) appText("연결 정보와 비밀번호는 이 기기에서 암호화해 저장합니다.") else appText("연결 이름·주소·포트·사용자 이름을 저장하고 비밀번호는 다시 입력합니다."), style = MaterialTheme.typography.bodySmall)
                 }
-                if (!saveConnection && profileId != null) Text("이번 변경은 저장하지 않습니다. 기존 연결은 저장한 연결 메뉴에서 삭제할 수 있습니다.", style = MaterialTheme.typography.bodySmall)
+                if (!saveConnection && profileId != null) Text(appText("이번 변경은 저장하지 않습니다. 기존 연결은 저장한 연결 메뉴에서 삭제할 수 있습니다."), style = MaterialTheme.typography.bodySmall)
 
-                Text("테스트는 접속 가능 여부만 확인합니다. 실제로 열려면 아래 연결 버튼을 누르세요.", style = MaterialTheme.typography.bodySmall)
+                Text(appText("테스트는 접속 가능 여부만 확인합니다. 실제로 열려면 아래 연결 버튼을 누르세요."), style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
                         activate()
                         val target = validateTarget(false) ?: return@OutlinedButton
                         model.testConnection(target, username, password)
-                    }) { Text("연결 테스트") }
+                    }) { Text(appText("연결 테스트")) }
                     Button(enabled = !busy && (!saveConnection || !profiles.busy), modifier = Modifier.weight(1f), onClick = {
                         activate()
                         val target = validateTarget(saveConnection) ?: return@Button
@@ -119,85 +119,85 @@ import androidx.compose.ui.unit.dp
                                 withContext(Dispatchers.Main.immediate) { profileId = saved.id }
                             }
                         }
-                    }) { Text(if (saveConnection) "저장 및 연결" else "연결하기") }
+                    }) { Text(if (saveConnection) appText("저장 및 연결") else appText("연결하기")) }
                 }
                 model.connectionTestResult?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.primary) }
-                model.error?.let { Text((if (model.lastAttemptWasTest) "연결 테스트 실패: " else "연결 실패: ") + it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
-                TextButton(enabled = !busy, onClick = { managerOpen = true }) { Text("저장한 연결 (${profiles.profiles.size})") }
+                model.error?.let { Text((if (model.lastAttemptWasTest) appText("연결 테스트 실패: ") else appText("연결 실패: ")) + it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
+                TextButton(enabled = !busy, onClick = { managerOpen = true }) { Text(appText("저장한 연결 ({0})", profiles.profiles.size)) }
             }
         } else {
             BreadcrumbTrail(model.path.mapIndexed { index, url ->
-                if (index == 0) "시작 위치" else url.pathSegments.lastOrNull { it.isNotEmpty() } ?: "/"
+                if (index == 0) appText("시작 위치") else url.pathSegments.lastOrNull { it.isNotEmpty() } ?: "/"
             }, enabled = !busy, navigate = { index -> activate(); model.navigate(model.path.take(index + 1)) })
             val visibleEntries = model.entries.filter { LocalFileDisplay.current.showHidden || !it.name.startsWith(".") }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (model.selected.isEmpty()) "${visibleEntries.size}개" else "${visibleEntries.size}개 · ${model.selected.size}개 선택",
+                Text(if (model.selected.isEmpty()) appText("{0}개", visibleEntries.size) else appText("{0}개 · {1}개 선택", visibleEntries.size, model.selected.size),
                     Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TextButton(enabled = !busy && model.path.size > 1, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path.dropLast(1)) }) { Text("상위") }
-                TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path) }) { Text("새로고침") }
-                TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); folderName = ""; folderDialog = true }) { Text("새 폴더") }
+                TextButton(enabled = !busy && model.path.size > 1, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path.dropLast(1)) }) { Text(appText("상위")) }
+                TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path) }) { Text(appText("새로고침")) }
+                TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); folderName = ""; folderDialog = true }) { Text(appText("새 폴더")) }
             }
             LazyColumn(Modifier.weight(1f)) {
                 items(visibleEntries, key = { it.url.toString() }) { item ->
                     var itemMenuOpen by remember(item.url) { mutableStateOf(false) }
                     Row(Modifier.fillMaxWidth().semantics { selected = item.url in model.selected }.clickable(enabled = !busy && (item.directory || TextDocument.supports(item.name) || ZipArchive.supports(item.name))) { activate(); if (item.directory) model.navigate(model.path + item.url) else if (ZipArchive.supports(item.name)) model.viewZip(item) else model.viewText(item) }.heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = item.url in model.selected, onCheckedChange = if (busy) null else { _ -> activate(); model.toggle(item) }, modifier = Modifier.semantics { contentDescription = "${item.name} 선택" })
+                        Checkbox(checked = item.url in model.selected, onCheckedChange = if (busy) null else { _ -> activate(); model.toggle(item) }, modifier = Modifier.semantics { contentDescription = appText("{0} 선택", item.name) })
                         Spacer(Modifier.width(8.dp))
                         FileGlyph(item.directory, item.name)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(if (item.directory) "폴더" else item.size?.let { "$it B" } ?: "크기 정보 없음", style = MaterialTheme.typography.bodySmall)
+                            Text(if (item.directory) appText("폴더") else item.size?.let { "${it} B" } ?: appText("크기 정보 없음"), style = MaterialTheme.typography.bodySmall)
                         }
                         Spacer(Modifier.width(8.dp))
                         Box {
-                            BrowserAction("${item.name} 메뉴", BrowserSymbol.More, enabled = !busy) { activate(); itemMenuOpen = true }
+                            BrowserAction(appText("{0} 메뉴", item.name), BrowserSymbol.More, enabled = !busy) { activate(); itemMenuOpen = true }
                             DropdownMenu(expanded = itemMenuOpen, onDismissRequest = { itemMenuOpen = false }) {
-                                if (item.directory) DropdownMenuItem(text = { Text("열기") }, onClick = { itemMenuOpen = false; model.navigate(model.path + item.url) })
+                                if (item.directory) DropdownMenuItem(text = { Text(appText("열기")) }, onClick = { itemMenuOpen = false; model.navigate(model.path + item.url) })
                                 else {
-                                    if (ZipArchive.supports(item.name)) DropdownMenuItem(text = { Text("ZIP 내용 보기") }, onClick = { itemMenuOpen = false; model.viewZip(item) })
-                                    if (TextDocument.supports(item.name)) DropdownMenuItem(text = { Text("내장 뷰어로 열기") }, onClick = { itemMenuOpen = false; model.viewText(item) })
-                                    DropdownMenuItem(text = { Text("다운로드") }, enabled = localTarget?.canCreateHere == true && localTarget.busy == null, onClick = { itemMenuOpen = false; localTarget?.let { model.downloadItem(it, item) } })
+                                    if (ZipArchive.supports(item.name)) DropdownMenuItem(text = { Text(appText("ZIP 내용 보기")) }, onClick = { itemMenuOpen = false; model.viewZip(item) })
+                                    if (TextDocument.supports(item.name)) DropdownMenuItem(text = { Text(appText("내장 뷰어로 열기")) }, onClick = { itemMenuOpen = false; model.viewText(item) })
+                                    DropdownMenuItem(text = { Text(appText("다운로드")) }, enabled = localTarget?.canCreateHere == true && localTarget.busy == null, onClick = { itemMenuOpen = false; localTarget?.let { model.downloadItem(it, item) } })
                                 }
-                                DropdownMenuItem(text = { Text(if (item.url in model.selected) "선택 해제" else "선택") }, onClick = { itemMenuOpen = false; model.toggle(item) })
-                                DropdownMenuItem(text = { Text("상세 정보") }, onClick = { itemMenuOpen = false; detailsItem = item })
+                                DropdownMenuItem(text = { Text(if (item.url in model.selected) appText("선택 해제") else appText("선택")) }, onClick = { itemMenuOpen = false; model.toggle(item) })
+                                DropdownMenuItem(text = { Text(appText("상세 정보")) }, onClick = { itemMenuOpen = false; detailsItem = item })
                             }
                         }
                     }
                 }
             }
             if (model.selected.isNotEmpty()) {
-                Text("${model.path.last().pathSegments.lastOrNull { it.isNotEmpty() } ?: "시작 위치"} → ${localTarget?.path?.lastOrNull()?.name ?: "반대편 로컬 폴더를 열어 주세요"}", maxLines = 2)
-                Button(enabled = !busy && localTarget?.canCreateHere == true && localTarget.busy == null, onClick = { activate(); localTarget?.let { model.download(it) } }) { Text("선택 파일을 반대편에 다운로드") }
+                Text("${model.path.last().pathSegments.lastOrNull { it.isNotEmpty() } ?: appText("시작 위치")} → ${localTarget?.path?.lastOrNull()?.name ?: appText("반대편 로컬 폴더를 열어 주세요")}", maxLines = 2)
+                Button(enabled = !busy && localTarget?.canCreateHere == true && localTarget.busy == null, onClick = { activate(); localTarget?.let { model.download(it) } }) { Text(appText("선택 파일을 반대편에 다운로드")) }
             }
 
         }
-        model.busy?.let { Text(it); LinearProgressIndicator(Modifier.fillMaxWidth()); if (model.progress > 0) Text("현재 파일 ${model.progress} B 전송"); TextButton(onClick = { model.cancel() }) { Text("취소") } }
+        model.busy?.let { Text(it); LinearProgressIndicator(Modifier.fillMaxWidth()); if (model.progress > 0) Text(appText("현재 파일 {0} B 전송", model.progress)); TextButton(onClick = { model.cancel() }) { Text(appText("취소")) } }
         if (model.connected) model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        model.result?.let { Text(it); TextButton(onClick = { model.dismissResult() }) { Text("확인") } }
+        model.result?.let { Text(it); TextButton(onClick = { model.dismissResult() }) { Text(appText("확인")) } }
     }
-    ZipViewer(model.zipViewer, localTarget?.path?.lastOrNull()?.takeIf { it.canCreate }?.let { "기기 / " + localTarget.path.joinToString(" / ") { part -> part.name } },
+    ZipViewer(model.zipViewer, localTarget?.path?.lastOrNull()?.takeIf { it.canCreate }?.let { appText("기기 / ") + localTarget.path.joinToString(" / ") { part -> part.name } },
         extractHere = { localTarget?.path?.lastOrNull()?.let { model.extractZip(it.uri) } }, pickDestination = { zipPicker.launch(null) })
     TextViewer(model.textViewer)
-    detailsItem?.let { item -> AlertDialog(onDismissRequest = { detailsItem = null }, title = { Text(item.name) }, text = { Text("종류: ${if (item.directory) "폴더" else "파일"}\n크기: ${item.size?.let { "$it B" } ?: "정보 없음"}\n위치: /${item.url.pathSegments.filter { it.isNotEmpty() }.joinToString("/")}") }, confirmButton = { TextButton(onClick = { detailsItem = null }) { Text("확인") } }) }
-    if (managerOpen) AlertDialog(onDismissRequest = { managerOpen = false }, title = { Text("저장한 WebDAV 연결") }, text = {
+    detailsItem?.let { item -> AlertDialog(onDismissRequest = { detailsItem = null }, title = { Text(item.name) }, text = { Text(appText("종류: {0}\n크기: {1}\n위치: /{2}", if (item.directory) appText("폴더") else appText("파일"), item.size?.let { "${it} B" } ?: appText("정보 없음"), item.url.pathSegments.filter { it.isNotEmpty() }.joinToString("/"))) }, confirmButton = { TextButton(onClick = { detailsItem = null }) { Text(appText("확인")) } }) }
+    if (managerOpen) AlertDialog(onDismissRequest = { managerOpen = false }, title = { Text(appText("저장한 WebDAV 연결")) }, text = {
         LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (profiles.profiles.isEmpty()) item { Text("저장한 연결이 없습니다. 연결 화면에서 이름을 정하고 연결 저장을 선택하세요.") }
+            if (profiles.profiles.isEmpty()) item { Text(appText("저장한 연결이 없습니다. 연결 화면에서 이름을 정하고 연결 저장을 선택하세요.")) }
             items(profiles.profiles, key = { it.id }) { saved ->
                 Column {
                     Text(saved.name, style = MaterialTheme.typography.titleSmall)
                     Text(saved.url, style = MaterialTheme.typography.bodySmall)
-                    Text(if (saved.password == null && saved.username.isNotEmpty()) "연결할 때 비밀번호 입력" else "바로 연결 가능", style = MaterialTheme.typography.bodySmall)
+                    Text(if (saved.password == null && saved.username.isNotEmpty()) appText("연결할 때 비밀번호 입력") else appText("바로 연결 가능"), style = MaterialTheme.typography.bodySmall)
                     Row {
-                        TextButton(enabled = !busy, onClick = { managerOpen = false; model.openProfile(saved) }) { Text("열기") }
-                        TextButton(enabled = !busy, onClick = { managerOpen = false; model.openProfile(saved, false) }) { Text("편집") }
-                        TextButton(enabled = !profiles.busy, onClick = { deleteProfile = saved }) { Text("삭제") }
+                        TextButton(enabled = !busy, onClick = { managerOpen = false; model.openProfile(saved) }) { Text(appText("열기")) }
+                        TextButton(enabled = !busy, onClick = { managerOpen = false; model.openProfile(saved, false) }) { Text(appText("편집")) }
+                        TextButton(enabled = !profiles.busy, onClick = { deleteProfile = saved }) { Text(appText("삭제")) }
                     }
                 }
             }
         }
-    }, confirmButton = { TextButton(onClick = { managerOpen = false }) { Text("닫기") } })
-    deleteProfile?.let { saved -> AlertDialog(onDismissRequest = { deleteProfile = null }, title = { Text("저장한 연결을 삭제할까요?") }, text = { Text("${saved.name}의 기기에 저장한 연결 정보만 삭제합니다. 서버 파일은 삭제하지 않습니다.") }, confirmButton = { TextButton(enabled = !profiles.busy, onClick = { profiles.remove(saved.id); deleteProfile = null; if (profileId == saved.id) { profileId = null; password = ""; savePassword = false } }) { Text("삭제") } }, dismissButton = { TextButton(onClick = { deleteProfile = null }) { Text("취소") } }) }
-    if (helpOpen) AlertDialog(onDismissRequest = { helpOpen = false }, title = { Text("WebDAV 지원 기능") }, text = { Text("파일 업로드·다운로드, 폴더 만들기를 지원합니다. 폴더 전송과 원격 이름 변경·이동·삭제는 아직 지원하지 않습니다.\n\n기존 이름은 전송 전에 확인합니다. 같은 이름의 동시 업로드 보호는 서버 지원에 따라 달라집니다. 취소한 업로드는 서버에 일부 파일이 남을 수 있습니다.") }, confirmButton = { TextButton(onClick = { helpOpen = false }) { Text("확인") } })
-    if (folderDialog) AlertDialog(onDismissRequest = { folderDialog = false }, title = { Text("원격 새 폴더") }, text = { OutlinedTextField(folderName, { folderName = it }, singleLine = true, label = { Text("폴더 이름") }) }, confirmButton = { TextButton(enabled = FileRules.validName(folderName.trim()), onClick = { folderDialog = false; model.createFolder(folderName.trim()) }) { Text("만들기") } }, dismissButton = { TextButton(onClick = { folderDialog = false }) { Text("취소") } })
+    }, confirmButton = { TextButton(onClick = { managerOpen = false }) { Text(appText("닫기")) } })
+    deleteProfile?.let { saved -> AlertDialog(onDismissRequest = { deleteProfile = null }, title = { Text(appText("저장한 연결을 삭제할까요?")) }, text = { Text(appText("{0}의 기기에 저장한 연결 정보만 삭제합니다. 서버 파일은 삭제하지 않습니다.", saved.name)) }, confirmButton = { TextButton(enabled = !profiles.busy, onClick = { profiles.remove(saved.id); deleteProfile = null; if (profileId == saved.id) { profileId = null; password = ""; savePassword = false } }) { Text(appText("삭제")) } }, dismissButton = { TextButton(onClick = { deleteProfile = null }) { Text(appText("취소")) } }) }
+    if (helpOpen) AlertDialog(onDismissRequest = { helpOpen = false }, title = { Text(appText("WebDAV 지원 기능")) }, text = { Text(appText("파일 업로드·다운로드, 폴더 만들기를 지원합니다. 폴더 전송과 원격 이름 변경·이동·삭제는 아직 지원하지 않습니다.\n\n기존 이름은 전송 전에 확인합니다. 같은 이름의 동시 업로드 보호는 서버 지원에 따라 달라집니다. 취소한 업로드는 서버에 일부 파일이 남을 수 있습니다.")) }, confirmButton = { TextButton(onClick = { helpOpen = false }) { Text(appText("확인")) } })
+    if (folderDialog) AlertDialog(onDismissRequest = { folderDialog = false }, title = { Text(appText("원격 새 폴더")) }, text = { OutlinedTextField(folderName, { folderName = it }, singleLine = true, label = { Text(appText("폴더 이름")) }) }, confirmButton = { TextButton(enabled = FileRules.validName(folderName.trim()), onClick = { folderDialog = false; model.createFolder(folderName.trim()) }) { Text(appText("만들기")) } }, dismissButton = { TextButton(onClick = { folderDialog = false }) { Text(appText("취소")) } })
 }

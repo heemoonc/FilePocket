@@ -5,6 +5,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DocumentCapabilitiesTest {
+    @org.junit.Before fun useKoreanMessages() { AppText.language = AppLanguage.Korean }
+    @org.junit.After fun restoreDefaultLanguage() { AppText.language = AppLanguage.English }
+
     @Test fun readOnlyDocumentDoesNotOfferMutationsButCanBeCopied() {
         val capabilities = DocumentCapabilities(0)
         assertFalse(capabilities.create)

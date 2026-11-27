@@ -1,0 +1,177 @@
+package com.filepocket.app
+
+import android.app.Application
+import android.provider.DocumentsContract
+import androidx.compose.runtime.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.*
+import okhttp3.HttpUrl
+import java.io.IOException
+
+/** Credentials and sessions stay in this process and survive configuration changes only. */
+internal class DavModel(app: Application) : AndroidViewModel(app) {
+    private val zipStorage = LocalStorage(app)
+    val zipViewer = ZipViewerState(viewModelScope, app.cacheDir)
+    fun viewZip(item: DavItem) {
+        if (busy != null || item.directory || !ZipArchive.supports(item.name)) return
+        val connection = client ?: return
+        zipViewer.open(item.name, cancel = connection::cancel) { file, check ->
+            file.outputStream().use { connection.downloadZip(item, it, check) }
+        }
+    }
+    fun extractZip(uri: android.net.Uri) {
+        val name = zipViewer.name ?: return
+        zipViewer.extract { archive, check ->
+            val destination = ZipExtraction.destination(zipStorage, uri)
+            try { ZipExtraction.extract(zipStorage, archive, name, destination, check) }
+            finally { viewModelScope.launch { LocalChanges.notify(this@DavModel, setOf(zipStorage.identity(destination))) } }
+        }
+    }
+    val textViewer = TextViewerState(viewModelScope)
+    fun viewText(item: DavItem) {
+        if (busy != null || item.directory || !TextDocument.supports(item.name)) return
+        val connection = client ?: return
+        textViewer.open(item.name, cancel = connection::cancel) { connection.readText(item) }
+    }
+    val connectionDraft = DavConnectionDraft()
+    val folderDialogDraft = mutableStateOf(false)
+    val folderNameDraft = mutableStateOf("")
+    var path by mutableStateOf<List<HttpUrl>>(emptyList()); private set
+    var entries by mutableStateOf<List<DavItem>>(emptyList()); private set
+    var selected by mutableStateOf<Set<HttpUrl>>(emptySet()); private set
+    var busy by mutableStateOf<String?>(null); private set
+    var progress by mutableStateOf(0L); private set
+    var error by mutableStateOf<String?>(null); private set
+    var result by mutableStateOf<String?>(null); private set
+    private var client: DavClient? = null
+    private var job: Job? = null
+    private var pendingConnection: DavClient? = null
+    var connectionTestResult by mutableStateOf<String?>(null); private set
+    var lastAttemptWasTest by mutableStateOf(false); private set
+    fun invalidateConnectionTest() {
+        if (busy != null) return
+        connectionTestResult = null; lastAttemptWasTest = false; error = null; result = null
+    }
+    val connected get() = client != null && path.isNotEmpty()
+    var requestedProfile by mutableStateOf<DavProfile?>(null); private set
+    var profileRequest by mutableStateOf(0); private set
+    fun openProfile(profile: DavProfile, autoConnect: Boolean = true) {
+        if (busy != null) return
+        disconnect()
+        requestedProfile = profile; profileRequest++
+        if (autoConnect && (profile.username.isEmpty() || profile.password != null)) connect(profile.url, profile.username, profile.password.orEmpty())
+    }
+    fun newConnection() {
+        if (busy != null) return
+        disconnect(); requestedProfile = null; profileRequest++
+    }
+
+    private fun <T> work(label: String, action: suspend () -> T, done: (T) -> Unit) {
+        if (busy != null) return
+        busy = label; error = null; result = null; progress = 0
+        job = viewModelScope.launch {
+            try { val value = runDavTask { withContext(Dispatchers.IO) { action() } }; done(value) }
+            catch (e: CancellationException) { result = "작업을 취소했습니다. 전송 중이었다면 대상에 일부 파일이 남았는지 확인해 주세요." }
+            catch (e: Exception) { error = friendly(e) }
+            finally { busy = null; job = null; pendingConnection = null }
+        }
+    }
+    fun testConnection(raw: String, username: String, password: String) = attemptConnection(raw, username, password, DavConnectIntent.Test) {}
+    fun connect(raw: String, username: String, password: String, beforeOpen: suspend () -> Unit = {}) = attemptConnection(raw, username, password, DavConnectIntent.Connect, beforeOpen)
+    private fun attemptConnection(raw: String, username: String, password: String, intent: DavConnectIntent, beforeOpen: suspend () -> Unit) {
+        if (busy != null) return
+        invalidateConnectionTest()
+        lastAttemptWasTest = intent == DavConnectIntent.Test
+        val connection = try { DavClient(DavAddress.root(raw), username, password) } catch (e: Exception) { error = friendly(e); return }
+        pendingConnection = connection
+        work(if (intent == DavConnectIntent.Test) "WebDAV 연결 테스트 중…" else "WebDAV 연결 중…", {
+            runDavConnectFlow(intent, verify = { connection.list(connection.root) }, save = { beforeOpen() }, open = { list ->
+                withContext(Dispatchers.Main.immediate) {
+                    client = connection; path = listOf(connection.root); entries = list; selected = emptySet()
+                }
+            })
+        }, { list ->
+            if (intent == DavConnectIntent.Test) connectionTestResult = "연결 테스트 성공 · ${list.size}개 항목을 확인했습니다. 입력값을 저장하지 않았습니다."
+        })
+    }
+    fun navigate(next: List<HttpUrl>) {
+        val connection = client ?: return
+        if (next.isEmpty()) return
+        work("폴더를 불러오는 중…", { connection.list(next.last()) }, { list -> path = next; entries = list; selected = emptySet() })
+    }
+    fun toggle(item: DavItem) { if (busy == null) selected = if (item.url in selected) selected - item.url else selected + item.url }
+    fun clearSelection() { if (busy == null) selected = emptySet() }
+    fun dismissResult() { result = null; error = null }
+    fun cancel() {
+        // Mark the coroutine cancelled before closing the socket. Closing the socket
+        // first can win the race and expose an IOException as an ordinary failure.
+        job?.cancel()
+        pendingConnection?.cancel()
+        client?.cancel()
+    }
+    fun disconnect() { if (busy != null) return; client = null; path = emptyList(); entries = emptyList(); selected = emptySet(); error = null; result = null; connectionTestResult = null; lastAttemptWasTest = false }
+    fun upload(local: FilesModel) {
+        val destination = path.lastOrNull() ?: return
+        val connection = client ?: return
+        val sources = local.selected.values.toList()
+        if (sources.isEmpty()) return
+        if (sources.any { it.dir }) { error = "현재 WebDAV 업로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."; return }
+        if (sources.any { !it.canTransfer }) { error = "가상 문서는 원본 앱에서 파일로 내보낸 후 업로드해 주세요."; return }
+        val resolver = getApplication<Application>().contentResolver
+        work("${destination.host}${destination.encodedPath}로 ${sources.size}개 업로드 중…", {
+            var completed = 0
+            for (source in sources) {
+                currentCoroutineContext().ensureActive()
+                try {
+                    val size = local.size(source.uri)
+                    connection.upload(destination, source.name, size, { local.input(source.uri) }) { bytes ->
+                        reportProgress(bytes)
+                    }
+                    completed++
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    throw IOException("${completed}개 업로드 완료. ${source.name}: ${friendly(e)}" + if (e is DavNameConflictException) "" else "\n서버 응답을 확인하지 못했다면 원격 폴더에 일부 파일이 남았을 수 있습니다. 새로고침해 확인해 주세요.")
+                }
+            }
+            completed to runCatching { connection.list(destination) }.getOrNull()
+        }, { outcome -> local.clearTransferred(sources); selected = emptySet(); outcome.second?.let { entries = it }; result = "${outcome.first}개 업로드 완료. 원본은 유지됩니다." + if (outcome.second == null) " 목록은 새로고침해 주세요." else "" })
+    }
+    fun download(local: FilesModel) = downloadItems(local, entries.filter { it.url in selected })
+    fun downloadItem(local: FilesModel, item: DavItem) = downloadItems(local, listOf(item))
+    private fun downloadItems(local: FilesModel, sources: List<DavItem>) {
+        val destination = local.path.lastOrNull()?.uri ?: run { error = "반대편에서 대상 로컬 폴더를 먼저 열어 주세요."; return }
+        val connection = client ?: return
+        if (sources.isEmpty()) return
+        if (sources.any { it.directory }) { error = "현재 WebDAV 다운로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."; return }
+        work("${local.path.last().name}에 ${sources.size}개 다운로드 중…", {
+            var completed = 0
+            for (source in sources) {
+                currentCoroutineContext().ensureActive()
+                try { local.receiveRemote(connection, source, destination) { bytes -> reportProgress(bytes) }; completed++ }
+                catch (e: Exception) { if (e is CancellationException) throw e; throw IOException("${completed}개 다운로드 완료. ${source.name}: ${friendly(e)}") }
+            }
+            completed
+        }, { count -> selected = selected - sources.map { it.url }.toSet(); local.load(); result = "${count}개 다운로드 완료. 원격 원본은 유지됩니다." })
+    }
+    fun createFolder(name: String) {
+        val connection = client ?: return
+        val destination = path.lastOrNull() ?: return
+        work("원격 폴더 만드는 중…", { connection.createFolder(destination, name); runCatching { connection.list(destination) }.getOrNull() }, { list -> list?.let { entries = it }; result = "원격 폴더를 만들었습니다." + if (list == null) " 목록은 새로고침해 주세요." else "" })
+    }
+    private val lastProgress = java.util.concurrent.atomic.AtomicLong(0)
+    private fun reportProgress(bytes: Long) {
+        if (job?.isActive == false || Thread.currentThread().isInterrupted) throw CancellationException("전송 취소")
+        val now = System.nanoTime()
+        val previous = lastProgress.get()
+        if (now - previous > 100_000_000 && lastProgress.compareAndSet(previous, now)) viewModelScope.launch { progress = bytes }
+    }
+    private fun friendly(e: Exception): String = when (e) {
+        is javax.net.ssl.SSLException -> "서버 인증서를 확인할 수 없습니다. 서버의 인증서 설정을 확인해 주세요."
+        is java.net.UnknownHostException -> "서버 주소를 찾을 수 없습니다."
+        is java.net.SocketTimeoutException -> "서버 응답 시간이 초과되었습니다."
+        is java.net.SocketException -> "서버 연결이 끊어졌습니다. 네트워크를 확인하고 다시 시도해 주세요."
+        else -> e.message ?: "서버 작업을 완료하지 못했습니다."
+    }
+    override fun onCleared() { zipViewer.dispose(); pendingConnection?.cancel(); client?.cancel(); super.onCleared() }
+}

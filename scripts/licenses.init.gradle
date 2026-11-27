@@ -1,0 +1,32 @@
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app')
+    app.tasks.register('exportRuntimeLicenses') {
+        doLast {
+            def artifacts = app.configurations.debugRuntimeClasspath.resolvedConfiguration.resolvedArtifacts
+            def entries = artifacts.collect { a -> [coordinate: a.moduleVersion.id.toString(), file: a.file.absolutePath] }.sort { it.coordinate }
+            def out = new File(app.buildDir, 'runtime-artifacts.json')
+            out.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(entries))
+            def metadata = entries.collect { a ->
+                def parts = a.coordinate.split(':')
+                def dir = new File(gradle.gradleUserHomeDir, "caches/modules-2/files-2.1/" + parts.join('/'))
+                def poms = []
+                if (dir.exists()) dir.eachFileRecurse { if (it.name.endsWith('.pom')) poms << it }
+                def licenses = poms.collectMany { pom ->
+                    def xml = new groovy.xml.XmlSlurper().parse(pom)
+                    xml.licenses.license.collect { [name: it.name.text(), url: it.url.text()] }
+                }.unique()
+                def notices = []
+                new java.util.zip.ZipFile(a.file).withCloseable { zip ->
+                    zip.entries().each { entry ->
+                        if (!entry.directory && entry.name.matches('(?i)(.*/)?(LICENSE[^/]*|NOTICE[^/]*|COPYING[^/]*)')) {
+                            notices << [file: entry.name, text: zip.getInputStream(entry).getText('UTF-8')]
+                        }
+                    }
+                }
+                [coordinate: a.coordinate, licenses: licenses, notices: notices]
+            }
+            new File(app.buildDir, 'runtime-license-metadata.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata))
+            println("Runtime artifact catalog exported: " + entries.size())
+        }
+    }
+}

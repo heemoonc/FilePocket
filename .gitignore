@@ -1,0 +1,26 @@
+# Local build state and machine configuration
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.idea/
+*.iml
+
+# Private signing material and local credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*signing*.properties
+keystore.properties
+.env
+.env.*
+
+# Device-specific development notes and verification history
+/build*-*.md
+/BATCH_VALIDATION.md
+/VALIDATION.md
+/PLAN.md
+/TABLET_FILE_NETWORK_PLAN.md
+/design-system/

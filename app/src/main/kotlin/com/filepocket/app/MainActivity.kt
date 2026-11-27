@@ -52,7 +52,8 @@ import java.util.Locale
 private val categories = listOf("전체", "사진", "동영상", "음악", "문서", "APK", "기타")
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(base: Context) {
-        val language = AppLanguage.parse(base.getSharedPreferences("appearance", Context.MODE_PRIVATE).getString("language", null))
+        val language = AppLanguage.resolve(base.getSharedPreferences("appearance", Context.MODE_PRIVATE).getString("language", null),
+            android.content.res.Resources.getSystem().configuration.locales[0]?.language)
         AppText.language = language
         val locale = Locale.forLanguageTag(language.code)
         Locale.setDefault(locale)
@@ -61,9 +62,14 @@ class MainActivity : ComponentActivity() {
         }
         super.attachBaseContext(base.createConfigurationContext(configuration))
     }
-    internal fun changeLanguage(language: AppLanguage) {
-        if (AppText.language == language) return
-        AppText.language = language
+    internal fun changeLanguage(language: AppLanguage?) {
+        val preferences = getSharedPreferences("appearance", Context.MODE_PRIVATE)
+        if (preferences.getString("language", null) == language?.code) return
+        preferences.edit().apply {
+            if (language == null) remove("language") else putString("language", language.code)
+        }.apply()
+        AppText.language = AppLanguage.resolve(language?.code,
+            android.content.res.Resources.getSystem().configuration.locales[0]?.language)
         // Recreate the UI while preserving pane ViewModels and their navigation/viewer state.
         recreate()
     }

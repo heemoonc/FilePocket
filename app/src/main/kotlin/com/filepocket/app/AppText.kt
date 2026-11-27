@@ -3,12 +3,21 @@ package com.filepocket.app
 /** App-owned text only. Never pass file names or document contents as translation keys. */
 internal enum class AppLanguage(val code: String, val nativeName: String) {
     English("en", "English"), Korean("ko", "한국어");
-    companion object { fun parse(code: String?) = entries.firstOrNull { it.code == code } ?: English }
+    companion object {
+        fun parse(code: String?) = entries.firstOrNull { it.code == code } ?: English
+        /** Only an explicitly saved choice overrides the primary device language. */
+        fun resolve(savedCode: String?, deviceLanguage: String?): AppLanguage =
+            entries.firstOrNull { it.code == savedCode } ?: if (
+                deviceLanguage?.substringBefore('-')?.substringBefore('_')?.equals("ko", ignoreCase = true) == true
+            ) Korean else English
+    }
 }
 
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "기기 언어 사용" to "Use device language",
+        "기기 언어가 한국어이면 한국어, 그 외에는 영어를 사용합니다." to "Use Korean when the device language is Korean, and English otherwise.",
         "GitHub 릴리스 열기" to "Open GitHub Releases",
         "사용 설명서" to "User guide",
         "언어 변경 시 열린 파일과 위치는 유지됩니다." to "Open files and locations are preserved when changing language.",

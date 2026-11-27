@@ -10,7 +10,7 @@ To check a downloaded update from FilePocket, open **Settings → Updates → Ch
 
 ## 2. Choose language and appearance
 
-First launch is in English. Use the gear at the bottom of the sidebar, then **Language / 한국어** to select English or 한국어. Your choice persists. Switching language preserves open files and pane locations; filenames and content stay unchanged.
+By default, first launch uses Korean if the primary device language is Korean, and English otherwise. Use the gear at the bottom of the sidebar, then **Language / 한국어** to select **Use device language**, **English** or **한국어**. An explicit choice overrides the device setting and persists. Select Use device language to return to automatic selection. Switching language preserves open files and pane locations; filenames and content stay unchanged.
 
 In **Settings → Appearance**, choose Light, Dark or System default. Appearance applies immediately and is saved independently of language.
 
@@ -87,7 +87,7 @@ Limits: archive 256 MiB; 20,000 entries including intermediate directories; each
 
 ## 11. Settings and troubleshooting
 
-**Settings** also includes storage/connection summaries, permission management, update verification, offline third-party license texts and app information. Open this guide from **About → User guide**.
+**Settings** also includes storage/connection summaries, permission management, update verification, offline third-party license texts and app information. Open this guide from **About → User guide**; the link opens the Korean manual when the app uses Korean.
 
 - Missing access: open Permissions and confirm the relevant Android grant.
 - WebDAV test fails: verify the final HTTPS URL, path, port, account and certificate.

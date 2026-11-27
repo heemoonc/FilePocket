@@ -171,16 +171,21 @@ private enum class SettingsPage(private val labelKey: String) {
                                 SettingsPage.Language -> {
                                     Text("English / 한국어", style = MaterialTheme.typography.titleSmall)
                                     Text(appText("언어 변경 시 열린 파일과 위치는 유지됩니다."), style = MaterialTheme.typography.bodySmall)
-                                    AppLanguage.entries.forEach { language ->
+                                    Text(appText("기기 언어가 한국어이면 한국어, 그 외에는 영어를 사용합니다."), style = MaterialTheme.typography.bodySmall)
+                                    val savedLanguage = remember {
+                                        context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
+                                            .getString("language", null)?.takeIf { code -> AppLanguage.entries.any { it.code == code } }
+                                    }
+                                    val choices = listOf(null to appText("기기 언어 사용")) + AppLanguage.entries.map { it to it.nativeName }
+                                    choices.forEach { (language, label) ->
+                                        val chosen = savedLanguage == language?.code
                                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
-                                            selected = AppText.language == language, enabled = !operationsBusy && !checkingApk,
+                                            selected = chosen, enabled = !operationsBusy && !checkingApk,
                                             role = Role.RadioButton, onClick = {
-                                                context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
-                                                    .edit().putString("language", language.code).apply()
                                                 (context as? MainActivity)?.changeLanguage(language)
                                             }), verticalAlignment = Alignment.CenterVertically) {
-                                            RadioButton(selected = AppText.language == language, onClick = null, enabled = !operationsBusy && !checkingApk)
-                                            Spacer(Modifier.width(8.dp)); Text(language.nativeName)
+                                            RadioButton(selected = chosen, onClick = null, enabled = !operationsBusy && !checkingApk)
+                                            Spacer(Modifier.width(8.dp)); Text(label)
                                         }
                                     }
                                 }
@@ -253,7 +258,7 @@ private enum class SettingsPage(private val labelKey: String) {
                                 }
                                 SettingsPage.About -> {
                                     Text(appText("파일포켓"), style = MaterialTheme.typography.titleLarge)
-                                    TextButton(onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/heemoonc/FilePocket/blob/main/docs/USER_GUIDE.md"))) }) { Text(appText("사용 설명서")) }
+                                    TextButton(onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/heemoonc/FilePocket/blob/main/docs/" + if (AppText.language == AppLanguage.Korean) "USER_GUIDE.ko.md" else "USER_GUIDE.md"))) }) { Text(appText("사용 설명서")) }
                                     Text(appText("버전 {0} · build{1}", info.versionName, version))
                                     Text(appText("Kotlin · Jetpack Compose\nAndroid 8.0 이상"))
                                     Text(appText("파일 탐색·두 창 간 복사와 이동·HTTPS WebDAV를 지원합니다. 원격 폴더 전송과 원격 이름 변경·이동·삭제는 준비 중입니다."))

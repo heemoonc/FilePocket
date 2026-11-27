@@ -4,12 +4,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AppTextTest {
-    @Test fun firstLaunchAndUnknownPreferenceDefaultToEnglish() {
+    @Test fun explicitLanguageChoicesAndTranslationsRemainAvailable() {
         assertEquals(AppLanguage.English, AppLanguage.parse(null))
         assertEquals(AppLanguage.English, AppLanguage.parse("invalid"))
         AppLanguage.entries.forEach { assertEquals(it, AppLanguage.parse(it.code)) }
         assertEquals("Settings", AppText.format("설정", AppLanguage.English))
         assertEquals("설정", AppText.format("설정", AppLanguage.Korean))
+    }
+    @Test fun automaticDefaultUsesKoreanOnlyForKoreanDeviceLanguage() {
+        for (locale in listOf("ko", "ko-KR", "ko_KR", "KO")) {
+            assertEquals(locale, AppLanguage.Korean, AppLanguage.resolve(null, locale))
+            assertEquals(locale, AppLanguage.Korean, AppLanguage.resolve("invalid", locale))
+        }
+        for (locale in listOf(null, "", "en", "en-US", "ja", "zh-CN", "fr")) {
+            assertEquals(locale, AppLanguage.English, AppLanguage.resolve(null, locale))
+        }
+    }
+    @Test fun savedLanguageOverridesDeviceAndAutomaticModeCanBeRestored() {
+        assertEquals(AppLanguage.English, AppLanguage.resolve("en", "ko"))
+        assertEquals(AppLanguage.Korean, AppLanguage.resolve("ko", "en"))
+        assertEquals(AppLanguage.Korean, AppLanguage.resolve(null, "ko"))
+        assertEquals(AppLanguage.English, AppLanguage.resolve(null, "ja"))
     }
     @Test fun everyTranslationPreservesArgumentsAndContainsNoUntranslatedKorean() {
         val placeholders = Regex("\\{\\d+\\}")

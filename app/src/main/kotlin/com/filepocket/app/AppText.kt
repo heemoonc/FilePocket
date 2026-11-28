@@ -16,6 +16,9 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "제거" to "Remove",
+        "‘{0}’ 즐겨찾기를 제거할까요? 파일과 폴더는 삭제되지 않습니다." to "Remove “{0}” from favorites? Files and folders will not be deleted.",
+        "즐겨찾기 제거" to "Remove favorite",
         "추가 저장소 연결" to "Connect additional storage",
         "추가 접근 권한이나 다른 문서 저장소를 연결할 때 Android 시스템 화면을 사용합니다. 일반 폴더 탐색과 압축 해제 위치 선택은 앱 안에서 처리합니다." to "Use the Android system screen to grant additional access or connect another document provider. Browse folders and choose extraction destinations inside the app.",
         "시스템에서 접근 허용" to "Grant access in Android",

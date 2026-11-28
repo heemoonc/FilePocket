@@ -32,7 +32,7 @@ At a window width of at least 900 dp, two panes are visible. Tap within either p
 
 Use the divider controls to collapse a pane. Restore it using the toolbar button on the corresponding side. On narrower, split-screen or floating windows, use the pane-switch controls to reach the other pane. Widening the window restores the two-pane layout when space permits.
 
-The sidebar can shrink to icons; shortcuts remain available. Favorites are shortcuts, not separate copies of files. Choose **Bookmark current folder** from the file menu to add one. Saved WebDAV profiles store server connection details rather than local-folder permissions.
+The sidebar can shrink to icons; shortcuts remain available. Favorites are shortcuts, not separate copies of files. The sidebar × asks for confirmation before removing a favorite; Cancel, Back or dismissing the dialog keeps it. Removing a favorite does not delete its files or folder. Choose **Bookmark current folder** from the file menu to add one. Saved WebDAV profiles store server connection details rather than local-folder permissions.
 
 ## 5. Search, filter and sort
 

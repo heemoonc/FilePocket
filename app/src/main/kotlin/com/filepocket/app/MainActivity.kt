@@ -259,6 +259,8 @@ private data class Favorite(val uri: String, val name: String)
     var favorites by remember {
         mutableStateOf<List<Favorite>>(try { val arr = JSONArray(prefs.getString("folders", "[]")); (0 until arr.length()).map { i -> val item = arr.getJSONObject(i); Favorite(item.getString("uri"), item.getString("name")) } } catch (_: Exception) { emptyList() })
     }
+    var removingFavoriteUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var removingFavoriteName by rememberSaveable { mutableStateOf("") }
     fun save(items: List<Favorite>) {
         favorites = items
         val arr = JSONArray(); items.forEach { item -> arr.put(org.json.JSONObject().put("uri", item.uri).put("name", item.name)) }
@@ -322,6 +324,18 @@ private data class Favorite(val uri: String, val name: String)
         }
     }
     profiles.error?.let { message -> AlertDialog(onDismissRequest = { profiles.dismissError() }, title = { Text(appText("연결 저장 안내")) }, text = { Text(message) }, confirmButton = { TextButton(onClick = { profiles.dismissError() }) { Text(appText("확인")) } }) }
+    removingFavoriteUri?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { removingFavoriteUri = null },
+            title = { Text(appText("즐겨찾기 제거")) },
+            text = { Text(appText("‘{0}’ 즐겨찾기를 제거할까요? 파일과 폴더는 삭제되지 않습니다.", removingFavoriteName)) },
+            confirmButton = { TextButton(onClick = {
+                save(favorites.filterNot { it.uri == uri })
+                removingFavoriteUri = null
+            }) { Text(appText("제거")) } },
+            dismissButton = { TextButton(onClick = { removingFavoriteUri = null }) { Text(appText("취소")) } },
+        )
+    }
     CompositionLocalProvider(LocalFileDisplay provides display, LocalStorageAccess provides requestStorageAccess,
         LocalStorageLocationsChanged provides { left.refreshRoots(); right.refreshRoots() }) {
     val navigation: @Composable (Boolean) -> Unit = { compact ->
@@ -432,7 +446,10 @@ private data class Favorite(val uri: String, val name: String)
                                 BrowserIcon(BrowserSymbol.Star)
                                 Spacer(Modifier.width(12.dp))
                                 Text(favorite.name, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                BrowserAction(appText("{0} 즐겨찾기 제거", favorite.name), BrowserSymbol.Close) { save(favorites.filterNot { it.uri == favorite.uri }) }
+                                BrowserAction(appText("{0} 즐겨찾기 제거", favorite.name), BrowserSymbol.Close) {
+                                    removingFavoriteUri = favorite.uri; removingFavoriteName = favorite.name
+                                    navigationOpen = false
+                                }
                             }
                         }
                     }

@@ -80,6 +80,27 @@ class FolderPickerStateTest {
         val picker = state(); picker.open("folder"); assertEquals("folder", picker.selectedId())
         picker.close(); assertFalse(picker.showing); assertNull(picker.selectedId()); assertTrue(picker.path.isEmpty())
     }
+    @Test fun unpluggedDestinationReturnsToUpdatedStorageOverview() {
+        var mounted = true
+        val source = object : Source() {
+            override suspend fun roots() = if (mounted) super.roots() else listOf(root)
+        }
+        val picker = state(source); picker.open("usb"); assertEquals("usb", picker.selectedId())
+        mounted = false; picker.storageChanged { it != "usb" }
+        assertTrue(picker.path.isEmpty()); assertFalse(picker.canSelect)
+        assertEquals(listOf("root"), picker.entries.map { it.id })
+    }
+    @Test fun newlyMountedStorageAppearsWithoutChangingCurrentFolder() {
+        var mounted = false
+        val source = object : Source() {
+            override suspend fun roots() = if (mounted) super.roots() else listOf(root)
+        }
+        val picker = state(source); picker.open("folder")
+        mounted = true; picker.storageChanged { true }
+        assertEquals("folder", picker.selectedId())
+        assertEquals(listOf("root", "usb"), picker.roots.map { it.id })
+        picker.close(); picker.storageChanged { true }; assertFalse(picker.showing)
+    }
     @Test fun cancelledProviderResultCannotOverwriteAReopenedPicker() {
         val gate = CompletableDeferred<Unit>()
         val source = object : Source() {

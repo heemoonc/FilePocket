@@ -25,6 +25,13 @@ internal class LocalStorage(private val context: Context) {
         } ?: return@runCatching null
         File(root.directory, id.substringAfter(':', ""))
     }.getOrNull()
+    fun available(uri: Uri): Boolean {
+        if (direct(uri)) return native.root(file(uri)) != null
+        if (uri.authority != "com.android.externalstorage.documents") return true
+        val id = runCatching { if (DC.isDocumentUri(context, uri)) DC.getDocumentId(uri) else DC.getTreeDocumentId(uri) }.getOrNull() ?: return false
+        val primary = android.os.Environment.getExternalStorageDirectory()
+        return MountedVolumeIds.contains(id, volumes.map { if (it.directory == primary) "primary" else it.directory.name })
+    }
     fun resolve(uri: Uri): Uri {
         if (!StorageAccess.granted(context)) return uri
         val equivalent = nativeEquivalent(uri) ?: return uri

@@ -39,7 +39,9 @@ internal object StorageAccess {
         } else {
             context.getExternalFilesDirs(null).filterNotNull().forEach { dir ->
                 val root = File(dir.absolutePath.substringBefore("/Android/"))
-                result += SharedVolume(root, if (root == result.first().directory) appText("내부 저장소") else appText("외부 저장소 · {0}", root.name))
+                val state = Environment.getExternalStorageState(root)
+                if (state == Environment.MEDIA_MOUNTED || state == Environment.MEDIA_MOUNTED_READ_ONLY)
+                    result += SharedVolume(root, if (root == result.first().directory) appText("내부 저장소") else appText("외부 저장소 · {0}", root.name))
             }
         }
         return result.distinctBy { it.directory.absolutePath }

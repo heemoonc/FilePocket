@@ -46,6 +46,10 @@ internal class FolderPickerState(
     fun home() { if (showing) load(emptyList()) }
     fun jump(index: Int) { if (showing && index in path.indices) load(path.take(index + 1)) }
     fun refresh() { if (showing) load(path) }
+    fun storageChanged(available: (String) -> Boolean) {
+        if (!showing) return
+        if (path.any { !available(it.id) }) home() else refresh()
+    }
     fun retry() { if (showing) load(retryPath) }
     fun reportError(message: String) { error = message }
     fun selectedId(): String? = current?.id?.takeIf { canSelect }

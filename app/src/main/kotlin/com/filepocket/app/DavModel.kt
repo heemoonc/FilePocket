@@ -1,6 +1,7 @@
 package com.filepocket.app
 
 import android.app.Application
+import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
@@ -13,6 +14,11 @@ import java.io.IOException
 internal class DavModel(app: Application) : AndroidViewModel(app) {
     private val zipStorage = LocalStorage(app)
     val folderPicker = FolderPickerState(viewModelScope, DocumentFolderSource(app, zipStorage))
+    internal fun storageChanged() {
+        zipStorage.refresh()
+        folderPicker.storageChanged { zipStorage.available(Uri.parse(it)) }
+    }
+
     val zipViewer = ZipViewerState(viewModelScope, app.cacheDir)
     fun viewZip(item: DavItem) {
         if (busy != null || item.directory || !ZipArchive.supports(item.name)) return

@@ -21,7 +21,7 @@ internal class DocumentFolderSource(private val context: Context, private val st
             FolderPlace(Uri.fromFile(volume.directory).toString(), volume.label, readable = broad, requiresAccess = !broad)
         }
         val granted = context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
-            .filter { !broad || storage.resolve(it) == it }
+            .filter { storage.available(it) && (!broad || storage.resolve(it) == it) }
             .map { FolderPlace(normalized(it.toString()).toString(), storage.label(it)) }
         return (native + granted).distinctBy { it.id }
     }

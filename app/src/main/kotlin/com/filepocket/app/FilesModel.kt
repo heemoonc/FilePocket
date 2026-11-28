@@ -171,14 +171,21 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
         broadAccess = StorageAccess.granted(getApplication())
         roots = resolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
         locations = storage.volumes.map { StorageLocation(Uri.fromFile(it.directory), it.label, true, broadAccess) } +
-            roots.filter { !broadAccess || storage.resolve(it) == it }.map { StorageLocation(it, storage.label(it), false, true) }
+            roots.filter { storage.available(it) && (!broadAccess || storage.resolve(it) == it) }.map { StorageLocation(it, storage.label(it), false, true) }
+        if (busy == null && clipboardParent?.let { !storage.available(it) } == true) clearClipboard()
         val current = path.firstOrNull()?.uri ?: return
-        val hasAccess = if (storage.direct(current)) broadAccess else roots.any { root ->
+        val hasAccess = storage.available(current) && (if (storage.direct(current)) broadAccess else roots.any { root ->
             root.authority == current.authority && runCatching { DC.getTreeDocumentId(root) == DC.getTreeDocumentId(current) }.getOrDefault(false)
-        }
+        })
         if (!hasAccess && busy == null) {
-            clearClipboard(); history = NavigationHistory(Location(emptyList())); applyLocation(history.current, emptyList())
+            // A detached destination must not discard a clipboard from an unrelated mounted volume.
+            if (storage.available(current)) clearClipboard()
+            history = NavigationHistory(Location(emptyList())); applyLocation(history.current, emptyList())
         }
+    }
+    internal fun storageChanged() {
+        refreshRoots()
+        folderPicker.storageChanged { storage.available(Uri.parse(it)) }
     }
     private fun read(uri: Uri) = storage.read(uri)
     private fun children(uri: Uri) = storage.children(uri)

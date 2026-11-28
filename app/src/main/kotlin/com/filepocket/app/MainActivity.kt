@@ -245,12 +245,19 @@ private data class Favorite(val uri: String, val name: String)
     val davLeft: DavModel = viewModel(key = "dav-left")
     val davRight: DavModel = viewModel(key = "dav-right")
     val profiles: DavProfilesModel = viewModel(key = "dav-profiles")
+    ObserveStorageChanges {
+        left.storageChanged(); right.storageChanged()
+        davLeft.storageChanged(); davRight.storageChanged()
+    }
     val context = androidx.compose.ui.platform.LocalContext.current
     val requestStorageAccess = rememberStorageAccessRequest { left.refreshRoots(); right.refreshRoots() }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycle) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) { left.refreshRoots(); right.refreshRoots() }
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                left.storageChanged(); right.storageChanged()
+                davLeft.storageChanged(); davRight.storageChanged()
+            }
         }
         lifecycle.lifecycle.addObserver(observer)
         onDispose { lifecycle.lifecycle.removeObserver(observer) }

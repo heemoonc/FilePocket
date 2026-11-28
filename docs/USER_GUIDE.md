@@ -8,6 +8,8 @@ Download the APK from [GitHub Releases](https://github.com/heemoonc/FilePocket/r
 
 To check a downloaded update from FilePocket, open **Settings → Updates → Choose update APK**. The app checks the package ID, signing certificate and newer version before handing installation to Android. Updates are manual. Installation permission and final approval belong to the Android system.
 
+USB/external-storage mount changes automatically refresh the storage list while the app is open. An idle pane viewing a removed volume returns to Home; saved permissions and favorites are retained for reconnection. Unplugging during writes can cause failures or incomplete data—finish operations before removing a drive.
+
 ## 2. Choose language and appearance
 
 By default, first launch uses Korean if the primary device language is Korean, and English otherwise. Use the gear at the bottom of the sidebar, then **Language / 한국어** to select **Use device language**, **English** or **한국어**. An explicit choice overrides the device setting and persists. Select Use device language to return to automatic selection. Switching language preserves open files and pane locations; filenames and content stay unchanged.

@@ -6,11 +6,11 @@
 
 Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿의 두 창 탐색, 로컬 파일 작업, HTTPS WebDAV, TXT/Markdown 및 ZIP 내장 보기를 제공합니다.
 
-**Android 8.0(API 26) 이상 · v1.0.5 / build39**
+**Android 8.0(API 26) 이상 · v1.0.6 / build40**
 
 ## 설치
 
-[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.0.5-build39.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
+[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.0.6-build40.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
 
 v1.0.0은 전용 배포 서명키를 사용합니다. 이전 개발판(build33 이하)과 서명이 달라 덮어설치할 수 없습니다. 개발판 삭제 시 앱 설정과 저장된 연결 정보가 지워질 수 있으므로 필요한 정보를 먼저 기록하세요. 이후 공식 배포판은 같은 서명키로 업데이트합니다.
 
@@ -43,7 +43,7 @@ WebDAV는 사용자가 지정한 HTTPS 서버에 연결합니다. 저장하도�
 - ZIP은 256 MiB, 중간 폴더를 포함한 항목 20,000개, 파일당 해제 크기 512 MiB / 전체 1 GiB까지 지원합니다. 경로/정보량 제한도 적용합니다.
 - ZIP 전체 추출만 지원합니다. 압축 내부 파일 직접 열기, 선택 추출, 암호 ZIP, 7z/RAR 및 일부 레거시 파일명 인코딩은 지원하지 않습니다.
 - 실패/취소 시 새로 만든 미완성 폴더를 정리합니다. 저장소 제공자 오류로 정리하지 못하면 남을 수 있는 폴더 이름을 알립니다.
-- 이전 개발판에서 태블릿의 전체/분할/작은 창과 대표 기능을 확인했습니다. build36은 현재 한국어 태블릿에서 기본 언어·수동 전환·자동 모드 복귀·앱 화면 재실행·한국어 설명서 연결을 검증했습니다([검증 기록](docs/VALIDATION-v1.0.2.md)). build39의 즐겨찾기 제거 확인창 및 최근 내부 폴더 선택창·사이드바 변경은 설치 후 실기기 검증이 필요합니다. 전체 GUI와 파일 작업을 재검증한 것은 아닙니다. 다른 Android/OEM, TalkBack/최대 시스템 글꼴, SAF 제공자의 실제 ZIP 추출과 크기 상한 부근은 추가 검증이 필요합니다.
+- 이전 개발판에서 태블릿의 전체/분할/작은 창과 대표 기능을 확인했습니다. build36은 현재 한국어 태블릿에서 기본 언어·수동 전환·자동 모드 복귀·앱 화면 재실행·한국어 설명서 연결을 검증했습니다([검증 기록](docs/VALIDATION-v1.0.2.md)). build40의 실제 USB 연결·해제와 최근 GUI 변경은 설치 후 실기기 검증이 필요합니다. 전체 GUI와 파일 작업을 재검증한 것은 아닙니다. 다른 Android/OEM, TalkBack/최대 시스템 글꼴, SAF 제공자의 실제 ZIP 추출과 크기 상한 부근은 추가 검증이 필요합니다.
 
 ## 빌드
 
@@ -68,7 +68,7 @@ ARM64 Android 개발 환경에서 별도 aapt2를 사용하는 경우 해당 환
 ## 문서와 라이선스
 
 - [영어 사용 설명서](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
-- [v1.0.5 릴리스 안내](docs/RELEASE-v1.0.5.md)
+- [v1.0.6 릴리스 안내](docs/RELEASE-v1.0.6.md)
 - [v1.0.2 릴리스 안내](docs/RELEASE-v1.0.2.md)
 - [v1.0.1 릴리스 안내](docs/RELEASE-v1.0.1.md)
 - [v1.0.0 릴리스 안내](docs/RELEASE-v1.0.0.md)

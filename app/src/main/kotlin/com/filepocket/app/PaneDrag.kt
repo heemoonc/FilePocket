@@ -34,6 +34,17 @@ internal sealed interface PaneDropFolder {
     data class Local(val model: FilesModel, val doc: Doc, val parent: android.net.Uri?) : PaneDropFolder { override val name get() = doc.name }
     data class Remote(val model: DavModel, val item: DavItem, val parent: okhttp3.HttpUrl?) : PaneDropFolder { override val name get() = item.name }
 }
+/** Display decoded paths without URL credentials, query strings or fragments. */
+internal fun dropDavLocation(url: okhttp3.HttpUrl): String = url.host +
+    (if (url.port == 443) "" else ":${url.port}") + url.pathSegments.joinToString("/", prefix = "/")
+
+/** Capture pane identity and parent/session, so confirmation can never silently retarget a drop. */
+internal data class PendingPaneDrop(
+    val side: Int, val payload: PaneDragPayload, val folder: PaneDropFolder?,
+    val remote: Boolean, val parent: Any, val destinationSession: Any?,
+    val sourceLabel: String, val destinationLabel: String,
+)
+
 internal class PaneDropArea { var bounds by mutableStateOf(Rect.Zero) }
 internal class FolderDropTarget(val folder: PaneDropFolder) {
     var bounds by mutableStateOf(Rect.Zero)

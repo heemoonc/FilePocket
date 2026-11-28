@@ -321,6 +321,7 @@ private data class Favorite(val uri: String, val name: String)
     var remoteLeft by rememberSaveable { mutableStateOf(false) }
     var remoteRight by rememberSaveable { mutableStateOf(false) }
     val dragState = remember { PaneDragState() }
+    val dropConfirmation = remember { DropConfirmation<PendingPaneDrop>() }
     val canDragBetweenPanes = dualPane && showPaneBorders && !settingsOpen
     fun acceptsDrop(side: Int, payload: PaneDragPayload, folder: PaneDropFolder?): Boolean {
         if (!canDragBetweenPanes || left.transferQueue.running ||
@@ -349,10 +350,54 @@ private data class Favorite(val uri: String, val name: String)
         val remote = if (side == 0) remoteLeft else remoteRight
         val localFolder = (folder as? PaneDropFolder.Local)?.doc
         val remoteFolder = (folder as? PaneDropFolder.Remote)?.item?.url
-        when (payload) {
-            is PaneDragPayload.Local -> if (remote) dav.uploadItems(payload.model, payload.items, remoteFolder) else payload.model.transferItemsTo(local, payload.items, false, localFolder)
-            is PaneDragPayload.Remote -> payload.model.downloadItems(local, payload.items, localFolder)
+        val parent: Any = if (remote) dav.path.lastOrNull() ?: return else local.path.lastOrNull()?.uri ?: return
+        val sourceLabel = when (payload) {
+            is PaneDragPayload.Local -> appText("기기 / ") + payload.model.path.joinToString(" / ") { it.name }
+            is PaneDragPayload.Remote -> payload.model.path.lastOrNull()?.let(::dropDavLocation).orEmpty()
         }
+        val destinationLabel = if (remote) dropDavLocation(remoteFolder ?: dav.path.last())
+            else appText("기기 / ") + local.path.joinToString(" / ") { it.name } + (localFolder?.let { " / " + it.name } ?: "")
+        dropConfirmation.propose(PendingPaneDrop(side, payload, folder, remote, parent, if (remote) dav.dragSession else null, sourceLabel, destinationLabel))
+    }
+    fun dropStillValid(request: PendingPaneDrop): Boolean {
+        val remote = if (request.side == 0) remoteLeft else remoteRight
+        val local = if (request.side == 0) left else right
+        val dav = if (request.side == 0) davLeft else davRight
+        return remote == request.remote && request.parent == (if (remote) dav.path.lastOrNull() else local.path.lastOrNull()?.uri) &&
+            (!remote || dav.dragSession === request.destinationSession) && acceptsDrop(request.side, request.payload, request.folder)
+    }
+    dropConfirmation.pending?.let { request ->
+        val valid = dropStillValid(request)
+        val names = when (val payload = request.payload) {
+            is PaneDragPayload.Local -> payload.items.map { it.name }
+            is PaneDragPayload.Remote -> payload.items.map { it.name }
+        }
+        AlertDialog(onDismissRequest = { dropConfirmation.dismiss(request) },
+            title = { Text(appText("복사 확인")) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(appText("{0}개 항목을 복사할까요?", request.payload.count))
+                Text(names.take(3).joinToString("\n"), maxLines = 6, overflow = TextOverflow.Ellipsis)
+                if (names.size > 3) Text(appText("외 {0}개", names.size - 3), style = MaterialTheme.typography.bodySmall)
+                Text(appText("원본 위치"), style = MaterialTheme.typography.labelLarge)
+                Text(request.sourceLabel, style = MaterialTheme.typography.bodySmall)
+                Text(appText("복사할 위치"), style = MaterialTheme.typography.labelLarge)
+                Text(request.destinationLabel, style = MaterialTheme.typography.bodySmall)
+                Text(appText("원본은 유지됩니다."), style = MaterialTheme.typography.bodySmall)
+                if (!valid) Text(appText("대상 위치가 변경되었습니다. 창을 다시 확인한 후 드래그해 주세요."), color = MaterialTheme.colorScheme.error)
+            } },
+            confirmButton = { TextButton(enabled = valid, onClick = {
+                dropConfirmation.confirm(request, allowed = { dropStillValid(request) }) { approved ->
+                    val local = if (approved.side == 0) left else right
+                    val dav = if (approved.side == 0) davLeft else davRight
+                    val localFolder = (approved.folder as? PaneDropFolder.Local)?.doc
+                    val remoteFolder = (approved.folder as? PaneDropFolder.Remote)?.item?.url
+                    when (val payload = approved.payload) {
+                        is PaneDragPayload.Local -> if (approved.remote) dav.uploadItems(payload.model, payload.items, remoteFolder) else payload.model.transferItemsTo(local, payload.items, false, localFolder)
+                        is PaneDragPayload.Remote -> payload.model.downloadItems(local, payload.items, localFolder)
+                    }
+                }
+            }) { Text(appText("복사")) } },
+            dismissButton = { TextButton(onClick = { dropConfirmation.dismiss(request) }) { Text(appText("취소")) } })
     }
 
     fun dropDestination(side: Int): String {

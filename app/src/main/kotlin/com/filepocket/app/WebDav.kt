@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -51,6 +52,16 @@ import androidx.compose.ui.unit.dp
     LaunchedEffect(model.profileRequest) { draft.load(model.profileRequest, model.requestedProfile) }
     LaunchedEffect(model.connected) { if (model.connected) password = "" }
     val busy = model.busy != null
+    val fileListState = rememberLazyListState()
+    var showBusyProgress by remember { mutableStateOf(false) }
+    LaunchedEffect(model.busy) {
+        showBusyProgress = false
+        if (model.busy != null) {
+            kotlinx.coroutines.delay(200)
+            showBusyProgress = true
+        }
+    }
+
     fun validateTarget(requireName: Boolean): String? {
         nameError = null; addressError = null; portError = null
         if (requireName && (connectionName.trim().isEmpty() || connectionName.trim().length > 80)) { nameError = appText("연결 이름은 1~80자로 입력해 주세요."); nameFocus.requestFocus(); return null }
@@ -130,17 +141,28 @@ import androidx.compose.ui.unit.dp
             }, enabled = !busy, navigate = { index -> activate(); model.navigate(model.path.take(index + 1)) })
             val visibleEntries = model.entries.filter { LocalFileDisplay.current.showHidden || !it.name.startsWith(".") }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (busy && showBusyProgress) {
+                    val status = model.busy.orEmpty() + if (model.progress > 0) " · " + appText("현재 파일 {0} B 전송", model.progress) else ""
+                    Text(status, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    TextButton(onClick = { activate(); model.cancel() }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(appText("취소")) }
+                } else {
                 Text(if (model.selected.isEmpty()) appText("{0}개", visibleEntries.size) else appText("{0}개 · {1}개 선택", visibleEntries.size, model.selected.size),
                     Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 TextButton(enabled = !busy && model.path.size > 1, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path.dropLast(1)) }) { Text(appText("상위")) }
                 TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path) }) { Text(appText("새로고침")) }
                 TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); folderName = ""; folderDialog = true }) { Text(appText("새 폴더")) }
+                }
             }
-            LazyColumn(Modifier.weight(1f)) {
+            // Always reserve the same line; progress must not resize the list viewport.
+            if (busy && showBusyProgress) LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
+            else Spacer(Modifier.fillMaxWidth().height(4.dp))
+            LazyColumn(Modifier.weight(1f), state = fileListState) {
                 items(visibleEntries, key = { it.url.toString() }) { item ->
                     var itemMenuOpen by remember(item.url) { mutableStateOf(false) }
                     Row(Modifier.fillMaxWidth().semantics { selected = item.url in model.selected }.clickable(enabled = !busy) { activate(); model.open(item) }.heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = item.url in model.selected, onCheckedChange = if (busy) null else { _ -> activate(); model.toggle(item) }, modifier = Modifier.semantics { contentDescription = appText("{0} 선택", item.name) })
+                        Checkbox(checked = item.url in model.selected, enabled = !busy,
+                            onCheckedChange = { _ -> activate(); model.toggle(item) }, modifier = Modifier.size(48.dp).semantics { contentDescription = appText("{0} 선택", item.name) })
                         Spacer(Modifier.width(8.dp))
                         FileGlyph(item.directory, item.name)
                         Spacer(Modifier.width(12.dp))
@@ -172,7 +194,7 @@ import androidx.compose.ui.unit.dp
             }
 
         }
-        model.busy?.let { Text(it); LinearProgressIndicator(Modifier.fillMaxWidth()); if (model.progress > 0) Text(appText("현재 파일 {0} B 전송", model.progress)); TextButton(onClick = { model.cancel() }) { Text(appText("취소")) } }
+        if (!model.connected) model.busy?.let { Text(it); LinearProgressIndicator(Modifier.fillMaxWidth()); TextButton(onClick = { model.cancel() }) { Text(appText("취소")) } }
         if (model.connected) model.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         model.result?.let { Text(it); TextButton(onClick = { model.dismissResult() }) { Text(appText("확인")) } }
     }

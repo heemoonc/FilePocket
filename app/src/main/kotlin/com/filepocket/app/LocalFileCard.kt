@@ -2,7 +2,7 @@ package com.filepocket.app
 
 import android.text.format.Formatter
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
@@ -45,10 +45,17 @@ import java.util.Locale
     // Surface, whose touch-blocking layer intercepted the modifier's gesture handler.
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp))
         .background(if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background)
-        .semantics { selected = checked }.combinedClickable(enabled = model.busy == null,
-            role = Role.Button, onClickLabel = if (d.dir) appText("폴더 열기") else appText("파일 열기"), onLongClickLabel = appText("선택"),
-            onClick = { activate(); if (model.selected.isNotEmpty()) model.toggle(d) else open() },
-            onLongClick = { activate(); model.toggle(d) })) {
+        .semantics { selected = checked; onLongClick(label = appText("{0} 메뉴", d.name)) { activate(); menuOpen = true; true } }
+        .fileDropFolder(d.uri, if (d.dir) PaneDropFolder.Local(model, d, model.path.lastOrNull()?.uri) else null)
+        .fileDragSource(d.uri, model.busy == null,
+            payload = {
+                activate()
+                val docs = if (d.uri.toString() in model.selected) model.selected.values.toList() else listOf(d)
+                PaneDragPayload.Local(model, docs)
+            }, held = { activate(); menuOpen = true })
+        .clickable(enabled = model.busy == null,
+            role = Role.Button, onClickLabel = if (d.dir) appText("폴더 열기") else appText("파일 열기"),
+            onClick = { activate(); if (model.selected.isNotEmpty()) model.toggle(d) else open() })) {
         if (grid) Column(Modifier.fillMaxWidth().padding(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { selection(); menu() }
             FileThumbnail(model, d, Modifier.fillMaxWidth().height(112.dp))

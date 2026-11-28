@@ -20,6 +20,9 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -122,6 +125,8 @@ class MainActivity : ComponentActivity() {
     val pick = { activate(); val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION); picker.launch(intent) }
     BackHandler(enabled = active && (searchOpen || model.query.isNotEmpty() || model.path.isNotEmpty() || model.canGoBack) && model.busy == null) { if (searchOpen || model.query.isNotEmpty()) { searchOpen = false; model.query = "" } else model.back() }
     val showHidden = LocalFileDisplay.current.showHidden
+    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     val visible = remember(model.entries, model.query, model.category, model.sort, model.ascending, showHidden) {
         model.entries.filter { (showHidden || !it.name.startsWith(".")) && it.name.contains(model.query, true) && (model.category == "전체" || (!it.dir && FileRules.category(it.mime, it.name) == model.category)) }
             .sortedWith(fileComparator(model.sort, model.ascending, { it.dir }, { it.name }, { it.size }, { it.modified }))
@@ -141,9 +146,12 @@ class MainActivity : ComponentActivity() {
                 TextButton(enabled = model.canCopySelection, onClick = { activate(); model.capture(false) }) { Text(appText("복사")) }; TextButton(enabled = model.canMoveSelection, onClick = { activate(); model.capture(true) }) { Text(appText("이동")) }; TextButton(enabled = remoteTarget?.busy == null && model.canDeleteSelection, onClick = { dialog = "삭제" }) { Text(appText("삭제")) }
             }
             if (model.clipboard.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(appText("{0}개 {1} 대기", model.clipboard.size, if (model.moving) appText("이동") else appText("복사")), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                TextButton(onClick = { model.clearClipboard() }) { Text(appText("취소")) }
-                if (model.path.isNotEmpty()) TextButton(onClick = { activate(); model.paste() }, enabled = model.busy == null && model.canCreateHere) { Text(appText("여기에 붙여넣기")) }
+                Column(Modifier.weight(1f)) {
+                    Text(appText("{0}개 {1} 대기", model.clipboard.size, if (model.moving) appText("이동") else appText("복사")), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(model.clipboard.firstOrNull()?.name.orEmpty(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton(enabled = !model.transferQueue.running, onClick = { model.clearClipboard() }) { Text(appText("취소")) }
+                if (model.path.isNotEmpty()) TextButton(onClick = { activate(); model.paste() }, enabled = model.busy == null && other?.busy == null && !model.transferQueue.running && model.canCreateHere) { Text(appText("여기에 붙여넣기")) }
             }
         }
     }) { padding ->
@@ -210,11 +218,11 @@ class MainActivity : ComponentActivity() {
                         dialog = action
                     }
                 }
-                if (visible.isEmpty()) Text(if (model.entries.isEmpty()) appText("폴더가 비어 있어요") else appText("조건에 맞는 파일이 없어요"), Modifier.weight(1f).padding(24.dp))
+                if (visible.isEmpty()) Text(if (model.entries.isEmpty()) appText("폴더가 비어 있어요") else appText("조건에 맞는 파일이 없어요"), Modifier.weight(1f).dragAutoScroll { }.padding(24.dp))
                 else if (model.largeIcons) LazyVerticalGrid(columns = GridCells.Adaptive(144.dp),
-                    modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state = gridState, modifier = Modifier.weight(1f).dragAutoScroll { gridState.scrollBy(it) }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     gridItems(visible, key = { it.uri.toString() }) { renderFile(it) }
-                } else LazyColumn(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f)) {
+                } else LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f).dragAutoScroll { listState.scrollBy(it) }) {
                     items(visible, key = { it.uri.toString() }) { renderFile(it) }
                 }
             }
@@ -261,6 +269,7 @@ private data class Favorite(val uri: String, val name: String)
     var navigationOpen by remember { mutableStateOf(false) }
     val left: FilesModel = viewModel(key = "left")
     val right: FilesModel = viewModel(key = "right")
+    right.shareTransfersWith(left)
     val davLeft: DavModel = viewModel(key = "dav-left")
     val davRight: DavModel = viewModel(key = "dav-right")
     val profiles: DavProfilesModel = viewModel(key = "dav-profiles")
@@ -311,6 +320,47 @@ private data class Favorite(val uri: String, val name: String)
     if (settingsOpen) AppSettingsDialog(profiles = profiles, onDismiss = { settingsOpen = false }, onRootsChanged = { left.refreshRoots(); right.refreshRoots() }, display = display, operationsBusy = left.busy != null || right.busy != null || davLeft.busy != null || davRight.busy != null)
     var remoteLeft by rememberSaveable { mutableStateOf(false) }
     var remoteRight by rememberSaveable { mutableStateOf(false) }
+    val dragState = remember { PaneDragState() }
+    val canDragBetweenPanes = dualPane && showPaneBorders && !settingsOpen
+    fun acceptsDrop(side: Int, payload: PaneDragPayload, folder: PaneDropFolder?): Boolean {
+        if (!canDragBetweenPanes || left.transferQueue.running ||
+            listOf(left.busy, right.busy, davLeft.busy, davRight.busy).any { it != null } ||
+            left.zipViewer.extracting || right.zipViewer.extracting || davLeft.zipViewer.extracting || davRight.zipViewer.extracting) return false
+        val remote = if (side == 0) remoteLeft else remoteRight
+        val local = if (side == 0) left else right
+        val dav = if (side == 0) davLeft else davRight
+        val localFolder = (folder as? PaneDropFolder.Local)?.takeIf {
+            it.model === local && it.parent == local.path.lastOrNull()?.uri && local.entries.any { doc -> doc.uri == it.doc.uri }
+        }?.doc
+        if (folder is PaneDropFolder.Local && (remote || localFolder == null)) return false
+        if (folder is PaneDropFolder.Remote && (!remote || folder.model !== dav || folder.parent != dav.path.lastOrNull() || dav.entries.none { it.url == folder.item.url && it.directory })) return false
+        val writable = localFolder?.canCreate ?: local.canCreateHere
+        return when (payload) {
+            is PaneDragPayload.Local -> if (remote) dav.connected && payload.items.none { it.dir || !it.canTransfer }
+                else local !== payload.model && writable && payload.items.all { it.canTransfer } &&
+                    payload.items.none { source -> source.dir && (local.path.any { local.sameLocation(source.uri, it.uri) } || localFolder?.let { local.sameLocation(source.uri, it.uri) } == true) }
+            is PaneDragPayload.Remote -> !remote && writable && payload.model.dragSession === payload.session && payload.items.none { it.directory }
+        }
+    }
+    fun dropInto(side: Int, payload: PaneDragPayload, folder: PaneDropFolder?) {
+        if (!acceptsDrop(side, payload, folder)) return
+        val local = if (side == 0) left else right
+        val dav = if (side == 0) davLeft else davRight
+        val remote = if (side == 0) remoteLeft else remoteRight
+        val localFolder = (folder as? PaneDropFolder.Local)?.doc
+        val remoteFolder = (folder as? PaneDropFolder.Remote)?.item?.url
+        when (payload) {
+            is PaneDragPayload.Local -> if (remote) dav.uploadItems(payload.model, payload.items, remoteFolder) else payload.model.transferItemsTo(local, payload.items, false, localFolder)
+            is PaneDragPayload.Remote -> payload.model.downloadItems(local, payload.items, localFolder)
+        }
+    }
+
+    fun dropDestination(side: Int): String {
+        val remote = if (side == 0) remoteLeft else remoteRight
+        return if (remote) (if (side == 0) davLeft else davRight).path.lastOrNull()?.encodedPath ?: appText("WebDAV에 먼저 연결해 주세요")
+        else (if (side == 0) left else right).path.lastOrNull()?.name ?: appText("대상 폴더를 열어 주세요")
+    }
+    LaunchedEffect(canDragBetweenPanes) { if (!canDragBetweenPanes) dragState.cancel() }
     val focused = if (active == 0) left else right
     val focusedRemote = if (active == 0) davLeft else davRight
     val canSwitch = focused.busy == null && focusedRemote.busy == null
@@ -516,13 +566,19 @@ private data class Favorite(val uri: String, val name: String)
         Row(Modifier.fillMaxSize()) {
         RetainedPane(visible = !leftCollapsed) {
         Box(Modifier.fillMaxSize().clipToBounds().then(if (showPaneBorders) Modifier.border(if (active == 0) 2.dp else 1.dp, if (active == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier).activateOnTouch { panes = panes.activate(0) }.semantics { selected = active == 0; stateDescription = if (active == 0) appText("선택된 창") else appText("선택되지 않은 창") }) {
+            CompositionLocalProvider(LocalPaneDrag provides PaneDragContext(dragState, 0)) {
             if (remoteLeft) WebDavPanel(model = davLeft, active = active == 0, activate = { panes = panes.activate(0) }, onClose = { remoteLeft = false }, localTarget = if (remoteRight) null else right, profiles = profiles) else FilePocket(home = homeDestinations(0), model = left, other = if (remoteRight) null else right, active = active == 0, activate = { panes = panes.activate(0) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteRight) davRight else null)
+            }
+            PaneDropOverlay(dragState, 0, canDragBetweenPanes, dropDestination(0), accepts = { payload, folder -> acceptsDrop(0, payload, folder) }, drop = { payload, folder -> dropInto(0, payload, folder) })
         }
         }
         Spacer(Modifier.width(if (dualPane && panes.collapsed == null) 24.dp else 0.dp))
         RetainedPane(visible = !rightCollapsed) {
         Box(Modifier.fillMaxSize().clipToBounds().then(if (showPaneBorders) Modifier.border(if (active == 1) 2.dp else 1.dp, if (active == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier).activateOnTouch { panes = panes.activate(1) }.semantics { selected = active == 1; stateDescription = if (active == 1) appText("선택된 창") else appText("선택되지 않은 창") }) {
+            CompositionLocalProvider(LocalPaneDrag provides PaneDragContext(dragState, 1)) {
             if (remoteRight) WebDavPanel(model = davRight, active = active == 1, activate = { panes = panes.activate(1) }, onClose = { remoteRight = false }, localTarget = if (remoteLeft) null else left, profiles = profiles) else FilePocket(home = homeDestinations(1), model = right, other = if (remoteLeft) null else left, active = active == 1, activate = { panes = panes.activate(1) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteLeft) davLeft else null)
+            }
+            PaneDropOverlay(dragState, 1, canDragBetweenPanes, dropDestination(1), accepts = { payload, folder -> acceptsDrop(1, payload, folder) }, drop = { payload, folder -> dropInto(1, payload, folder) })
         }
         }
         }

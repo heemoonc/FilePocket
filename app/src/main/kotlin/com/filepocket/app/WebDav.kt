@@ -2,6 +2,7 @@ package com.filepocket.app
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.scrollBy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.selection.toggleable
@@ -157,10 +158,16 @@ import androidx.compose.ui.unit.dp
             // Always reserve the same line; progress must not resize the list viewport.
             if (busy && showBusyProgress) LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
             else Spacer(Modifier.fillMaxWidth().height(4.dp))
-            LazyColumn(Modifier.weight(1f), state = fileListState) {
+            LazyColumn(Modifier.weight(1f).dragAutoScroll { fileListState.scrollBy(it) }, state = fileListState) {
                 items(visibleEntries, key = { it.url.toString() }) { item ->
                     var itemMenuOpen by remember(item.url) { mutableStateOf(false) }
-                    Row(Modifier.fillMaxWidth().semantics { selected = item.url in model.selected }.clickable(enabled = !busy) { activate(); model.open(item) }.heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().semantics { selected = item.url in model.selected }
+                        .fileDropFolder(item.url, if (item.directory) PaneDropFolder.Remote(model, item, model.path.lastOrNull()) else null)
+                        .fileDragSource(item.url, !busy, payload = {
+                            activate()
+                            val files = if (item.url in model.selected) model.entries.filter { it.url in model.selected } else listOf(item)
+                            model.dragSession?.let { PaneDragPayload.Remote(model, files, it) }
+                        }, held = { activate(); itemMenuOpen = true }).clickable(enabled = !busy) { activate(); model.open(item) }.heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         // Temporary server work must not flash every selection box to disabled gray.
                         Checkbox(checked = item.url in model.selected, enabled = !busy,
                             colors = CheckboxDefaults.colors(

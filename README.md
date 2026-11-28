@@ -2,13 +2,13 @@
 
 An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, and preview text, Markdown and ZIP archives without leaving the app.
 
-**Android 8.0+ · v1.0.12 / build46 · English / 한국어**
+**Android 8.0+ · v1.1.0 / build47 · English / 한국어**
 
 [Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
 
 ## Install
 
-Download `FilePocket-v1.0.12-build46.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
+Download `FilePocket-v1.1.0-build47.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
 Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
 
@@ -16,7 +16,7 @@ Official v1.0.0 and later releases use the same signing key and can update each 
 
 - Home groups storage, WebDAV and favorites as direct destinations; Home is first in the sidebar.
 - Browse local files and folders; copy, move, rename, delete and create folders.
-- Two independent panes on wide windows, pane collapse/restore, favorites and a compact sidebar.
+- Two independent panes, a shared local copy/move queue, and cross-pane drag to the current folder or a specific folder, with edge scrolling; pane collapse/restore, favorites and a compact sidebar.
 - Search the current folder; filter by type; sort by name, modification date or size in either direction; list and thumbnail views.
 - HTTPS WebDAV connection testing, saved profiles, explicit ports, file upload/download and folder creation.
 - TXT and Markdown viewer with Text/Markdown modes, tables, lists, code, quotes, text sizing and encoding selection.
@@ -42,7 +42,7 @@ WebDAV connects to the HTTPS server you specify. Passwords you choose to save ar
 - ZIP files: up to 256 MiB; 20,000 entries including intermediate folders; each extracted file up to 512 MiB; total extraction up to 1 GiB. Additional path and metadata bounds apply.
 - Whole ZIP extraction only. No opening files directly inside ZIP, selected extraction, encrypted ZIP, 7z/RAR or all legacy filename encodings.
 - Failed/cancelled extraction removes its newly created incomplete folder when possible. Provider failures may prevent cleanup; the remaining folder is reported.
-- Previous development builds were tested on one tablet in full, split and floating windows. Build36 language defaults and switching were verified on the current Korean-language tablet, including activity relaunch and the Korean user-guide link; see the [device validation report](docs/VALIDATION-v1.0.2.md). Build45 checkbox appearance was checked during selected/unselected PDF downloads on the current tablet in light theme; see the [limited device report](docs/VALIDATION-v1.0.11.md). Build46 also keeps pane-collapse controls visually stable during operation locks; this latest change requires installation and device verification. This does not cover all GUI or file-operation scenarios. Other Android/OEM versions, TalkBack, maximum system font size, actual SAF ZIP extraction and near-limit archives need further testing.
+- Previous development builds were tested on one tablet in full, split and floating windows. Build36 language defaults and switching were verified on the current Korean-language tablet, including activity relaunch and the Korean user-guide link; see the [device validation report](docs/VALIDATION-v1.0.2.md). Build45 checkbox appearance was checked during selected/unselected PDF downloads on the current tablet in light theme; see the [limited device report](docs/VALIDATION-v1.0.11.md). Build46 collapse controls were checked in light/dark themes on the current tablet ([report](docs/VALIDATION-v1.0.12.md)). Build47 shared queues and folder-target drag require installation and device verification. This does not cover all GUI or file-operation scenarios. Other Android/OEM versions, TalkBack, maximum system font size, actual SAF ZIP extraction and near-limit archives need further testing.
 
 ## Build
 
@@ -67,7 +67,7 @@ For an ARM64 Android development environment that supplies its own aapt2, pass `
 ## Documentation and licenses
 
 - [User guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
-- [v1.0.12 release notes](docs/RELEASE-v1.0.12.md) · [v1.0.2 release notes](docs/RELEASE-v1.0.2.md) · [v1.0.1 release notes](docs/RELEASE-v1.0.1.md) · [v1.0.0 release notes](docs/RELEASE-v1.0.0.md)
+- [v1.1.0 release notes](docs/RELEASE-v1.1.0.md) · [v1.0.2 release notes](docs/RELEASE-v1.0.2.md) · [v1.0.1 release notes](docs/RELEASE-v1.0.1.md) · [v1.0.0 release notes](docs/RELEASE-v1.0.0.md)
 - Open **Settings → Open-source licenses** for complete offline license texts.
 - [Library notices](app/src/main/assets/open-source-libraries.json), [Apache 2.0](app/src/main/assets/APACHE-2.0.txt), [MPL 2.0](app/src/main/assets/MPL-2.0.txt), [Gradle Wrapper license](WRAPPER-LICENSE.txt)
 - A license for the project's own source has not yet been designated. Publishing this repository does not grant an additional license to code beyond the included third-party licenses.

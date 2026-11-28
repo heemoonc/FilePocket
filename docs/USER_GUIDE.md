@@ -48,6 +48,16 @@ The sidebar can shrink to icons; shortcuts remain available. Favorites are short
 
 Each pane keeps its own navigation, query and sorting state.
 
+### Shared copy queue and drag-and-drop
+
+Both local panes share one copy/move queue. Copy or Move from a selection or a file menu, open the destination in either pane, then choose **Paste here**. The queue shows the count and first filename in both panes. Cancel in either pane clears it. Capturing a batch no longer opens a blocking instruction dialog. An active paste cannot be claimed by the second pane or replaced by another batch.
+
+With both panes visible, **hold a file/folder, then drag it into the opposite pane**. Drop onto a **folder row or folder thumbnail** to copy inside that folder without opening it. Drop onto the list background or a regular file to copy into the currently open folder. The destination folder is outlined and named; the opposite pane also displays the item count and whether the drop is allowed. Hold near the destination list's top/bottom edge to scroll it. Toolbar and sidebar areas do not accept drops.
+
+Dragging an already selected item copies the selected group; dragging an unselected item copies just that item. Dropping outside the destination list cancels the drag. A stationary long press opens the item's action menu; checkboxes remain the explicit selection control. Dragging always **copies**, preserving originals. Use Move and the shared queue or **Move to other pane** for an explicit move.
+
+Local-to-local drag supports files and folders, including accessible USB storage. Local-to-WebDAV uploads files; WebDAV-to-local downloads files. Both directions can target a visible folder. WebDAV folder transfers and WebDAV-to-WebDAV transfers are unsupported. The shared copy/move queue currently contains local items and pastes into local folders; WebDAV transfers use drag or the upload/download buttons. Duplicate-name and self/descendant-folder safeguards still apply. Two panes must be visible for cross-pane drag; the shared queue also works when switching panes in a narrow window.
+
 ## 6. Manage files
 
 Use the checkbox to the left of an item or long-press to select it. Use **Select all** or **Clear selection** as needed. The item's overflow menu exposes relevant actions and Properties.

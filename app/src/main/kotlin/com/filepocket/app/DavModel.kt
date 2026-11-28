@@ -149,14 +149,15 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         client?.cancel()
     }
     fun disconnect() { if (busy != null) return; client = null; path = emptyList(); entries = emptyList(); selected = emptySet(); error = null; result = null; connectionTestResult = null; lastAttemptWasTest = false }
-    fun upload(local: FilesModel) {
-        val destination = path.lastOrNull() ?: return
+    fun upload(local: FilesModel) = uploadItems(local, local.selected.values.toList())
+    internal fun uploadItems(local: FilesModel, sources: List<Doc>, destinationFolder: HttpUrl? = null) {
+        if (busy != null || local.busy != null) return
+        val destination = destinationFolder ?: path.lastOrNull() ?: return
         val connection = client ?: return
-        val sources = local.selected.values.toList()
         if (sources.isEmpty()) return
         if (sources.any { it.dir }) { error = appText("현재 WebDAV 업로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."); return }
         if (sources.any { !it.canTransfer }) { error = appText("가상 문서는 원본 앱에서 파일로 내보낸 후 업로드해 주세요."); return }
-        val resolver = getApplication<Application>().contentResolver
+        val visibleFolder = path.lastOrNull() ?: return
         work(appText("{0}{1}로 {2}개 업로드 중…", destination.host, destination.encodedPath, sources.size), {
             var completed = 0
             for (source in sources) {
@@ -172,17 +173,21 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
                     throw IOException(appText("{0}개 업로드 완료. {1}: {2}", completed, source.name, friendly(e)) + if (e is DavNameConflictException) "" else appText("\n서버 응답을 확인하지 못했다면 원격 폴더에 일부 파일이 남았을 수 있습니다. 새로고침해 확인해 주세요."))
                 }
             }
-            completed to runCatching { connection.list(destination) }.getOrNull()
+            completed to runCatching { connection.list(visibleFolder) }.getOrNull()
         }, { outcome -> local.clearTransferred(sources); selected = emptySet(); outcome.second?.let { entries = it }; result = appText("{0}개 업로드 완료. 원본은 유지됩니다.", outcome.first) + if (outcome.second == null) appText(" 목록은 새로고침해 주세요.") else "" })
     }
     fun download(local: FilesModel) = downloadItems(local, entries.filter { it.url in selected })
     fun downloadItem(local: FilesModel, item: DavItem) = downloadItems(local, listOf(item))
-    private fun downloadItems(local: FilesModel, sources: List<DavItem>) {
-        val destination = local.path.lastOrNull()?.uri ?: run { error = appText("반대편에서 대상 로컬 폴더를 먼저 열어 주세요."); return }
+    internal val dragSession: Any? get() = client
+    internal fun downloadItems(local: FilesModel, sources: List<DavItem>, destinationFolder: Doc? = null) {
+        if (busy != null || local.busy != null) return
+        val folder = destinationFolder ?: local.path.lastOrNull() ?: run { error = appText("반대편에서 대상 로컬 폴더를 먼저 열어 주세요."); return }
+        if (!folder.canCreate) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }
+        val destination = folder.uri
         val connection = client ?: return
         if (sources.isEmpty()) return
         if (sources.any { it.directory }) { error = appText("현재 WebDAV 다운로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."); return }
-        work(appText("{0}에 {1}개 다운로드 중…", local.path.last().name, sources.size), {
+        work(appText("{0}에 {1}개 다운로드 중…", folder.name, sources.size), {
             var completed = 0
             for (source in sources) {
                 currentCoroutineContext().ensureActive()

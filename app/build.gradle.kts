@@ -12,7 +12,7 @@ val releaseSigning = System.getenv("FILEPOCKET_SIGNING_PROPERTIES")?.let { path 
 android {
     namespace = "com.filepocket.app"
     compileSdk = 35
-    defaultConfig { applicationId = "com.filepocket.app"; minSdk = 26; targetSdk = 35; versionCode = 46; versionName = "1.0.12" }
+    defaultConfig { applicationId = "com.filepocket.app"; minSdk = 26; targetSdk = 35; versionCode = 47; versionName = "1.1.0" }
     signingConfigs {
         if (releaseSigning != null) create("release") {
             storeFile = file(releaseSigning.getProperty("storeFile"))

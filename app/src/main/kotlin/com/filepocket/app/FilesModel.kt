@@ -69,9 +69,11 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
     var path by mutableStateOf<List<Doc>>(emptyList()); private set
     var entries by mutableStateOf<List<Doc>>(emptyList()); private set
     var selected by mutableStateOf<Map<String, Doc>>(emptyMap()); private set
-    var clipboard by mutableStateOf<List<Doc>>(emptyList()); private set
-    private var clipboardParent: Uri? = null
-    var moving by mutableStateOf(false); private set
+    internal var transferQueue = TransferQueue<Doc, Uri>(); private set
+    internal fun shareTransfersWith(other: FilesModel) { transferQueue = other.transferQueue }
+    val clipboard get() = transferQueue.pending?.items.orEmpty()
+    private val clipboardParent get() = transferQueue.pending?.parent
+    val moving get() = transferQueue.pending?.moving == true
     var busy by mutableStateOf<String?>(null); private set
     var error by mutableStateOf<String?>(null)
     var notice by mutableStateOf<String?>(null)
@@ -217,13 +219,15 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
         } finally { reportChanges(listOf(destination)) }
     }
     fun openFavorite(uri: Uri) { openLocation { read(storage.resolve(uri)) } }
-    fun transferTo(other: FilesModel, move: Boolean) {
-        val sources = selected.values.toList()
-        val dest = other.path.lastOrNull()?.uri ?: return
+    fun transferTo(other: FilesModel, move: Boolean) = transferItemsTo(other, selected.values.toList(), move)
+    internal fun transferItemsTo(other: FilesModel, sources: List<Doc>, move: Boolean, targetFolder: Doc? = null) {
+        if (busy != null) return
+        val destination = targetFolder ?: other.path.lastOrNull() ?: return
+        val dest = destination.uri
         val changed = listOfNotNull(path.lastOrNull()?.uri, dest) + if (move) sources.filter { it.dir }.map { it.uri } else emptyList()
         if (sources.isEmpty() || other.busy != null) return
-        if (!other.canCreateHere) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }
-        if (!canCopySelection || (move && !canMoveSelection)) { error = appText("선택 항목 중 복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }
+        if (!destination.canCreate) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }
+        if (sources.any { !it.canTransfer || (move && !it.canDelete) }) { error = appText("선택 항목 중 복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }
         if (sources.any { s -> s.dir && other.path.any { same(s.uri, it.uri) } }) { error = appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다."); return }
         task(if (move) appText("이동 중… 앱을 열어 두세요.") else appText("복사 중… 앱을 열어 두세요."), {
             var count = 0
@@ -261,15 +265,15 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
     fun enter(d: Doc) { if (d.dir) visit(Location(path + d, category = category, sort = sort, ascending = ascending)) }
     fun toggle(d: Doc) { selected = if (selected.containsKey(d.uri.toString())) selected - d.uri.toString() else selected + (d.uri.toString() to d) }
     fun selectAll(visible: List<Doc>) { selected = if (selected.isEmpty()) visible.associateBy { it.uri.toString() } else emptyMap() }
-    fun capture(move: Boolean) { if (!canCopySelection || (move && !canMoveSelection)) { error = appText("선택 항목 중 복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }; clipboard = selected.values.toList(); clipboardParent = path.lastOrNull()?.uri; moving = move; selected = emptyMap(); notice = appText("대상 폴더에서 붙여넣기를 눌러 주세요.") }
-    fun clearClipboard() { clipboard = emptyList(); clipboardParent = null }
+    fun capture(move: Boolean) { if (!canCopySelection || (move && !canMoveSelection)) { error = appText("선택 항목 중 복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }; if (!transferQueue.capture(selected.values.toList(), path.lastOrNull()?.uri, move)) return; selected = emptyMap(); notice = null }
+    fun clearClipboard() { transferQueue.clear() }
     private fun ensureAvailable(folder: Uri, name: String) { if (children(folder).any { it.name.equals(name, true) }) throw IOException(appText("같은 이름이 이미 있습니다: {0}", name)) }
     fun create(name: String) { val folder = path.last().uri; task(appText("폴더 만드는 중…"), { if (!read(folder).canCreate) throw IOException(appText("이 폴더는 새 항목 생성을 지원하지 않습니다.")); ensureAvailable(folder, name); storage.create(folder, DC.Document.MIME_TYPE_DIR, name) }, { reportChanges(listOf(folder)); load() }, { reportChanges(listOf(folder)); load() }) }
     fun captureItem(d: Doc, move: Boolean) {
         if (busy != null) return
         if (!d.canTransfer || (move && !d.canDelete)) { error = appText("이 항목은 복사 또는 원본 삭제를 지원하지 않습니다."); return }
-        clipboard = listOf(d); clipboardParent = path.lastOrNull()?.uri; moving = move
-        notice = appText("대상 폴더에서 붙여넣기를 눌러 주세요.")
+        if (!transferQueue.capture(listOf(d), path.lastOrNull()?.uri, move)) return
+        notice = null
     }
     fun rename(d: Doc, name: String) { if (d.name == name) return; val folder = path.last().uri; task(appText("이름 변경 중…"), { if (!read(d.uri).canRename) throw IOException(appText("이 항목은 이름 변경을 지원하지 않습니다.")); ensureAvailable(folder, name); storage.rename(d.uri, name) }, { reportChanges(listOf(folder, d.uri)); load() }, { reportChanges(listOf(folder, d.uri)); load() }) }
     private fun same(a: Uri, b: Uri) = storage.same(a, b)
@@ -288,9 +292,9 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
             return created
         } catch (e: Exception) { try { if (!storage.delete(created)) throw IOException() } catch (_: Exception) { throw IOException(appText("복사 실패. 대상에 미완성 파일이 남아 있을 수 있습니다: {0}", source.name), e) }; throw e }
     }
-    fun paste() { val dest = path.last().uri; val sources = clipboard; val move = moving; if (!canCreateHere) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }; if (sources.any { !it.canTransfer || (move && !it.canDelete) }) { error = appText("복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }; val changed = listOf(dest) + (if (move) listOfNotNull(clipboardParent) + sources.filter { it.dir }.map { it.uri } else emptyList()); if (sources.any { s -> s.dir && path.any { same(s.uri, it.uri) } }) { error = appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다."); return }; task(if (move) appText("이동 중… 앱을 열어 두세요.") else appText("복사 중… 앱을 열어 두세요."), {
+    fun paste() { if (busy != null || path.isEmpty() || transferQueue.running || clipboard.isEmpty()) return; val dest = path.last().uri; val sources = clipboard; val move = moving; if (!canCreateHere) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }; if (sources.any { !it.canTransfer || (move && !it.canDelete) }) { error = appText("복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }; val changed = listOf(dest) + (if (move) listOfNotNull(clipboardParent) + sources.filter { it.dir }.map { it.uri } else emptyList()); if (sources.any { s -> s.dir && path.any { same(s.uri, it.uri) } }) { error = appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다."); return }; val queue = transferQueue; val batch = queue.claim() ?: return; task(if (move) appText("이동 중… 앱을 열어 두세요.") else appText("복사 중… 앱을 열어 두세요."), {
         var count = 0; sources.forEach { s -> try { if (move && !read(s.uri).canDelete) throw IOException(appText("원본이 삭제를 지원하지 않아 이동할 수 없습니다.")); if (!read(dest).canCreate) throw IOException(appText("대상 폴더는 새 항목 생성을 지원하지 않습니다.")); if (s.dir && inside(s, dest)) throw IOException(appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다.")); ensureAvailable(dest, s.name); copy(s, dest, 0); if (move && !storage.delete(s.uri)) throw IOException(appText("복사됐지만 원본을 삭제하지 못했습니다.")); count++ } catch (e: Exception) { throw IOException(appText("{0}개 완료. {1}: {2}", count, s.name, e.message), e) } }; count
-    }, { clearClipboard(); notice = appText("{0}개 {1} 완료", it, if (move) appText("이동") else appText("복사")); reportChanges(changed); load() }, { clearClipboard(); reportChanges(changed); load() }) }
+    }, { queue.finish(batch); notice = appText("{0}개 {1} 완료", it, if (move) appText("이동") else appText("복사")); reportChanges(changed); load() }, { queue.finish(batch); reportChanges(changed); load() }) }
     fun delete() = deleteItems(selected.values.toList())
     fun deleteItem(d: Doc) = deleteItems(listOf(d))
     private fun deleteItems(docs: List<Doc>) { if (docs.isEmpty() || busy != null) return; val changed = listOfNotNull(path.lastOrNull()?.uri) + docs.filter { it.dir }.map { it.uri }; task(appText("삭제 중…"), { var count = 0; docs.forEach { d -> try { if (!read(d.uri).canDelete) throw IOException(appText("이 항목은 삭제를 지원하지 않습니다.")); if (!storage.delete(d.uri)) throw IOException(appText("삭제 권한을 확인해 주세요.")); count++ } catch (e: Exception) { throw IOException(appText("{0}개 삭제 완료. {1}: {2}", count, d.name, e.message), e) } }; count }, { notice = appText("{0}개 삭제 완료", it); reportChanges(changed); load() }, { reportChanges(changed); load() }) }

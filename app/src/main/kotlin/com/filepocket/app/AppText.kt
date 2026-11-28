@@ -16,6 +16,16 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "추가 저장소 연결" to "Connect additional storage",
+        "추가 접근 권한이나 다른 문서 저장소를 연결할 때 Android 시스템 화면을 사용합니다. 일반 폴더 탐색과 압축 해제 위치 선택은 앱 안에서 처리합니다." to "Use the Android system screen to grant additional access or connect another document provider. Browse folders and choose extraction destinations inside the app.",
+        "시스템에서 접근 허용" to "Grant access in Android",
+        "폴더 선택 메뉴" to "Folder selection menu",
+        "폴더 선택 닫기" to "Close folder selection",
+        "다시 시도" to "Try again",
+        "이 폴더에는 쓸 수 없습니다. 다른 폴더를 선택하세요." to "This folder is not writable. Choose another folder.",
+        "하위 폴더가 없습니다." to "No subfolders.",
+        "새 접근 권한은 Android 시스템 화면에서 허용합니다." to "Grant new access on the Android system screen.",
+        "이 폴더 선택" to "Select this folder",
         "저장한 연결이 없습니다." to "No saved connections.",
         "기기 언어 사용" to "Use device language",
         "기기 언어가 한국어이면 한국어, 그 외에는 영어를 사용합니다." to "Use Korean when the device language is Korean, and English otherwise.",

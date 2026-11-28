@@ -223,7 +223,7 @@ private enum class SettingsPage(private val labelKey: String) {
                                     Text(appText("네트워크: WebDAV 연결에 사용 · 인터넷 권한은 별도 승인 없이 제공됩니다."), style = MaterialTheme.typography.bodySmall)
                                     OutlinedButton(enabled = !operationsBusy, onClick = {
                                         picker.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION))
-                                    }) { Text(appText("폴더 선택으로 연결")) }
+                                    }) { Text(appText("추가 저장소 연결")) }
                                     if (roots.isEmpty()) Text(appText("추가한 폴더가 없습니다."))
                                     roots.forEach { permission ->
                                         Column {

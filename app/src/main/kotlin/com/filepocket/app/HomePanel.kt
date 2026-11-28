@@ -41,7 +41,7 @@ internal data class HomeDestinations(
         item(key = "storage-actions") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!broadAccess) TextButton(enabled = destinations.enabled, onClick = requestStorageAccess) { Text(appText("전체 파일 접근 허용")) }
-                TextButton(enabled = destinations.enabled, onClick = addFolder) { Text(appText("폴더 선택으로 연결")) }
+                TextButton(enabled = destinations.enabled, onClick = addFolder) { Text(appText("추가 저장소 연결")) }
             }
         }
         item(key = "webdav-heading") { HomeSectionHeading("WebDAV") }

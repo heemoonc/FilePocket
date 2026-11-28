@@ -6,8 +6,7 @@ import java.io.IOException
 
 /** All writes are confined to one newly-created child folder, for native and SAF storage. */
 internal object ZipExtraction {
-    fun destination(storage: LocalStorage, uri: Uri): Uri = storage.resolve(
-        if (uri.scheme == "content" && "document" !in uri.pathSegments) DC.buildDocumentUriUsingTree(uri, DC.getTreeDocumentId(uri)) else uri)
+    fun destination(storage: LocalStorage, uri: Uri): Uri = storage.folderUri(uri)
     fun extract(storage: LocalStorage, archive: ZipArchive, name: String, destination: Uri, check: () -> Unit): String {
         val parent = destination(storage, destination)
         if (!storage.read(parent).canCreate) throw IOException(appText("대상 폴더에 새 파일을 만들 수 없습니다."))

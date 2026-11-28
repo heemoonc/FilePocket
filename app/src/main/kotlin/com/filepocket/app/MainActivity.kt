@@ -99,7 +99,6 @@ class MainActivity : ComponentActivity() {
     var contextDoc by panelDraft.contextDoc
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     val requestStorageAccess = LocalStorageAccess.current
-    val zipPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(model::extractZip) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result -> result.data?.let { data -> data.data?.let { model.connect(it, data.flags); onConnected() } } }
     val pick = { activate(); val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION); picker.launch(intent) }
     BackHandler(enabled = active && (searchOpen || model.query.isNotEmpty() || model.path.isNotEmpty() || model.canGoBack) && model.busy == null) { if (searchOpen || model.query.isNotEmpty()) { searchOpen = false; model.query = "" } else model.back() }
@@ -203,15 +202,16 @@ class MainActivity : ComponentActivity() {
         }
     }
     ZipViewer(model.zipViewer, model.path.lastOrNull()?.takeIf { it.canCreate }?.let { appText("기기 / ") + model.path.joinToString(" / ") { part -> part.name } },
-        extractHere = { model.path.lastOrNull()?.let { model.extractZip(it.uri) } }, pickDestination = { zipPicker.launch(null) })
+        extractHere = { model.path.lastOrNull()?.let { model.extractZip(it.uri) } }, pickDestination = { model.folderPicker.open(model.path.lastOrNull()?.uri?.toString()) })
+    FolderPickerDialog(model.folderPicker, model::extractZip)
     TextViewer(model.textViewer, external = { model.viewedDocument?.let(model::openExternal) })
     if (model.busy != null) AlertDialog(onDismissRequest = {}, title = { Text(model.busy!!) }, text = { LinearProgressIndicator(Modifier.fillMaxWidth()) }, confirmButton = {})
     model.error?.let { AlertDialog(onDismissRequest = { model.error = null }, title = { Text(appText("작업을 완료하지 못했어요")) }, text = { Text(it) }, confirmButton = { TextButton(onClick = { model.error = null }) { Text(appText("확인")) } }, dismissButton = { if (model.path.isNotEmpty()) TextButton(onClick = { model.error = null; model.load() }) { Text(appText("현재 폴더 새로고침")) } }) }
     model.notice?.let { AlertDialog(onDismissRequest = { model.notice = null }, text = { Text(it) }, confirmButton = { TextButton(onClick = { model.notice = null }) { Text(appText("확인")) } }) }
     when (dialog) {
-        "폴더 추가 안내" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("기기 폴더 추가")) }, text = { Text(appText("시스템 화면에서 사용할 폴더를 선택하고 접근을 허용합니다. 선택한 폴더가 내 위치에 추가되며, 그 안의 파일을 관리할 수 있습니다.")) }, confirmButton = { TextButton(onClick = { dialog = null; pick() }) { Text(appText("폴더 선택")) } }, dismissButton = { TextButton(onClick = { dialog = null }) { Text(appText("취소")) } })
+        "폴더 추가 안내" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("추가 저장소 연결")) }, text = { Text(appText("추가 접근 권한이나 다른 문서 저장소를 연결할 때 Android 시스템 화면을 사용합니다. 일반 폴더 탐색과 압축 해제 위치 선택은 앱 안에서 처리합니다.")) }, confirmButton = { TextButton(onClick = { dialog = null; pick() }) { Text(appText("시스템에서 접근 허용")) } }, dismissButton = { TextButton(onClick = { dialog = null }) { Text(appText("취소")) } })
         "필터" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("필터")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) { categories.forEach { category -> BrowserChoice(appText(category), model.category == category) { model.category = category; dialog = null } } } }, confirmButton = {})
-        "메뉴" -> { val options = mutableListOf("기기 폴더 추가"); if (model.path.isNotEmpty()) options.addAll(listOf("새 폴더", "필터", "정렬 변경", "새로고침")); if (model.canDisconnect) options.add("폴더 연결 해제"); if (onFavorite != null && model.path.isNotEmpty()) options.add("현재 폴더 즐겨찾기"); if (model.selected.isNotEmpty()) { options.addAll(listOf("복사", "이동")); if (model.selected.size == 1) options.addAll(listOf("이름 변경", "상세 정보")); options.add("삭제") }; AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("파일 작업")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) { options.forEach { option -> TextButton(enabled = when (option) { "새 폴더" -> model.canCreateHere; "복사" -> model.canCopySelection; "이동" -> model.canMoveSelection; "삭제" -> model.canDeleteSelection; "이름 변경" -> model.canRenameSelection; else -> true }, onClick = { dialog = null; when (option) { "기기 폴더 추가" -> dialog = "폴더 추가 안내"; "새로고침" -> model.load(); "현재 폴더 즐겨찾기" -> onFavorite?.invoke(model.path.last()); "복사" -> model.capture(false); "이동" -> model.capture(true); "새 폴더" -> { name = ""; nameError = false; dialog = option }; "이름 변경" -> { name = model.selected.values.first().name; nameError = false; dialog = option }; else -> dialog = option } }, modifier = Modifier.fillMaxWidth()) { Text(appText(option)) } } } }, confirmButton = {}) }
+        "메뉴" -> { val options = mutableListOf("추가 저장소 연결"); if (model.path.isNotEmpty()) options.addAll(listOf("새 폴더", "필터", "정렬 변경", "새로고침")); if (model.canDisconnect) options.add("폴더 연결 해제"); if (onFavorite != null && model.path.isNotEmpty()) options.add("현재 폴더 즐겨찾기"); if (model.selected.isNotEmpty()) { options.addAll(listOf("복사", "이동")); if (model.selected.size == 1) options.addAll(listOf("이름 변경", "상세 정보")); options.add("삭제") }; AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("파일 작업")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) { options.forEach { option -> TextButton(enabled = when (option) { "새 폴더" -> model.canCreateHere; "복사" -> model.canCopySelection; "이동" -> model.canMoveSelection; "삭제" -> model.canDeleteSelection; "이름 변경" -> model.canRenameSelection; else -> true }, onClick = { dialog = null; when (option) { "추가 저장소 연결" -> dialog = "폴더 추가 안내"; "새로고침" -> model.load(); "현재 폴더 즐겨찾기" -> onFavorite?.invoke(model.path.last()); "복사" -> model.capture(false); "이동" -> model.capture(true); "새 폴더" -> { name = ""; nameError = false; dialog = option }; "이름 변경" -> { name = model.selected.values.first().name; nameError = false; dialog = option }; else -> dialog = option } }, modifier = Modifier.fillMaxWidth()) { Text(appText(option)) } } } }, confirmButton = {}) }
         "새 폴더", "이름 변경", "항목 이름 변경" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(if (dialog == "항목 이름 변경") appText("이름 변경") else appText(dialog!!)) }, text = { OutlinedTextField(value = name, onValueChange = { name = it; nameError = false }, singleLine = true, label = { Text(if (dialog == "새 폴더") appText("폴더 이름") else appText("새 이름")) }, isError = nameError, supportingText = { if (nameError) Text(appText("올바른 파일 이름을 입력해 주세요.")) }) }, confirmButton = { TextButton(onClick = { val value = name.trim(); if (!FileRules.validName(value)) nameError = true else { if (dialog == "새 폴더") model.create(value) else model.rename(if (dialog == "항목 이름 변경") contextDoc!! else model.selected.values.first(), value); dialog = null } }) { Text(appText("저장")) } }, dismissButton = { TextButton(onClick = { dialog = null }) { Text(appText("취소")) } })
         "정렬 변경" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("정렬")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(appText("폴더를 먼저 표시합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -322,7 +322,8 @@ private data class Favorite(val uri: String, val name: String)
         }
     }
     profiles.error?.let { message -> AlertDialog(onDismissRequest = { profiles.dismissError() }, title = { Text(appText("연결 저장 안내")) }, text = { Text(message) }, confirmButton = { TextButton(onClick = { profiles.dismissError() }) { Text(appText("확인")) } }) }
-    CompositionLocalProvider(LocalFileDisplay provides display, LocalStorageAccess provides requestStorageAccess) {
+    CompositionLocalProvider(LocalFileDisplay provides display, LocalStorageAccess provides requestStorageAccess,
+        LocalStorageLocationsChanged provides { left.refreshRoots(); right.refreshRoots() }) {
     val navigation: @Composable (Boolean) -> Unit = { compact ->
         Column(Modifier.width(if (compact) 72.dp else 224.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp)) {
             Row(Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -370,16 +371,19 @@ private data class Favorite(val uri: String, val name: String)
                         CompactLocations(appText("저장소"), BrowserSymbol.Folder, shortcuts)
                     }
                     item(key = "compact-webdav") {
-                        val shortcuts = listOf(
-                            LocationShortcut("current-dav", appText("WebDAV 보기"), BrowserSymbol.Cloud, selected = if (active == 0) remoteLeft else remoteRight, enabled = canSwitch) { navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true },
-                            LocationShortcut("new-dav", appText("새 WebDAV 연결"), BrowserSymbol.Cloud, enabled = canSwitch) { focusedRemote.newConnection(); navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true },
-                        ) + profiles.profiles.map { saved ->
+                        val shortcuts = profiles.profiles.map { saved ->
                             LocationShortcut("dav-" + saved.id, saved.name, BrowserSymbol.Cloud, selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile?.id == saved.id, enabled = canSwitch && !profiles.busy) {
                                 navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
                                 focusedRemote.openProfile(saved)
                             }
                         }
-                        CompactLocations("WebDAV", BrowserSymbol.Cloud, shortcuts)
+                        val current = if (focusedRemote.connected && profiles.profiles.none { it.id == focusedRemote.requestedProfile?.id }) listOf(
+                            LocationShortcut("connected-dav", focusedRemote.path.first().host, BrowserSymbol.Cloud,
+                                selected = if (active == 0) remoteLeft else remoteRight, enabled = canSwitch) {
+                                navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
+                            }
+                        ) else emptyList()
+                        CompactLocations("WebDAV", BrowserSymbol.Cloud, current + shortcuts)
                     }
                     item(key = "compact-favorites") {
                         CompactLocations(appText("즐겨찾기"), BrowserSymbol.Star, favorites.map { favorite ->
@@ -410,13 +414,7 @@ private data class Favorite(val uri: String, val name: String)
                             focusedRemote.openProfile(saved)
                         }
                     }
-                    item(key = "connect-webdav") {
-                        SidebarPlace(appText("WebDAV 연결"), BrowserSymbol.Cloud,
-                            selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile == null,
-                            enabled = canSwitch, compact = compact) {
-                            navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
-                        }
-                    }
+
                 }
                 item(key = "favorites-divider") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
                 item(key = "favorites-heading") { SidebarSection(appText("즐겨찾기"), BrowserSymbol.Star, favoritesOpen, compact) { favoritesOpen = !favoritesOpen; layoutPrefs.edit().putBoolean("favoritesOpen", favoritesOpen).apply() } }

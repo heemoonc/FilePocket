@@ -56,6 +56,7 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
     internal var viewedDocument: Doc? = null
     private val resolver = app.contentResolver
     private val storage = LocalStorage(app)
+    internal val folderPicker = FolderPickerState(viewModelScope, DocumentFolderSource(app, storage))
     var broadAccess by mutableStateOf(StorageAccess.granted(app)); private set
     internal var locations by mutableStateOf<List<StorageLocation>>(emptyList()); private set
     val canDisconnect get() = path.firstOrNull()?.uri?.let { !storage.direct(it) } == true

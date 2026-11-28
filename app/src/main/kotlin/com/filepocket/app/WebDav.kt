@@ -26,7 +26,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 @Composable internal fun WebDavPanel(model: DavModel, active: Boolean, activate: () -> Unit, onClose: () -> Unit, localTarget: FilesModel?, profiles: DavProfilesModel) {
-    val zipPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(model::extractZip) }
     val draft = model.connectionDraft
     var profileId by draft.profileId
     var connectionName by draft.connectionName
@@ -177,7 +176,8 @@ import androidx.compose.ui.unit.dp
         model.result?.let { Text(it); TextButton(onClick = { model.dismissResult() }) { Text(appText("확인")) } }
     }
     ZipViewer(model.zipViewer, localTarget?.path?.lastOrNull()?.takeIf { it.canCreate }?.let { appText("기기 / ") + localTarget.path.joinToString(" / ") { part -> part.name } },
-        extractHere = { localTarget?.path?.lastOrNull()?.let { model.extractZip(it.uri) } }, pickDestination = { zipPicker.launch(null) })
+        extractHere = { localTarget?.path?.lastOrNull()?.let { model.extractZip(it.uri) } }, pickDestination = { model.folderPicker.open(localTarget?.path?.lastOrNull()?.uri?.toString()) })
+    FolderPickerDialog(model.folderPicker, model::extractZip)
     TextViewer(model.textViewer)
     detailsItem?.let { item -> AlertDialog(onDismissRequest = { detailsItem = null }, title = { Text(item.name) }, text = { Text(appText("종류: {0}\n크기: {1}\n위치: /{2}", if (item.directory) appText("폴더") else appText("파일"), item.size?.let { "${it} B" } ?: appText("정보 없음"), item.url.pathSegments.filter { it.isNotEmpty() }.joinToString("/"))) }, confirmButton = { TextButton(onClick = { detailsItem = null }) { Text(appText("확인")) } }) }
     if (managerOpen) AlertDialog(onDismissRequest = { managerOpen = false }, title = { Text(appText("저장한 WebDAV 연결")) }, text = {

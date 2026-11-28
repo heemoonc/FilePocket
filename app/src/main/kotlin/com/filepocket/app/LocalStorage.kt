@@ -30,6 +30,9 @@ internal class LocalStorage(private val context: Context) {
         val equivalent = nativeEquivalent(uri) ?: return uri
         return if (runCatching { native.read(equivalent).let { it.readable && (!it.directory || it.writable) } }.getOrDefault(false)) Uri.fromFile(equivalent) else uri
     }
+    fun folderUri(uri: Uri): Uri = resolve(
+        if (uri.scheme == "content" && DC.isTreeUri(uri) && !DC.isDocumentUri(context, uri))
+            DC.buildDocumentUriUsingTree(uri, DC.getTreeDocumentId(uri)) else uri)
     fun identity(uri: Uri): LocalFolderId = nativeEquivalent(uri)?.let { LocalFolderId("file", it.canonicalPath) }
         ?: LocalFolderId(uri.authority.orEmpty(), if (DC.isDocumentUri(context, uri)) DC.getDocumentId(uri) else DC.getTreeDocumentId(uri))
     fun same(a: Uri, b: Uri) = identity(a) == identity(b)

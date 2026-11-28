@@ -12,6 +12,7 @@ import java.io.IOException
 /** Credentials and sessions stay in this process and survive configuration changes only. */
 internal class DavModel(app: Application) : AndroidViewModel(app) {
     private val zipStorage = LocalStorage(app)
+    val folderPicker = FolderPickerState(viewModelScope, DocumentFolderSource(app, zipStorage))
     val zipViewer = ZipViewerState(viewModelScope, app.cacheDir)
     fun viewZip(item: DavItem) {
         if (busy != null || item.directory || !ZipArchive.supports(item.name)) return

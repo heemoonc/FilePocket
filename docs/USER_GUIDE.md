@@ -18,7 +18,7 @@ In **Settings → Appearance**, choose Light, Dark or System default. Appearance
 
 Select **Home** or **Storage**, then **Internal storage**. If access is missing, choose **Allow all files access** and confirm on the Android settings screen. On older Android versions, allow the requested storage permissions.
 
-Alternatively, choose **Connect a folder** and select a folder in Android's document picker. This grants access to that folder and its children without broad storage access. Extra document providers may be available here. Manage grants in **Settings → Permissions**. Revoking a grant does not delete files.
+Alternatively, choose **Connect additional storage** and select a folder in Android's document picker. This grants access to that folder and its children without broad storage access. Extra document providers may be available here. Manage grants in **Settings → Permissions**. Revoking a grant does not delete files.
 
 All files access covers shared storage, not other apps' private data or every protected Android directory. An unavailable location may require a new grant or a connected storage device.
 
@@ -56,7 +56,7 @@ Keep the app open during file transfers. If an operation partly completes, read 
 
 ## 7. Connect to WebDAV
 
-1. Select **Connect WebDAV** or **New connection** in its menu.
+1. Select **New WebDAV connection** on Home or **New connection** in the WebDAV pane menu. The sidebar lists existing connections without an add button.
 2. Enter a connection name and final **HTTPS address**, including the desired start path. Use your server's real address; query strings and fragments are unsupported.
 3. Enter a port when needed. A separate port overrides the port in the address. If blank, the address port or HTTPS default 443 is used.
 4. Enter username and password in their own fields. Leave username blank for anonymous access.
@@ -81,7 +81,7 @@ Use **Text − / Text +** for font size and the encoding menu for Auto, UTF-8, E
 
 ## 10. Browse and extract ZIP
 
-Tap a `.zip` file to see a popup listing its contents. Tap folders to browse and use the parent control to go up. Choose **Extract**, then **Extract here** for the offered local destination, or **Choose another location** to use the Android folder picker. For remote ZIPs, first open a local destination in the other pane or choose another location.
+Tap a `.zip` file to see a popup listing its contents. Tap folders to browse and use the parent control to go up. Choose **Extract**, then **Extract here** for the offered local destination, or **Choose another location** to open FilePocket’s internal folder picker. Browse available storage and existing folder grants, then press **Select this folder**. Read-only folders cannot be selected; cancelling does not extract files. Only **Connect additional storage** requests new access through Android’s system screen. For remote ZIPs, first open a local destination in the other pane or choose another location.
 
 The entire archive is extracted into a newly created folder. An existing folder name receives a number; existing files are not overwritten. A progress dialog offers cancellation. Failed/cancelled extraction cleans up its new incomplete folder when possible; read the reported folder name if cleanup fails.
 

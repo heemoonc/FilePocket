@@ -161,7 +161,16 @@ import androidx.compose.ui.unit.dp
                 items(visibleEntries, key = { it.url.toString() }) { item ->
                     var itemMenuOpen by remember(item.url) { mutableStateOf(false) }
                     Row(Modifier.fillMaxWidth().semantics { selected = item.url in model.selected }.clickable(enabled = !busy) { activate(); model.open(item) }.heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // Temporary server work must not flash every selection box to disabled gray.
                         Checkbox(checked = item.url in model.selected, enabled = !busy,
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = MaterialTheme.colorScheme.primary,
+                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                checkmarkColor = MaterialTheme.colorScheme.onPrimary,
+                                disabledCheckedColor = MaterialTheme.colorScheme.primary,
+                                disabledUncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                disabledIndeterminateColor = MaterialTheme.colorScheme.primary,
+                            ),
                             onCheckedChange = { _ -> activate(); model.toggle(item) }, modifier = Modifier.size(48.dp).semantics { contentDescription = appText("{0} 선택", item.name) })
                         Spacer(Modifier.width(8.dp))
                         FileGlyph(item.directory, item.name)

@@ -51,6 +51,24 @@ import java.util.Locale
 
 private val categories = listOf("전체", "사진", "동영상", "음악", "문서", "APK", "기타")
 class MainActivity : ComponentActivity() {
+    private var usbLaunchId by mutableStateOf(0)
+    private fun isUsbStorageLaunch(intent: Intent): Boolean {
+        if (intent.action != android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED) return false
+        val device = androidx.core.content.IntentCompat.getParcelableExtra(intent,
+            android.hardware.usb.UsbManager.EXTRA_DEVICE, android.hardware.usb.UsbDevice::class.java) ?: return false
+        return UsbStorageDevices.matches(device.deviceClass,
+            (0 until device.interfaceCount).map { device.getInterface(it).interfaceClass })
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (isUsbStorageLaunch(intent)) usbLaunchId++
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("usbLaunchId", usbLaunchId)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun attachBaseContext(base: Context) {
         val language = AppLanguage.resolve(base.getSharedPreferences("appearance", Context.MODE_PRIVATE).getString("language", null),
             android.content.res.Resources.getSystem().configuration.locales[0]?.language)
@@ -75,13 +93,14 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        usbLaunchId = savedInstanceState?.getInt("usbLaunchId") ?: if (isUsbStorageLaunch(intent)) 1 else 0
         enableEdgeToEdge()
         setContent {
             FilePocketTheme(window) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding().consumeWindowInsets(WindowInsets.safeDrawing)) {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         CompositionLocalProvider(LocalReaderViewport provides ReaderViewport(maxWidth, maxHeight)) {
-                            AdaptiveFilePocket()
+                            AdaptiveFilePocket(usbLaunchId)
                         }
                     }
                 }
@@ -236,7 +255,7 @@ class MainActivity : ComponentActivity() {
 
 private data class Favorite(val uri: String, val name: String)
 
-@Composable private fun AdaptiveFilePocket() {
+@Composable private fun AdaptiveFilePocket(usbLaunchId: Int) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val dualPane = maxWidth >= 900.dp
     var navigationOpen by remember { mutableStateOf(false) }
@@ -295,6 +314,21 @@ private data class Favorite(val uri: String, val name: String)
     val focused = if (active == 0) left else right
     val focusedRemote = if (active == 0) davLeft else davRight
     val canSwitch = focused.busy == null && focusedRemote.busy == null
+    var handledUsbLaunchId by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(usbLaunchId) {
+        if (usbLaunchId == 0 || handledUsbLaunchId == usbLaunchId) return@LaunchedEffect
+        handledUsbLaunchId = usbLaunchId
+        left.storageChanged(); right.storageChanged()
+        davLeft.storageChanged(); davRight.storageChanged()
+        // Android does not expose a reliable USB-device-to-mounted-volume mapping.
+        // Show the available destinations instead of guessing a drive or disrupting a running task.
+        if (canSwitch && !settingsOpen && !focused.zipViewer.extracting && !focusedRemote.zipViewer.extracting) {
+            navigationOpen = false
+            if (active == 0) remoteLeft = false else remoteRight = false
+            focused.home()
+        }
+    }
+
     fun homeDestinations(index: Int): HomeDestinations {
         val local = if (index == 0) left else right
         val remote = if (index == 0) davLeft else davRight

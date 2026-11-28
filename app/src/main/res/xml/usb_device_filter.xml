@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mass-storage device or interface class only; never claim every USB device. -->
+    <usb-device class="8" />
+</resources>

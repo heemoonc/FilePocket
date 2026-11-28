@@ -8,6 +8,8 @@ Download the APK from [GitHub Releases](https://github.com/heemoonc/FilePocket/r
 
 To check a downloaded update from FilePocket, open **Settings → Updates → Choose update APK**. The app checks the package ID, signing certificate and newer version before handing installation to Android. Updates are manual. Installation permission and final approval belong to the Android system.
 
+When a USB storage device is attached, Android can offer FilePocket as an app to open. Choose it and, if desired, select **Always open** in the system dialog. If a different app already opens automatically, clear that app’s USB/default launch preference in Android settings first; exact wording varies by device. FilePocket opens Home with available storage destinations and does not change defaults itself. USB launch permission is separate from filesystem access.
+
 USB/external-storage mount changes automatically refresh the storage list while the app is open. An idle pane viewing a removed volume returns to Home; saved permissions and favorites are retained for reconnection. Unplugging during writes can cause failures or incomplete data—finish operations before removing a drive.
 
 ## 2. Choose language and appearance

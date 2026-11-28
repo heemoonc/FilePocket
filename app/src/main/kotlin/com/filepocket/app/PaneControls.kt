@@ -29,11 +29,22 @@ import androidx.compose.ui.unit.dp
             BrowserAction(if (hidden == 0) appText("첫 번째 창 펼치기") else appText("두 번째 창 펼치기"),
                 if (hidden == 0) BrowserSymbol.Expand else BrowserSymbol.Collapse) { restore(hidden) }
         } else {
-            BrowserAction(appText("첫 번째 창 접기"), BrowserSymbol.Collapse, enabled = !leftBusy) { collapse(0) }
+            PaneCollapseAction(appText("첫 번째 창 접기"), BrowserSymbol.Collapse, enabled = !leftBusy) { collapse(0) }
             Spacer(Modifier.height(8.dp))
-            BrowserAction(appText("두 번째 창 접기"), BrowserSymbol.Expand, enabled = !rightBusy) { collapse(1) }
+            PaneCollapseAction(appText("두 번째 창 접기"), BrowserSymbol.Expand, enabled = !rightBusy) { collapse(1) }
         }
     }
+}
+
+/** A transient operation lock must not flash either pane's collapse control. */
+@Composable private fun PaneCollapseAction(label: String, symbol: BrowserSymbol, enabled: Boolean, onClick: () -> Unit) {
+    val tint = MaterialTheme.colorScheme.onSurface
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = IconButtonDefaults.iconButtonColors(contentColor = tint, disabledContentColor = tint),
+        modifier = Modifier.size(48.dp).semantics { contentDescription = label }
+    ) { BrowserIcon(symbol) }
 }
 
 /** Only the visible pane consumes this action; it occupies one toolbar button, not a rail. */

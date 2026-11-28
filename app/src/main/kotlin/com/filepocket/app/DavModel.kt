@@ -41,6 +41,37 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         val connection = client ?: return
         textViewer.open(item.name, cancel = connection::cancel) { connection.readText(item) }
     }
+    private val externalCache = RemoteOpenCache(java.io.File(app.cacheDir, "webdav-open"))
+    fun open(item: DavItem) {
+        when {
+            item.directory -> navigate(path + item.url)
+            ZipArchive.supports(item.name) -> viewZip(item)
+            TextDocument.supports(item.name) -> viewText(item)
+            else -> openExternal(item)
+        }
+    }
+    fun openExternal(item: DavItem) {
+        if (item.directory || busy != null) return
+        val connection = client ?: return
+        work(appText("다른 앱에서 열기 위해 다운로드 중…"), {
+            val coroutine = currentCoroutineContext()
+            externalCache.prepare(item.name, item.size, { coroutine.ensureActive() }) { output ->
+                connection.download(item, output) { bytes -> coroutine.ensureActive(); reportProgress(bytes) }
+            }
+        }, { file ->
+            val context = getApplication<Application>()
+            try {
+                val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
+                val mime = ExternalFileType.mime(item.name) { android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.clipData = android.content.ClipData.newRawUri(item.name, uri)
+                context.startActivity(intent)
+            } catch (_: android.content.ActivityNotFoundException) {
+                error = appText("이 파일 형식을 열 수 있는 앱이 없습니다. 지원 앱을 설치하거나 파일을 다운로드해 주세요.")
+            } catch (failure: Exception) { error = appText("파일을 열 수 없습니다: {0}", failure.message) }
+        })
+    }
     val connectionDraft = DavConnectionDraft()
     val folderDialogDraft = mutableStateOf(false)
     val folderNameDraft = mutableStateOf("")

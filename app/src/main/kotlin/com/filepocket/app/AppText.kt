@@ -16,6 +16,11 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "이 파일 형식을 열 수 있는 앱이 없습니다. 지원 앱을 설치하거나 파일을 다운로드해 주세요." to "No app is available to open this file type. Install a compatible app or download the file.",
+        "파일 열기 임시 공간이 부족합니다. 파일을 다운로드한 뒤 열어 주세요." to "Temporary space for opening files is full. Download the file and open it from storage.",
+        "임시 저장 공간을 준비하지 못했습니다." to "Could not prepare temporary storage.",
+        "다른 앱으로 열기는 256 MiB 이하 파일을 지원합니다. 큰 파일은 다운로드한 뒤 열어 주세요." to "Opening in another app supports files up to 256 MiB. Download larger files first, then open them.",
+        "다른 앱에서 열기 위해 다운로드 중…" to "Downloading to open in another app…",
         "제거" to "Remove",
         "‘{0}’ 즐겨찾기를 제거할까요? 파일과 폴더는 삭제되지 않습니다." to "Remove “{0}” from favorites? Files and folders will not be deleted.",
         "즐겨찾기 제거" to "Remove favorite",

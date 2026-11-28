@@ -71,6 +71,10 @@ Use **Saved connections** to open, edit or remove a profile. Removing a profile 
 
 The app verifies HTTPS certificates and does not provide a bypass for untrusted certificates. Authentication, authorization, missing paths, timeouts and server errors are shown separately.
 
+Tap any remote file to open it. TXT/MD and ZIP use the built-in viewers; other formats download a temporary copy and use an installed viewer. The file menu also offers **Open in another app** for every remote file. A compatible app is required; the app reports when no handler exists. The other app receives a read-only file URI, not the WebDAV address or credentials. Editing that copy does not upload changes to the server.
+
+External opening supports files up to 256 MiB, a shared 512 MiB temporary-cache budget and pruning of copies older than 24 hours on the next open. Failed/cancelled copies are removed. Larger files or a full temporary cache require downloading to normal storage first. This is a complete-download handoff, not media streaming.
+
 ## 8. Transfer WebDAV files
 
 Open a destination local folder in the other pane. Select remote files and choose **Download selected files to other pane**, or Download from a file's menu. To upload, select local files with a connected WebDAV pane on the other side and choose **Upload selected files to WebDAV**.

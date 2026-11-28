@@ -139,7 +139,7 @@ import androidx.compose.ui.unit.dp
             LazyColumn(Modifier.weight(1f)) {
                 items(visibleEntries, key = { it.url.toString() }) { item ->
                     var itemMenuOpen by remember(item.url) { mutableStateOf(false) }
-                    Row(Modifier.fillMaxWidth().semantics { selected = item.url in model.selected }.clickable(enabled = !busy && (item.directory || TextDocument.supports(item.name) || ZipArchive.supports(item.name))) { activate(); if (item.directory) model.navigate(model.path + item.url) else if (ZipArchive.supports(item.name)) model.viewZip(item) else model.viewText(item) }.heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().semantics { selected = item.url in model.selected }.clickable(enabled = !busy) { activate(); model.open(item) }.heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = item.url in model.selected, onCheckedChange = if (busy) null else { _ -> activate(); model.toggle(item) }, modifier = Modifier.semantics { contentDescription = appText("{0} 선택", item.name) })
                         Spacer(Modifier.width(8.dp))
                         FileGlyph(item.directory, item.name)
@@ -156,6 +156,7 @@ import androidx.compose.ui.unit.dp
                                 else {
                                     if (ZipArchive.supports(item.name)) DropdownMenuItem(text = { Text(appText("ZIP 내용 보기")) }, onClick = { itemMenuOpen = false; model.viewZip(item) })
                                     if (TextDocument.supports(item.name)) DropdownMenuItem(text = { Text(appText("내장 뷰어로 열기")) }, onClick = { itemMenuOpen = false; model.viewText(item) })
+                                    DropdownMenuItem(text = { Text(appText("다른 앱으로 열기")) }, onClick = { itemMenuOpen = false; activate(); model.openExternal(item) })
                                     DropdownMenuItem(text = { Text(appText("다운로드")) }, enabled = localTarget?.canCreateHere == true && localTarget.busy == null, onClick = { itemMenuOpen = false; localTarget?.let { model.downloadItem(it, item) } })
                                 }
                                 DropdownMenuItem(text = { Text(if (item.url in model.selected) appText("선택 해제") else appText("선택")) }, onClick = { itemMenuOpen = false; model.toggle(item) })

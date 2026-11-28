@@ -207,4 +207,29 @@ class DavClientTest {
         catch (e: IOException) { assertTrue(e.message!!.contains("256 MiB")) }
         assertEquals(0, server.requestCount)
     }
+
+    @Test fun externalOpenCopyUsesAuthenticatedDownloadAndEtag() = withServer { server, client ->
+        val cache = java.nio.file.Files.createTempDirectory("remote-open-test").toFile()
+        try {
+            server.enqueue(MockResponse().setBody("PDF"))
+            val item = DavItem(server.url("/dav/report.pdf"), "보고서 #1%.pdf", false, 3L, "\"v1\"")
+            val copy = RemoteOpenCache(cache).prepare(item.name, item.size, {}) { client.download(item, it) }
+            assertEquals("PDF", copy.readText())
+            assertEquals(item.name, copy.name)
+            val request = server.takeRequest()
+            assertEquals("GET", request.method)
+            assertNotNull(request.getHeader("Authorization"))
+            assertEquals("\"v1\"", request.getHeader("If-Match"))
+        } finally { cache.deleteRecursively() }
+    }
+    @Test fun externalOpenMetadataMismatchRemovesDownloadedCopy() = withServer { server, client ->
+        val cache = java.nio.file.Files.createTempDirectory("remote-open-test").toFile()
+        try {
+            server.enqueue(MockResponse().setBody("PDF"))
+            val item = DavItem(server.url("/dav/report.pdf"), "report.pdf", false, 5L)
+            try { RemoteOpenCache(cache).prepare(item.name, item.size, {}) { client.download(item, it) }; fail() }
+            catch (_: IOException) { }
+            assertTrue(cache.listFiles().orEmpty().isEmpty())
+        } finally { cache.deleteRecursively() }
+    }
 }

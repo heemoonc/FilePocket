@@ -24,6 +24,8 @@ All files access covers shared storage, not other apps' private data or every pr
 
 ## 4. Navigate and use panes
 
+**Home** is the first sidebar destination in both expanded and icon-only layouts. A pane at Home is titled **Home** and groups **Storage**, **WebDAV** and **Favorites**, separated by section dividers. Tap a destination to open it in that same pane. Storage includes available internal and USB/external locations; WebDAV includes saved profiles and an unsaved current connection when available. Empty groups show a short hint. Folder access and new WebDAV connection actions are placed within their related groups.
+
 Tap a folder to open it. The toolbar provides Back, Forward, Parent folder and Search. Breadcrumbs let you jump to an ancestor; an overflow entry exposes ancestors that do not fit.
 
 At a window width of at least 900 dp, two panes are visible. Tap within either pane to activate it; sidebar navigation targets the active pane. The active pane has an accent border when both panes are visible. A single visible pane has no accent border.

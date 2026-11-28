@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable private fun FilePocket(model: FilesModel = viewModel(), other: FilesModel? = null, active: Boolean = true, activate: () -> Unit = {}, onFavorite: ((Doc) -> Unit)? = null, onConnected: () -> Unit = {}, remoteTarget: DavModel? = null) {
+@Composable private fun FilePocket(home: HomeDestinations, model: FilesModel = viewModel(), other: FilesModel? = null, active: Boolean = true, activate: () -> Unit = {}, onFavorite: ((Doc) -> Unit)? = null, onConnected: () -> Unit = {}, remoteTarget: DavModel? = null) {
     val panelDraft = model.panelDraft
     var dialog by panelDraft.dialog
     var name by panelDraft.name
@@ -141,27 +141,8 @@ class MainActivity : ComponentActivity() {
                 PaneRestoreAction(1)
             }
             if (model.path.isEmpty()) {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    item {
-                        Text(appText("저장소"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        if (!model.broadAccess) {
-                            Text(appText("내부 저장소 전체를 탐색하려면 파일 접근을 허용해 주세요."), Modifier.padding(vertical = 8.dp))
-                            Button(onClick = requestStorageAccess) { Text(appText("전체 파일 접근 허용")) }
-                        } else Text(appText("탐색할 저장소를 선택하세요."), Modifier.padding(vertical = 8.dp))
-                        TextButton(onClick = { dialog = "폴더 추가 안내" }) { Text(appText("폴더 선택으로 연결")) }
-                    }
-                    items(model.locations, key = { it.uri.toString() }) { location ->
-                        Card(Modifier.fillMaxWidth().clickable(enabled = model.busy == null) {
-                            activate(); if (location.available) model.openRoot(location.uri) else requestStorageAccess()
-                        }) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                FileGlyph(true); Spacer(Modifier.width(12.dp))
-                                Column { Text(location.label, color = MaterialTheme.colorScheme.primary)
-                                    if (!location.available) Text(appText("전체 파일 접근 필요"), style = MaterialTheme.typography.bodySmall) }
-                            }
-                        }
-                    }
-                }
+                HomePanel(home, model.broadAccess, requestStorageAccess,
+                    addFolder = { activate(); dialog = "폴더 추가 안내" })
             } else {
                 if (!model.canCreateHere) Text(appText("이 폴더는 새 파일·폴더 생성을 지원하지 않습니다."), style = MaterialTheme.typography.bodySmall)
                 if (searchOpen || model.query.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -305,6 +286,41 @@ private data class Favorite(val uri: String, val name: String)
     val focused = if (active == 0) left else right
     val focusedRemote = if (active == 0) davLeft else davRight
     val canSwitch = focused.busy == null && focusedRemote.busy == null
+    fun homeDestinations(index: Int): HomeDestinations {
+        val local = if (index == 0) left else right
+        val remote = if (index == 0) davLeft else davRight
+        val enabled = local.busy == null && remote.busy == null
+        fun showRemote() {
+            panes = panes.activate(index)
+            if (index == 0) remoteLeft = true else remoteRight = true
+        }
+        val storage = local.locations.map { location ->
+            LocationShortcut("root-" + location.uri, location.label + if (!location.available) appText(" · 권한 필요") else "",
+                BrowserSymbol.Folder, enabled = enabled) {
+                panes = panes.activate(index)
+                if (location.available) local.openRoot(location.uri) else requestStorageAccess()
+            }
+        }
+        val webdav = profiles.profiles.map { saved ->
+            LocationShortcut("dav-" + saved.id, saved.name, BrowserSymbol.Cloud, enabled = enabled && !profiles.busy) {
+                showRemote(); remote.openProfile(saved)
+            }
+        }.toMutableList()
+        if (remote.connected && profiles.profiles.none { it.id == remote.requestedProfile?.id }) {
+            webdav.add(0, LocationShortcut("connected-dav", remote.path.first().host, BrowserSymbol.Cloud,
+                enabled = enabled) { showRemote() })
+        }
+        val favoritePlaces = favorites.map { favorite ->
+            LocationShortcut("favorite-" + favorite.uri, favorite.name, BrowserSymbol.Star, enabled = enabled) {
+                panes = panes.activate(index)
+                val uri = Uri.parse(favorite.uri)
+                if (local.needsBroadAccess(uri)) requestStorageAccess() else local.openFavorite(uri)
+            }
+        }
+        return HomeDestinations(storage, webdav, favoritePlaces, enabled) {
+            showRemote(); remote.newConnection()
+        }
+    }
     profiles.error?.let { message -> AlertDialog(onDismissRequest = { profiles.dismissError() }, title = { Text(appText("연결 저장 안내")) }, text = { Text(message) }, confirmButton = { TextButton(onClick = { profiles.dismissError() }) { Text(appText("확인")) } }) }
     CompositionLocalProvider(LocalFileDisplay provides display, LocalStorageAccess provides requestStorageAccess) {
     val navigation: @Composable (Boolean) -> Unit = { compact ->
@@ -320,6 +336,16 @@ private data class Favorite(val uri: String, val name: String)
                 }
             }
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                item(key = "home") {
+                    SidebarPlace(appText("홈"), BrowserSymbol.Home,
+                        selected = !(if (active == 0) remoteLeft else remoteRight) && focused.path.isEmpty(),
+                        enabled = canSwitch, compact = compact) {
+                        navigationOpen = false
+                        if (active == 0) remoteLeft = false else remoteRight = false
+                        focused.home()
+                    }
+                }
+                item(key = "home-divider") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
                 if (!dualPane && compact) item(key = "pane-switcher") {
                     for (index in 0..1) Surface(onClick = {
                         focusManager.clearFocus(force = true)
@@ -332,6 +358,17 @@ private data class Favorite(val uri: String, val name: String)
                 }
 
                 if (compact) {
+                    item(key = "compact-device") {
+                        val shortcuts = left.locations.map { location ->
+                            LocationShortcut("root-" + location.uri, location.label + if (!location.available) appText(" · 권한 필요") else "", BrowserSymbol.Folder, enabled = canSwitch) {
+                                if (location.available) {
+                                    navigationOpen = false; if (active == 0) remoteLeft = false else remoteRight = false
+                                    focused.openRoot(location.uri)
+                                } else requestStorageAccess()
+                            }
+                        }
+                        CompactLocations(appText("저장소"), BrowserSymbol.Folder, shortcuts)
+                    }
                     item(key = "compact-webdav") {
                         val shortcuts = listOf(
                             LocationShortcut("current-dav", appText("WebDAV 보기"), BrowserSymbol.Cloud, selected = if (active == 0) remoteLeft else remoteRight, enabled = canSwitch) { navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true },
@@ -344,17 +381,6 @@ private data class Favorite(val uri: String, val name: String)
                         }
                         CompactLocations("WebDAV", BrowserSymbol.Cloud, shortcuts)
                     }
-                    item(key = "compact-device") {
-                        val shortcuts = listOf(LocationShortcut("current-local", appText("저장소 보기"), BrowserSymbol.Home, enabled = canSwitch) { navigationOpen = false; if (active == 0) remoteLeft = false else remoteRight = false; focused.home() }) + left.locations.map { location ->
-                            LocationShortcut("root-" + location.uri, location.label + if (!location.available) appText(" · 권한 필요") else "", BrowserSymbol.Folder, enabled = canSwitch) {
-                                if (location.available) {
-                                    navigationOpen = false; if (active == 0) remoteLeft = false else remoteRight = false
-                                    focused.openRoot(location.uri)
-                                } else requestStorageAccess()
-                            }
-                        }
-                        CompactLocations(appText("저장소"), BrowserSymbol.Home, shortcuts)
-                    }
                     item(key = "compact-favorites") {
                         CompactLocations(appText("즐겨찾기"), BrowserSymbol.Star, favorites.map { favorite ->
                             LocationShortcut("fav-" + favorite.uri, favorite.name, BrowserSymbol.Star, selected = !(if (active == 0) remoteLeft else remoteRight) && focused.isCurrent(Uri.parse(favorite.uri)), enabled = canSwitch) {
@@ -364,20 +390,7 @@ private data class Favorite(val uri: String, val name: String)
                         })
                     }
                 } else {
-                item(key = "navigation") {
-                    SidebarPlace(appText("WebDAV 연결"), BrowserSymbol.Cloud, selected = if (active == 0) remoteLeft else remoteRight, enabled = canSwitch, compact = compact) { navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true }
-                    SidebarPlace(appText("홈"), BrowserSymbol.Home, selected = !(if (active == 0) remoteLeft else remoteRight) && focused.path.isEmpty(), enabled = canSwitch, compact = compact) { navigationOpen = false; if (active == 0) remoteLeft = false else remoteRight = false; focused.home() }
-                }
-                if (profiles.profiles.isNotEmpty()) {
-                    item(key = "saved-dav-heading") { SidebarSection(appText("저장한 WebDAV"), BrowserSymbol.Cloud, savedOpen, compact) { savedOpen = !savedOpen; layoutPrefs.edit().putBoolean("savedOpen", savedOpen).apply() } }
-                    if (savedOpen) items(profiles.profiles, key = { "dav-" + it.id }) { saved ->
-                        SidebarPlace(saved.name, BrowserSymbol.Cloud, selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile?.id == saved.id, enabled = canSwitch && !profiles.busy, compact = compact) {
-                            navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
-                            focusedRemote.openProfile(saved)
-                        }
-                    }
-                }
-                item(key = "device-heading") { SidebarSection(appText("저장소"), BrowserSymbol.Home, rootsOpen, compact) { rootsOpen = !rootsOpen; layoutPrefs.edit().putBoolean("rootsOpen", rootsOpen).apply() } }
+                item(key = "device-heading") { SidebarSection(appText("저장소"), BrowserSymbol.Folder, rootsOpen, compact) { rootsOpen = !rootsOpen; layoutPrefs.edit().putBoolean("rootsOpen", rootsOpen).apply() } }
                 if (rootsOpen) items(left.locations, key = { "root-" + it.uri.toString() }) { location ->
                     SidebarPlace(location.label + if (!location.available) appText(" · 권한 필요") else "", BrowserSymbol.Folder,
                         selected = !(if (active == 0) remoteLeft else remoteRight) && focused.isCurrentRoot(location.uri), enabled = canSwitch, compact = compact) {
@@ -387,6 +400,25 @@ private data class Favorite(val uri: String, val name: String)
                         } else requestStorageAccess()
                     }
                 }
+                item(key = "webdav-divider") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+                item(key = "saved-dav-heading") { SidebarSection("WebDAV", BrowserSymbol.Cloud, savedOpen, compact) { savedOpen = !savedOpen; layoutPrefs.edit().putBoolean("savedOpen", savedOpen).apply() } }
+                if (savedOpen) {
+                    items(profiles.profiles, key = { "dav-" + it.id }) { saved ->
+                        SidebarPlace(saved.name, BrowserSymbol.Cloud, selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile?.id == saved.id,
+                            enabled = canSwitch && !profiles.busy, compact = compact) {
+                            navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
+                            focusedRemote.openProfile(saved)
+                        }
+                    }
+                    item(key = "connect-webdav") {
+                        SidebarPlace(appText("WebDAV 연결"), BrowserSymbol.Cloud,
+                            selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile == null,
+                            enabled = canSwitch, compact = compact) {
+                            navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
+                        }
+                    }
+                }
+                item(key = "favorites-divider") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
                 item(key = "favorites-heading") { SidebarSection(appText("즐겨찾기"), BrowserSymbol.Star, favoritesOpen, compact) { favoritesOpen = !favoritesOpen; layoutPrefs.edit().putBoolean("favoritesOpen", favoritesOpen).apply() } }
                 if (favoritesOpen) {
                     if (favorites.isEmpty() && !compact) item(key = "favorites-empty") { Text(appText("폴더 메뉴에서 추가하세요"), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -428,13 +460,13 @@ private data class Favorite(val uri: String, val name: String)
         Row(Modifier.fillMaxSize()) {
         RetainedPane(visible = !leftCollapsed) {
         Box(Modifier.fillMaxSize().clipToBounds().then(if (showPaneBorders) Modifier.border(if (active == 0) 2.dp else 1.dp, if (active == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier).activateOnTouch { panes = panes.activate(0) }.semantics { selected = active == 0; stateDescription = if (active == 0) appText("선택된 창") else appText("선택되지 않은 창") }) {
-            if (remoteLeft) WebDavPanel(model = davLeft, active = active == 0, activate = { panes = panes.activate(0) }, onClose = { remoteLeft = false }, localTarget = if (remoteRight) null else right, profiles = profiles) else FilePocket(model = left, other = if (remoteRight) null else right, active = active == 0, activate = { panes = panes.activate(0) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteRight) davRight else null)
+            if (remoteLeft) WebDavPanel(model = davLeft, active = active == 0, activate = { panes = panes.activate(0) }, onClose = { remoteLeft = false }, localTarget = if (remoteRight) null else right, profiles = profiles) else FilePocket(home = homeDestinations(0), model = left, other = if (remoteRight) null else right, active = active == 0, activate = { panes = panes.activate(0) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteRight) davRight else null)
         }
         }
         Spacer(Modifier.width(if (dualPane && panes.collapsed == null) 24.dp else 0.dp))
         RetainedPane(visible = !rightCollapsed) {
         Box(Modifier.fillMaxSize().clipToBounds().then(if (showPaneBorders) Modifier.border(if (active == 1) 2.dp else 1.dp, if (active == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier).activateOnTouch { panes = panes.activate(1) }.semantics { selected = active == 1; stateDescription = if (active == 1) appText("선택된 창") else appText("선택되지 않은 창") }) {
-            if (remoteRight) WebDavPanel(model = davRight, active = active == 1, activate = { panes = panes.activate(1) }, onClose = { remoteRight = false }, localTarget = if (remoteLeft) null else left, profiles = profiles) else FilePocket(model = right, other = if (remoteLeft) null else left, active = active == 1, activate = { panes = panes.activate(1) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteLeft) davLeft else null)
+            if (remoteRight) WebDavPanel(model = davRight, active = active == 1, activate = { panes = panes.activate(1) }, onClose = { remoteRight = false }, localTarget = if (remoteLeft) null else left, profiles = profiles) else FilePocket(home = homeDestinations(1), model = right, other = if (remoteLeft) null else left, active = active == 1, activate = { panes = panes.activate(1) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteLeft) davLeft else null)
         }
         }
         }

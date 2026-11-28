@@ -16,6 +16,7 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "저장한 연결이 없습니다." to "No saved connections.",
         "기기 언어 사용" to "Use device language",
         "기기 언어가 한국어이면 한국어, 그 외에는 영어를 사용합니다." to "Use Korean when the device language is Korean, and English otherwise.",
         "GitHub 릴리스 열기" to "Open GitHub Releases",

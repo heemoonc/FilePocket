@@ -84,8 +84,12 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
 @Composable internal fun SidebarPlace(label: String, symbol: BrowserSymbol, selected: Boolean, enabled: Boolean, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
     TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(), tooltip = { if (compact) PlainTooltip { Text(label) } }, state = rememberTooltipState(), modifier = modifier) {
         Surface(onClick = onClick, enabled = enabled, color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-            contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .38f),
-            shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth().semantics { this.selected = selected; contentDescription = label }) {
+            // A temporary operation lock must not flash the entire navigation between two opacities.
+            contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth().semantics {
+                this.selected = selected; contentDescription = label
+                if (!enabled) stateDescription = appText("작업 완료 후 이동할 수 있습니다.")
+            }) {
             Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (compact) Arrangement.Center else Arrangement.Start) {
                 BrowserIcon(symbol)
                 if (!compact) {

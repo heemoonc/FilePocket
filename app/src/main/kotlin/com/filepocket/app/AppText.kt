@@ -16,6 +16,7 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "작업 완료 후 이동할 수 있습니다." to "Navigation is available after the operation finishes.",
         "이 파일 형식을 열 수 있는 앱이 없습니다. 지원 앱을 설치하거나 파일을 다운로드해 주세요." to "No app is available to open this file type. Install a compatible app or download the file.",
         "파일 열기 임시 공간이 부족합니다. 파일을 다운로드한 뒤 열어 주세요." to "Temporary space for opening files is full. Download the file and open it from storage.",
         "임시 저장 공간을 준비하지 못했습니다." to "Could not prepare temporary storage.",

@@ -12,6 +12,7 @@ import java.io.IOException
 
 /** Credentials and sessions stay in this process and survive configuration changes only. */
 internal class DavModel(app: Application) : AndroidViewModel(app) {
+    internal val nameConflict = NameConflictState()
     private val zipStorage = LocalStorage(app)
     val folderPicker = FolderPickerState(viewModelScope, DocumentFolderSource(app, zipStorage))
     internal fun storageChanged() {
@@ -163,14 +164,15 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
             for (source in sources) {
                 currentCoroutineContext().ensureActive()
                 try {
+                    val targetName = nameConflict.resolve(source.name, false, dropDavLocation(destination)) { connection.list(destination).map { it.name } }
                     val size = local.size(source.uri)
-                    connection.upload(destination, source.name, size, { local.input(source.uri) }) { bytes ->
+                    connection.upload(destination, targetName, size, { local.input(source.uri) }) { bytes ->
                         reportProgress(bytes)
                     }
                     completed++
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
-                    throw IOException(appText("{0}개 업로드 완료. {1}: {2}", completed, source.name, friendly(e)) + if (e is DavNameConflictException) "" else appText("\n서버 응답을 확인하지 못했다면 원격 폴더에 일부 파일이 남았을 수 있습니다. 새로고침해 확인해 주세요."))
+                    throw IOException(appText("{0}개 업로드 완료. {1}: {2}", completed, source.name, friendly(e)) + if (e is DavNameConflictException || e is NameConflictCancelled) "" else appText("\n서버 응답을 확인하지 못했다면 원격 폴더에 일부 파일이 남았을 수 있습니다. 새로고침해 확인해 주세요."))
                 }
             }
             completed to runCatching { connection.list(visibleFolder) }.getOrNull()
@@ -184,6 +186,7 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         val folder = destinationFolder ?: local.path.lastOrNull() ?: run { error = appText("반대편에서 대상 로컬 폴더를 먼저 열어 주세요."); return }
         if (!folder.canCreate) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }
         val destination = folder.uri
+        val destinationLabel = local.path.joinToString(" / ") { it.name } + if (local.path.lastOrNull()?.uri != destination) " / " + folder.name else ""
         val connection = client ?: return
         if (sources.isEmpty()) return
         if (sources.any { it.directory }) { error = appText("현재 WebDAV 다운로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."); return }
@@ -191,7 +194,10 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
             var completed = 0
             for (source in sources) {
                 currentCoroutineContext().ensureActive()
-                try { local.receiveRemote(connection, source, destination) { bytes -> reportProgress(bytes) }; completed++ }
+                try {
+                    val targetName = nameConflict.resolve(source.name, false, destinationLabel) { local.childNames(destination) }
+                    local.receiveRemote(connection, source, destination, targetName) { bytes -> reportProgress(bytes) }; completed++
+                }
                 catch (e: Exception) { if (e is CancellationException) throw e; throw IOException(appText("{0}개 다운로드 완료. {1}: {2}", completed, source.name, friendly(e))) }
             }
             completed

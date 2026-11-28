@@ -16,6 +16,12 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "저장 위치: {0}" to "Save location: {0}",
+        "다른 이름으로 저장할까요?" to "Save with a different name?",
+        "‘{0}’이(가) 이미 있습니다. 기존 항목은 유지됩니다." to "“{0}” already exists. The existing item will be kept.",
+        "올바른 파일 이름을 입력해 주세요." to "Enter a valid file name.",
+        "사용 가능한 이름을 찾지 못했습니다." to "Could not find an available name.",
+        "남은 전송을 취소했습니다. 이미 완료한 항목은 유지됩니다." to "Remaining transfers cancelled. Completed items are kept.",
         "작업 완료 후 이동할 수 있습니다." to "Navigation is available after the operation finishes.",
         "이 파일 형식을 열 수 있는 앱이 없습니다. 지원 앱을 설치하거나 파일을 다운로드해 주세요." to "No app is available to open this file type. Install a compatible app or download the file.",
         "파일 열기 임시 공간이 부족합니다. 파일을 다운로드한 뒤 열어 주세요." to "Temporary space for opening files is full. Download the file and open it from storage.",

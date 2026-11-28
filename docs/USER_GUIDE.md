@@ -64,7 +64,7 @@ Local-to-local drag supports files and folders, including accessible USB storage
 
 Use the checkbox to the left of an item or long-press to select it. Use **Select all** or **Clear selection** as needed. The item's overflow menu exposes relevant actions and Properties.
 
-Choose **Copy** or **Move**, navigate to the destination and choose **Paste here**. With two local panes, use **Copy to other pane** or **Move to other pane**. Move requires permission to delete the source. The destination must support creating items. Name collisions are reported instead of silently overwriting files.
+Choose **Copy** or **Move**, navigate to the destination and choose **Paste here**. With two local panes, use **Copy to other pane** or **Move to other pane**. Move requires permission to delete the source. The destination must support creating items. If the destination already contains the name, **Save with a different name?** proposes the first available `name(n).extension` (for example, `report(1).txt`). Edit the suggested name if needed, then choose **Save**. This applies to local copy/move/paste and WebDAV uploads/downloads. Existing items are kept. Cancel, Back or dismissing the dialog stops the remaining batch; previously completed items remain. The destination is checked again after confirmation.
 
 Use the file menu for **New folder** and **Bookmark current folder**. Rename and delete are available when the storage provider permits them. Deletion requires confirmation and does not use a trash folder. Properties shows provider capabilities; some providers do not support every operation.
 

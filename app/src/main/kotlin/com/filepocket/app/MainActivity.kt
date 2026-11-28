@@ -272,6 +272,7 @@ private data class Favorite(val uri: String, val name: String)
     right.shareTransfersWith(left)
     val davLeft: DavModel = viewModel(key = "dav-left")
     val davRight: DavModel = viewModel(key = "dav-right")
+    listOf(left.nameConflict, right.nameConflict, davLeft.nameConflict, davRight.nameConflict).forEach { NameConflictDialog(it) }
     val profiles: DavProfilesModel = viewModel(key = "dav-profiles")
     ObserveStorageChanges {
         left.storageChanged(); right.storageChanged()

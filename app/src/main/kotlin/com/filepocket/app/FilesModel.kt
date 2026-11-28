@@ -50,6 +50,7 @@ data class Doc(val uri: Uri, val name: String, val mime: String, val size: Long,
 }
 
 class FilesModel(app: Application) : AndroidViewModel(app) {
+    internal val nameConflict = NameConflictState()
     internal val panelDraft = LocalPanelDraft()
     internal val zipViewer = ZipViewerState(viewModelScope, app.cacheDir)
     internal val textViewer = TextViewerState(viewModelScope)
@@ -191,7 +192,7 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
     }
     private fun read(uri: Uri) = storage.read(uri)
     private fun children(uri: Uri) = storage.children(uri)
-    private fun <T> task(label: String, work: () -> T, done: (T) -> Unit, failed: () -> Unit = {}) {
+    private fun <T> task(label: String, work: suspend () -> T, done: (T) -> Unit, failed: () -> Unit = {}) {
         if (busy != null) return
         busy = label
         viewModelScope.launch {
@@ -203,14 +204,14 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
     }
     fun connect(tree: Uri, flags: Int) { try { resolver.takePersistableUriPermission(tree, flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)); refreshRoots(); openRoot(tree) } catch (e: Exception) { error = FileErrors.message(e) } }
     internal fun clearTransferred(docs: List<Doc>) { selected = selected - docs.map { it.uri.toString() }.toSet() }
-    internal fun receiveRemote(client: DavClient, item: DavItem, destination: Uri, progress: (Long) -> Unit) {
+    internal suspend fun receiveRemote(client: DavClient, item: DavItem, destination: Uri, targetName: String = item.name, progress: (Long) -> Unit) {
         if (!FileRules.validName(item.name)) throw IOException(appText("지원하지 않는 파일 이름입니다."))
         if (!read(destination).canCreate) throw IOException(appText("대상 폴더는 새 파일 생성을 지원하지 않습니다."))
-        ensureAvailable(destination, item.name)
+        ensureAvailable(destination, targetName)
         val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(item.name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
-        val created = storage.create(destination, mime, item.name)
+        val created = storage.create(destination, mime, targetName)
         try {
-            if (read(created).name != item.name) throw IOException(appText("파일 제공자가 대상 이름을 변경했습니다. 다시 확인해 주세요."))
+            if (read(created).name != targetName) throw IOException(appText("파일 제공자가 대상 이름을 변경했습니다. 다시 확인해 주세요."))
             storage.output(created).use { client.download(item, it, progress) }
         } catch (e: Exception) {
             try { if (!storage.delete(created)) throw IOException() }
@@ -224,6 +225,7 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
         if (busy != null) return
         val destination = targetFolder ?: other.path.lastOrNull() ?: return
         val dest = destination.uri
+        val destinationLabel = other.path.joinToString(" / ") { it.name } + if (other.path.lastOrNull()?.uri != dest) " / " + destination.name else ""
         val changed = listOfNotNull(path.lastOrNull()?.uri, dest) + if (move) sources.filter { it.dir }.map { it.uri } else emptyList()
         if (sources.isEmpty() || other.busy != null) return
         if (!destination.canCreate) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }
@@ -236,8 +238,9 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
                     if (src.dir && inside(src, dest)) throw IOException(appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다."))
                     if (move && !read(src.uri).canDelete) throw IOException(appText("원본이 삭제를 지원하지 않아 이동할 수 없습니다."))
                     if (!read(dest).canCreate) throw IOException(appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."))
-                    ensureAvailable(dest, src.name)
-                    copy(src, dest, 0)
+                    val targetName = nameConflict.resolve(src.name, src.dir, destinationLabel) { other.childNames(dest) }
+                    ensureAvailable(dest, targetName)
+                    copy(src, dest, 0, targetName)
                     if (move) {
                         val deleted = try { storage.delete(src.uri) } catch (e: Exception) { throw IOException(appText("대상에 복사했지만 원본 삭제 여부를 확인하지 못했습니다. 양쪽을 확인해 주세요."), e) }
                         if (!deleted) throw IOException(appText("대상에 복사했지만 원본이 남아 있습니다."))
@@ -267,6 +270,7 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
     fun selectAll(visible: List<Doc>) { selected = if (selected.isEmpty()) visible.associateBy { it.uri.toString() } else emptyMap() }
     fun capture(move: Boolean) { if (!canCopySelection || (move && !canMoveSelection)) { error = appText("선택 항목 중 복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }; if (!transferQueue.capture(selected.values.toList(), path.lastOrNull()?.uri, move)) return; selected = emptyMap(); notice = null }
     fun clearClipboard() { transferQueue.clear() }
+    internal fun childNames(folder: Uri) = children(folder).map { it.name }
     private fun ensureAvailable(folder: Uri, name: String) { if (children(folder).any { it.name.equals(name, true) }) throw IOException(appText("같은 이름이 이미 있습니다: {0}", name)) }
     fun create(name: String) { val folder = path.last().uri; task(appText("폴더 만드는 중…"), { if (!read(folder).canCreate) throw IOException(appText("이 폴더는 새 항목 생성을 지원하지 않습니다.")); ensureAvailable(folder, name); storage.create(folder, DC.Document.MIME_TYPE_DIR, name) }, { reportChanges(listOf(folder)); load() }, { reportChanges(listOf(folder)); load() }) }
     fun captureItem(d: Doc, move: Boolean) {
@@ -282,18 +286,19 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
         val sourceFile = storage.nativeEquivalent(source.uri); val destinationFile = storage.nativeEquivalent(dest)
         if (sourceFile != null && destinationFile != null && broadAccess) return storage.native.contains(sourceFile, destinationFile)
         if (storage.direct(source.uri) || storage.direct(dest) || source.uri.authority != dest.authority) return false; if (same(source.uri, dest)) return true; if (Build.VERSION.SDK_INT < 29) return scanInside(source, dest, 0); return try { DC.isChildDocument(resolver, source.uri, dest) } catch (e: UnsupportedOperationException) { scanInside(source, dest, 0) } catch (e: IllegalArgumentException) { scanInside(source, dest, 0) } }
-    private fun copy(source: Doc, dest: Uri, depth: Int): Uri {
+    private fun copy(source: Doc, dest: Uri, depth: Int, targetName: String = source.name): Uri {
         if (depth > 64) throw IOException(appText("폴더가 너무 깊어 작업을 중단했습니다."))
         if (!source.canTransfer) throw IOException(appText("가상 문서는 직접 복사할 수 없습니다. 원본 앱에서 파일로 내보내 주세요."))
-        val created = storage.create(dest, source.mime, source.name)
+        val created = storage.create(dest, source.mime, targetName)
         try {
+            if (read(created).name != targetName) throw IOException(appText("파일 제공자가 대상 이름을 변경했습니다. 다시 확인해 주세요."))
             if (source.dir) children(source.uri).forEach { copy(it, created, depth + 1) }
             else storage.input(source.uri).use { input -> storage.output(created).use { output -> input.copyTo(output) } }
             return created
         } catch (e: Exception) { try { if (!storage.delete(created)) throw IOException() } catch (_: Exception) { throw IOException(appText("복사 실패. 대상에 미완성 파일이 남아 있을 수 있습니다: {0}", source.name), e) }; throw e }
     }
-    fun paste() { if (busy != null || path.isEmpty() || transferQueue.running || clipboard.isEmpty()) return; val dest = path.last().uri; val sources = clipboard; val move = moving; if (!canCreateHere) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }; if (sources.any { !it.canTransfer || (move && !it.canDelete) }) { error = appText("복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }; val changed = listOf(dest) + (if (move) listOfNotNull(clipboardParent) + sources.filter { it.dir }.map { it.uri } else emptyList()); if (sources.any { s -> s.dir && path.any { same(s.uri, it.uri) } }) { error = appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다."); return }; val queue = transferQueue; val batch = queue.claim() ?: return; task(if (move) appText("이동 중… 앱을 열어 두세요.") else appText("복사 중… 앱을 열어 두세요."), {
-        var count = 0; sources.forEach { s -> try { if (move && !read(s.uri).canDelete) throw IOException(appText("원본이 삭제를 지원하지 않아 이동할 수 없습니다.")); if (!read(dest).canCreate) throw IOException(appText("대상 폴더는 새 항목 생성을 지원하지 않습니다.")); if (s.dir && inside(s, dest)) throw IOException(appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다.")); ensureAvailable(dest, s.name); copy(s, dest, 0); if (move && !storage.delete(s.uri)) throw IOException(appText("복사됐지만 원본을 삭제하지 못했습니다.")); count++ } catch (e: Exception) { throw IOException(appText("{0}개 완료. {1}: {2}", count, s.name, e.message), e) } }; count
+    fun paste() { if (busy != null || path.isEmpty() || transferQueue.running || clipboard.isEmpty()) return; val dest = path.last().uri; val destinationLabel = path.joinToString(" / ") { it.name }; val sources = clipboard; val move = moving; if (!canCreateHere) { error = appText("대상 폴더는 새 항목 생성을 지원하지 않습니다."); return }; if (sources.any { !it.canTransfer || (move && !it.canDelete) }) { error = appText("복사 또는 원본 삭제를 지원하지 않는 항목이 있습니다."); return }; val changed = listOf(dest) + (if (move) listOfNotNull(clipboardParent) + sources.filter { it.dir }.map { it.uri } else emptyList()); if (sources.any { s -> s.dir && path.any { same(s.uri, it.uri) } }) { error = appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다."); return }; val queue = transferQueue; val batch = queue.claim() ?: return; task(if (move) appText("이동 중… 앱을 열어 두세요.") else appText("복사 중… 앱을 열어 두세요."), {
+        var count = 0; sources.forEach { s -> try { if (move && !read(s.uri).canDelete) throw IOException(appText("원본이 삭제를 지원하지 않아 이동할 수 없습니다.")); if (!read(dest).canCreate) throw IOException(appText("대상 폴더는 새 항목 생성을 지원하지 않습니다.")); if (s.dir && inside(s, dest)) throw IOException(appText("원본 폴더나 그 하위 폴더에는 붙여넣을 수 없습니다.")); val targetName = nameConflict.resolve(s.name, s.dir, destinationLabel) { childNames(dest) }; ensureAvailable(dest, targetName); copy(s, dest, 0, targetName); if (move && !storage.delete(s.uri)) throw IOException(appText("복사됐지만 원본을 삭제하지 못했습니다.")); count++ } catch (e: Exception) { throw IOException(appText("{0}개 완료. {1}: {2}", count, s.name, e.message), e) } }; count
     }, { queue.finish(batch); notice = appText("{0}개 {1} 완료", it, if (move) appText("이동") else appText("복사")); reportChanges(changed); load() }, { queue.finish(batch); reportChanges(changed); load() }) }
     fun delete() = deleteItems(selected.values.toList())
     fun deleteItem(d: Doc) = deleteItems(listOf(d))

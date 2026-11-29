@@ -1,16 +1,48 @@
 # FilePocket
 
-An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, and preview text, Markdown and ZIP archives without leaving the app.
+An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, preview text, Markdown and ZIP archives, and stream WebDAV media to a compatible player.
 
 **Android 8.0+ · v1.2.0 / build50 · English / 한국어**
 
 [Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
+
+## Screenshots
+
+**Two panes with a shared copy queue** — choose files in one pane and paste into the other.
+
+![FilePocket tablet layout with two file panes and the same queued file in both panes](docs/images/tablet-two-pane-en.jpg)
+
+| Markdown preview | ZIP contents and extraction |
+| --- | --- |
+| ![Built-in Markdown reader showing headings, lists, a table and code](docs/images/markdown-preview-en.jpg) | ![ZIP popup showing folders, a README file and an Extract button](docs/images/zip-preview-en.jpg) |
+
+<details>
+<summary>Dark theme and app settings</summary>
+
+![Floating settings dialog with appearance choices and settings categories](docs/images/settings-dark-en.jpg)
+
+</details>
+
+Actual tablet captures from **v1.1.1 / build48**, using sample files and the English app UI. The latest release is v1.2.0 / build50; these images illustrate the core interface, not verification of newer streaming features. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
+
+## Recent updates
+
+- **WebDAV media streaming:** play audio/video and seek without downloading the whole file. Requires a compatible player and server byte-range support. Media streaming has no 256 MiB file-size limit; other viewers keep their documented limits.
+- **Readable connection paths:** WebDAV breadcrumbs start with the saved connection name.
+- **Name conflicts:** local copy/move/paste and WebDAV file transfers propose an editable `name(1).extension`, advancing to the next available number. Existing files are kept.
 
 ## Install
 
 Download `FilePocket-v1.2.0-build50.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
 Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
+
+## Quick start
+
+1. Open **Home → Internal storage** and grant access if requested.
+2. Open a destination folder in the other pane. Choose **Copy** on a source item, then **Paste here** in either pane. Dragging to the opposite folder opens a confirmation before copying.
+3. For a server, choose **Home → New WebDAV connection**, test the address, then connect. Save a named connection to return to it from the sidebar.
+4. Tap TXT/MD/ZIP for built-in viewing, or audio/video on WebDAV to launch a compatible streaming player.
 
 ## Features
 
@@ -43,7 +75,11 @@ WebDAV connects to the HTTPS server you specify. Passwords you choose to save ar
 - ZIP files: up to 256 MiB; 20,000 entries including intermediate folders; each extracted file up to 512 MiB; total extraction up to 1 GiB. Additional path and metadata bounds apply.
 - Whole ZIP extraction only. No opening files directly inside ZIP, selected extraction, encrypted ZIP, 7z/RAR or all legacy filename encodings.
 - Failed/cancelled extraction removes its newly created incomplete folder when possible. Provider failures may prevent cleanup; the remaining folder is reported.
-- Previous development builds were tested on one tablet in full, split and floating windows. Build36 language defaults and switching were verified on the current Korean-language tablet, including activity relaunch and the Korean user-guide link; see the [device validation report](docs/VALIDATION-v1.0.2.md). Build45 checkbox appearance was checked during selected/unselected PDF downloads on the current tablet in light theme; see the [limited device report](docs/VALIDATION-v1.0.11.md). Build46 collapse controls were checked in light/dark themes on the current tablet ([report](docs/VALIDATION-v1.0.12.md)). Build50 adds WebDAV media streaming and connection-name breadcrumbs; playback and seeking in a real player require installation and device verification. This does not cover all GUI or file-operation scenarios. Other Android/OEM versions, TalkBack, maximum system font size, actual SAF ZIP extraction and near-limit archives need further testing.
+- Streaming depends on HTTP byte ranges and player codec support. After FilePocket process loss, reopen the media file.
+
+## Validation status
+
+Release build50 passed **207 JVM unit tests** and Android lint with **0 errors** (33 warnings and 5 informational findings). Real player playback and seeking on build50 still require installed-device validation. The screenshots above are real build48 UI captures and do not establish streaming compatibility. See the [build50 validation report](docs/VALIDATION-v1.2.0.md). Other Android/OEM versions and all accessibility/file-provider scenarios are not covered by these checks.
 
 ## Build
 

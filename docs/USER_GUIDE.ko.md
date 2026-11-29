@@ -2,6 +2,8 @@
 
 [English manual](USER_GUIDE.md) · [한국어 README](../README.ko.md)
 
+[화면 캡처와 빠른 시작](../README.ko.md#화면-캡처). 캡처는 샘플 파일을 사용하는 build48 화면이며, 설명서에는 이후 build50에서 추가한 스트리밍 기능도 포함합니다.
+
 ## 설치와 업데이트
 
 [GitHub Releases](https://github.com/heemoonc/FilePocket/releases/latest)에서 APK를 내려받아 Android 설치 화면에서 확인합니다. v1.0.0 이후 공식 배포판은 같은 키로 서명하여 업데이트할 수 있습니다. build33 이하 개발판은 서명이 달라 공식판을 덮어설치할 수 없습니다. 앱 삭제 시 설정과 연결 정보가 삭제되므로 임의로 삭제하지 마세요.

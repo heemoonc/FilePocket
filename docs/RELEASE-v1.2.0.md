@@ -10,4 +10,12 @@ Streaming requires server byte-range support with a known total length, network 
 
 The first WebDAV breadcrumb now uses the saved **connection name**, with the entered connection name or server host as fallback, instead of “Start location”.
 
-See [validation notes](VALIDATION-v1.2.0.md) for separate automated and installed-device status. [English guide](USER_GUIDE.md) · [한국어 설명서](USER_GUIDE.ko.md)
+See [validation notes](https://github.com/heemoonc/FilePocket/blob/main/docs/VALIDATION-v1.2.0.md) for separate automated and installed-device status. [English guide](https://github.com/heemoonc/FilePocket/blob/main/docs/USER_GUIDE.md) · [한국어 설명서](https://github.com/heemoonc/FilePocket/blob/main/docs/USER_GUIDE.ko.md)
+
+## Screenshots and guides
+
+[English overview and screenshots](https://github.com/heemoonc/FilePocket#screenshots) · [한국어 안내와 화면 캡처](https://github.com/heemoonc/FilePocket/blob/main/README.ko.md#화면-캡처)
+
+![FilePocket two-pane tablet interface and shared copy queue](https://raw.githubusercontent.com/heemoonc/FilePocket/main/docs/images/tablet-two-pane-en.jpg)
+
+This representative interface capture uses sample files on v1.1.1 / build48, not build50 streaming verification. The overview also includes Markdown, ZIP and dark settings captures. The red control overlay belongs to the capture tool.

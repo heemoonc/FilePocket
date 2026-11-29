@@ -2,6 +2,8 @@
 
 [Back to README](../README.md) · [한국어](USER_GUIDE.ko.md)
 
+[Screenshots and quick start](../README.md#screenshots). The captures use sample files on build48; this guide also describes the newer build50 streaming feature.
+
 ## 1. Install and update
 
 Download the APK from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases/latest), open it, and confirm installation in Android. Allow installation from your download app when Android asks. Official v1.0.0 and newer APKs share a signing key. Earlier development APKs use a different key; they cannot be updated in place with official releases.

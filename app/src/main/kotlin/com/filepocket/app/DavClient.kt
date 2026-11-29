@@ -95,6 +95,12 @@ internal class DavClient(
             DavListing.parse(url, body.byteStream())
         }
     }
+    fun prepareMedia(item: DavItem, mime: String): DavMediaSource {
+        if (item.directory) throw IOException(appText("폴더는 재생할 수 없습니다."))
+        val source = DavMediaSource(http, builder(item.url).get().build(), item.name, mime, item.etag)
+        execute(source.request(0, 0)) { source.initialize(it) }
+        return source
+    }
     fun readText(item: DavItem): ByteArray {
         if (item.directory) throw IOException(appText("폴더는 문서로 열 수 없습니다."))
         if (item.size != null && item.size > TextDocument.MAX_BYTES) throw IOException(appText("내장 뷰어는 2 MiB 이하의 문서를 지원합니다."))

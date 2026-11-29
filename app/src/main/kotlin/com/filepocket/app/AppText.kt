@@ -16,6 +16,18 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "폴더는 재생할 수 없습니다." to "Folders cannot be played.",
+        "스트리밍을 준비하는 중…" to "Preparing streaming\u2026",
+        "스트리밍 인증 또는 접근 권한을 확인해 주세요." to "Check streaming authentication and access permissions.",
+        "서버가 구간 요청을 지원하지 않거나 파일이 변경되었습니다. 파일을 다운로드한 뒤 열어 주세요." to "The server does not support byte-range requests, or the file changed. Download the file to open it.",
+        "스트리밍 구간 응답이 올바르지 않습니다." to "The streaming range response is invalid.",
+        "스트리밍 중 파일 크기 또는 구간이 변경되었습니다." to "The streaming file size or range changed.",
+        "스트리밍 중 원격 파일이 변경되었습니다." to "The remote file changed while streaming.",
+        "스트리밍 데이터가 중간에 끊겼습니다." to "The streaming data ended unexpectedly.",
+        "열린 스트리밍이 너무 많습니다. 재생 창을 닫고 다시 시도해 주세요." to "Too many streams are open. Close a player and try again.",
+        "스트리밍 연결이 만료되었습니다. 파일을 다시 열어 주세요." to "The streaming session expired. Open the file again.",
+        "이 미디어를 재생할 앱이 없습니다. 호환되는 재생 앱을 설치해 주세요." to "No app is available to play this media. Install a compatible player.",
+        "스트리밍을 시작할 수 없습니다. 파일을 다운로드한 뒤 열어 주세요." to "Could not start streaming. Download the file to open it.",
         "저장 위치: {0}" to "Save location: {0}",
         "다른 이름으로 저장할까요?" to "Save with a different name?",
         "‘{0}’이(가) 이미 있습니다. 기존 항목은 유지됩니다." to "“{0}” already exists. The existing item will be kept.",

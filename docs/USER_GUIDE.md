@@ -83,9 +83,13 @@ Use **Saved connections** to open, edit or remove a profile. Removing a profile 
 
 The app verifies HTTPS certificates and does not provide a bypass for untrusted certificates. Authentication, authorization, missing paths, timeouts and server errors are shown separately.
 
-Tap any remote file to open it. TXT/MD and ZIP use the built-in viewers; other formats download a temporary copy and use an installed viewer. The file menu also offers **Open in another app** for every remote file. A compatible app is required; the app reports when no handler exists. The other app receives a read-only file URI, not the WebDAV address or credentials. Editing that copy does not upload changes to the server.
+Tap any remote file to open it. TXT/MD and ZIP use the built-in viewers. Audio and video stream to an installed compatible player through a read-only seekable URI; other formats download a temporary copy and use an installed viewer. The file menu also offers **Open in another app** for every remote file. A compatible app is required; the app reports when no handler exists. The other app receives a read-only file URI, not the WebDAV address or credentials. Editing that copy does not upload changes to the server.
 
-External opening supports files up to 256 MiB, a shared 512 MiB temporary-cache budget and pruning of copies older than 24 hours on the next open. Failed/cancelled copies are removed. Larger files or a full temporary cache require downloading to normal storage first. This is a complete-download handoff, not media streaming.
+Audio/video streaming requests only the needed byte ranges over the authenticated HTTPS connection. It does not download the entire file to disk and has no 256 MiB file limit. The player can seek forward/backward; common WMV, AVI, MP4, MKV, MP3 and FLAC types are recognized. Codec support depends on the chosen player. The WebDAV server must support HTTP byte ranges with a valid total length. If it cannot, download the file to ordinary storage and open that copy. Streaming requires the network and the FilePocket process; after force-stop or process loss, reopen the file. No WebDAV URL or credentials are sent to the player. Up to eight open read descriptors use one 256 KiB block each; inactive session links expire after one hour. These resource bounds are not file-size limits.
+
+Non-media external opening retains the 256 MiB per-file limit, a shared 512 MiB temporary-cache budget and pruning of copies older than 24 hours on the next open. Failed/cancelled copies are removed. Larger non-media files or a full temporary cache require downloading to normal storage first.
+
+The first WebDAV breadcrumb shows the saved connection name (for example, `Work files > Music > Album`) instead of “Start location”. An unnamed temporary connection uses its server host.
 
 ## 8. Transfer WebDAV files
 

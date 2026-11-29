@@ -12,6 +12,7 @@
         <provider android:name=".SharedFilesProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_file_paths" />
         </provider>
+        <provider android:name=".WebDavMediaProvider" android:authorities="${applicationId}.stream" android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".MainActivity" android:launchMode="singleTop" android:exported="true" android:resizeableActivity="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
             <intent-filter>

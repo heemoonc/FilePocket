@@ -52,6 +52,9 @@ import androidx.compose.ui.unit.dp
     var detailsItem by remember { mutableStateOf<DavItem?>(null) }
     LaunchedEffect(model.profileRequest) { draft.load(model.profileRequest, model.requestedProfile) }
     LaunchedEffect(model.connected) { if (model.connected) password = "" }
+    val connectionLabel = profiles.profiles.firstOrNull { it.id == profileId }?.name?.takeIf { it.isNotBlank() }
+        ?: connectionName.takeIf { it.isNotBlank() } ?: model.requestedProfile?.name?.takeIf { it.isNotBlank() }
+        ?: model.path.firstOrNull()?.host.orEmpty()
     val busy = model.busy != null
     val fileListState = rememberLazyListState()
     var showBusyProgress by remember { mutableStateOf(false) }
@@ -138,7 +141,7 @@ import androidx.compose.ui.unit.dp
             }
         } else {
             BreadcrumbTrail(model.path.mapIndexed { index, url ->
-                if (index == 0) appText("시작 위치") else url.pathSegments.lastOrNull { it.isNotEmpty() } ?: "/"
+                if (index == 0) connectionLabel else url.pathSegments.lastOrNull { it.isNotEmpty() } ?: "/"
             }, enabled = !busy, navigate = { index -> activate(); model.navigate(model.path.take(index + 1)) })
             val visibleEntries = model.entries.filter { LocalFileDisplay.current.showHidden || !it.name.startsWith(".") }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -205,7 +208,7 @@ import androidx.compose.ui.unit.dp
                 }
             }
             if (model.selected.isNotEmpty()) {
-                Text("${model.path.last().pathSegments.lastOrNull { it.isNotEmpty() } ?: appText("시작 위치")} → ${localTarget?.path?.lastOrNull()?.name ?: appText("반대편 로컬 폴더를 열어 주세요")}", maxLines = 2)
+                Text("${model.path.last().pathSegments.lastOrNull { it.isNotEmpty() } ?: connectionLabel} → ${localTarget?.path?.lastOrNull()?.name ?: appText("반대편 로컬 폴더를 열어 주세요")}", maxLines = 2)
                 Button(enabled = !busy && localTarget?.canCreateHere == true && localTarget.busy == null, onClick = { activate(); localTarget?.let { model.download(it) } }) { Text(appText("선택 파일을 반대편에 다운로드")) }
             }
 

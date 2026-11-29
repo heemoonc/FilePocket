@@ -54,6 +54,8 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
     fun openExternal(item: DavItem) {
         if (item.directory || busy != null) return
         val connection = client ?: return
+        val mime = ExternalFileType.mime(item.name) { android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+        if (mime.startsWith("video/") || mime.startsWith("audio/")) { streamMedia(connection, item, mime); return }
         work(appText("다른 앱에서 열기 위해 다운로드 중…"), {
             val coroutine = currentCoroutineContext()
             externalCache.prepare(item.name, item.size, { coroutine.ensureActive() }) { output ->
@@ -71,6 +73,26 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
             } catch (_: android.content.ActivityNotFoundException) {
                 error = appText("이 파일 형식을 열 수 있는 앱이 없습니다. 지원 앱을 설치하거나 파일을 다운로드해 주세요.")
             } catch (failure: Exception) { error = appText("파일을 열 수 없습니다: {0}", failure.message) }
+        })
+    }
+    private fun streamMedia(connection: DavClient, item: DavItem, mime: String) {
+        work(appText("스트리밍을 준비하는 중…"), { connection.prepareMedia(item, mime) }, { source ->
+            val context = getApplication<Application>()
+            var token: String? = null
+            try {
+                token = MediaStreamRegistry.shared.register(source)
+                val uri = Uri.Builder().scheme("content").authority(context.packageName + ".stream").appendPath("media").appendPath(token).build()
+                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.clipData = android.content.ClipData.newRawUri(item.name, uri)
+                context.startActivity(intent)
+            } catch (_: android.content.ActivityNotFoundException) {
+                token?.let { MediaStreamRegistry.shared.revoke(it) }
+                error = appText("이 미디어를 재생할 앱이 없습니다. 호환되는 재생 앱을 설치해 주세요.")
+            } catch (_: Exception) {
+                token?.let { MediaStreamRegistry.shared.revoke(it) }
+                error = appText("스트리밍을 시작할 수 없습니다. 파일을 다운로드한 뒤 열어 주세요.")
+            }
         })
     }
     val connectionDraft = DavConnectionDraft()

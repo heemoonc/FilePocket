@@ -10,9 +10,14 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 ## 화면 캡처
 
-**두 창 탐색과 공유 복사 대기** — 한쪽에서 복사한 파일을 반대편 창에 붙여넣을 수 있습니다.
+**폰 비율은 한 창씩, 태블릿은 두 창과 공유 복사 대기를 보여줍니다.**
 
-![두 파일 탐색 창과 양쪽에 공유되는 복사 대기를 보여주는 파일포켓 태블릿 화면](docs/images/tablet-two-pane-en.jpg)
+<p>
+<a href="docs/images/phone-shaped-window-ko.png"><img src="docs/images/phone-shaped-window-ko.png" width="240" alt="폰 비율의 세로 창에서 한 개의 탐색 창과 축소 메뉴를 보여주는 파일포켓" /></a>
+<a href="docs/images/tablet-two-pane-en.jpg"><img src="docs/images/tablet-two-pane-en.jpg" width="620" alt="두 탐색 창과 양쪽에 공유되는 복사 대기를 보여주는 파일포켓 태블릿 화면" /></a>
+</p>
+
+세로 이미지는 태블릿의 실제 좁은 창을 창 영역에 맞춰 표시한 **990 × 1768, 약 9:16** 캡처이며 한국어 UI입니다. 실제 폰 기기에서의 호환성 검증을 뜻하지는 않습니다. 가로 이미지는 두 창과 같은 복사 대기를 함께 보여줍니다. 좁은 창에서는 **1 / 2** 버튼으로 탐색 창을 전환합니다.
 
 | Markdown 내장 보기 | ZIP 내용 확인과 압축 풀기 |
 | --- | --- |
@@ -25,7 +30,7 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 </details>
 
-샘플 파일로 촬영한 **v1.1.1 / build48 실제 태블릿 화면**입니다. 앱 표시는 영어이며 최신 배포 버전은 v1.2.0 / build50입니다. 기본 UI를 보여주는 자료로, 신규 스트리밍 기능의 실기기 검증 화면은 아닙니다. 빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
+샘플 파일로 촬영한 **v1.1.1 / build48 실제 태블릿 화면**입니다. 가로 캡처는 영어, 세로 캡처는 한국어이며 최신 배포 버전은 v1.2.0 / build50입니다. 기본 UI를 보여주는 자료로, 신규 스트리밍 기능의 실기기 검증 화면은 아닙니다. 빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
 
 ## 최근 변경
 

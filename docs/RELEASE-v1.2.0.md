@@ -16,6 +16,11 @@ See [validation notes](https://github.com/heemoonc/FilePocket/blob/main/docs/VAL
 
 [English overview and screenshots](https://github.com/heemoonc/FilePocket#screenshots) · [한국어 안내와 화면 캡처](https://github.com/heemoonc/FilePocket/blob/main/README.ko.md#화면-캡처)
 
-![FilePocket two-pane tablet interface and shared copy queue](https://raw.githubusercontent.com/heemoonc/FilePocket/main/docs/images/tablet-two-pane-en.jpg)
+<p>
+<img src="https://raw.githubusercontent.com/heemoonc/FilePocket/main/docs/images/phone-shaped-window-ko.png" width="240" alt="Phone-shaped narrow FilePocket window, one pane" />
+<img src="https://raw.githubusercontent.com/heemoonc/FilePocket/main/docs/images/tablet-two-pane-en.jpg" width="620" alt="FilePocket tablet interface with two panes and a shared copy queue" />
+</p>
 
-This representative interface capture uses sample files on v1.1.1 / build48, not build50 streaming verification. The overview also includes Markdown, ZIP and dark settings captures. The red control overlay belongs to the capture tool.
+The approximately 9:16 portrait image is an actual narrow tablet window cropped to its bounds, not a physical-phone test. The two-pane tablet capture is retained.
+
+These representative interface captures use sample files on v1.1.1 / build48, not build50 streaming verification. The overview also includes Markdown, ZIP and dark settings captures. The red control overlay belongs to the capture tool.

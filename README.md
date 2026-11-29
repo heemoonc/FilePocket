@@ -8,9 +8,14 @@ An Android file manager built with **Kotlin and Jetpack Compose**. Browse local 
 
 ## Screenshots
 
-**Two panes with a shared copy queue** — choose files in one pane and paste into the other.
+**Phone proportion: one pane at a time. Tablet: two panes with a shared copy queue.**
 
-![FilePocket tablet layout with two file panes and the same queued file in both panes](docs/images/tablet-two-pane-en.jpg)
+<p>
+<a href="docs/images/phone-shaped-window-ko.png"><img src="docs/images/phone-shaped-window-ko.png" width="240" alt="FilePocket in a phone-shaped portrait window with one pane and compact navigation" /></a>
+<a href="docs/images/tablet-two-pane-en.jpg"><img src="docs/images/tablet-two-pane-en.jpg" width="620" alt="FilePocket tablet layout with two panes and a shared copy queue" /></a>
+</p>
+
+The portrait image shows a real narrow tablet window with the Korean UI, cropped to the window bounds (990 × 1768, approximately 9:16). It illustrates the single-pane layout; it is not a physical-phone compatibility test. The landscape capture shows both panes and the same queued file in each. In narrow windows, use **1 / 2** to switch panes.
 
 | Markdown preview | ZIP contents and extraction |
 | --- | --- |
@@ -23,7 +28,7 @@ An Android file manager built with **Kotlin and Jetpack Compose**. Browse local 
 
 </details>
 
-Actual tablet captures from **v1.1.1 / build48**, using sample files and the English app UI. The latest release is v1.2.0 / build50; these images illustrate the core interface, not verification of newer streaming features. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
+Actual tablet captures from **v1.1.1 / build48**, using sample files. Landscape captures use the English app UI; the portrait capture uses Korean. The latest release is v1.2.0 / build50; these images illustrate the core interface, not verification of newer streaming features. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
 
 ## Recent updates
 

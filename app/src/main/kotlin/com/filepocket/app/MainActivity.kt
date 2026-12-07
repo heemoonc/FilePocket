@@ -133,6 +133,14 @@ class MainActivity : ComponentActivity() {
         model.entries.filter { (showHidden || !it.name.startsWith(".")) && it.name.contains(model.query, true) && (model.category == "전체" || (!it.dir && FileRules.category(it.mime, it.name) == model.category)) }
             .sortedWith(fileComparator(model.sort, model.ascending, { it.dir }, { it.name }, { it.size }, { it.modified }))
     }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Restore occupies a 48dp button plus a 1dp divider and symmetric 8dp insets.
+    val restoreWidth = if (LocalPaneRestore.current != null) 65.dp else 0.dp
+    val toolbar = NavigationToolbar.forWidth((maxWidth - 24.dp - restoreWidth).value, model.path.isNotEmpty())
+    val toggleSearch = {
+        activate()
+        if (searchOpen || model.query.isNotEmpty()) { searchOpen = false; model.query = "" } else searchOpen = true
+    }
     Scaffold(containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             if (remoteTarget != null && model.selected.isNotEmpty()) {
@@ -160,14 +168,16 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 PaneRestoreAction(0)
-                FlowRow(Modifier.weight(1f)) {
-                BrowserAction(appText("뒤로"), BrowserSymbol.Back, enabled = model.busy == null && model.canGoBack) { activate(); model.goBack() }
-                BrowserAction(appText("앞으로"), BrowserSymbol.Forward, enabled = model.busy == null && model.canGoForward) { activate(); model.goForward() }
-                BrowserAction(appText("상위 폴더"), BrowserSymbol.Up, enabled = model.busy == null && model.path.isNotEmpty()) { activate(); if (model.path.size > 1) model.up() else model.home() }
-                if (model.path.isNotEmpty()) BrowserAction(if (searchOpen || model.query.isNotEmpty()) appText("검색 닫기") else appText("검색"), BrowserSymbol.Search) { activate(); if (searchOpen || model.query.isNotEmpty()) { searchOpen = false; model.query = "" } else searchOpen = true }
-                BrowserAction(appText("새로고침"), BrowserSymbol.Refresh, enabled = model.busy == null && !model.refreshing) { activate(); model.refresh(manual = true) }
-                BrowserAction(appText("파일 메뉴"), BrowserSymbol.More, enabled = model.busy == null && remoteTarget?.busy == null) { activate(); dialog = "메뉴" }
-            }
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    for (command in toolbar.visible) when (command) {
+                        NavigationCommand.BACK -> BrowserAction(appText("뒤로"), BrowserSymbol.Back, enabled = model.busy == null && model.canGoBack) { activate(); model.goBack() }
+                        NavigationCommand.FORWARD -> BrowserAction(appText("앞으로"), BrowserSymbol.Forward, enabled = model.busy == null && model.canGoForward) { activate(); model.goForward() }
+                        NavigationCommand.UP -> BrowserAction(appText("상위 폴더"), BrowserSymbol.Up, enabled = model.busy == null && model.path.isNotEmpty()) { activate(); if (model.path.size > 1) model.up() else model.home() }
+                        NavigationCommand.SEARCH -> BrowserAction(if (searchOpen || model.query.isNotEmpty()) appText("검색 닫기") else appText("검색"), BrowserSymbol.Search, onClick = toggleSearch)
+                        NavigationCommand.REFRESH -> BrowserAction(appText("새로고침"), BrowserSymbol.Refresh, enabled = model.busy == null && !model.refreshing) { activate(); model.refresh(manual = true) }
+                    }
+                    BrowserAction(appText("파일 메뉴"), BrowserSymbol.More, enabled = model.busy == null && remoteTarget?.busy == null) { activate(); dialog = "메뉴" }
+                }
                 PaneRestoreAction(1)
             }
             FolderLoadingIndicator(model.navigating || model.refreshing)
@@ -258,7 +268,52 @@ class MainActivity : ComponentActivity() {
     when (dialog) {
         "폴더 추가 안내" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("추가 저장소 연결")) }, text = { Text(appText("추가 접근 권한이나 다른 문서 저장소를 연결할 때 Android 시스템 화면을 사용합니다. 일반 폴더 탐색과 압축 해제 위치 선택은 앱 안에서 처리합니다.")) }, confirmButton = { TextButton(onClick = { dialog = null; pick() }) { Text(appText("시스템에서 접근 허용")) } }, dismissButton = { TextButton(onClick = { dialog = null }) { Text(appText("취소")) } })
         "필터" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("필터")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) { categories.forEach { category -> BrowserChoice(appText(category), model.category == category) { model.category = category; dialog = null } } } }, confirmButton = {})
-        "메뉴" -> { val options = mutableListOf("추가 저장소 연결"); if (model.path.isNotEmpty()) options.addAll(listOf("새 폴더", "필터", "정렬 변경", "새로고침")); if (model.canDisconnect) options.add("폴더 연결 해제"); if (onFavorite != null && model.path.isNotEmpty() && model.collection == null) options.add("현재 폴더 즐겨찾기"); if (model.selected.isNotEmpty()) { options.addAll(listOf("복사", "이동")); if (model.selected.size == 1) options.addAll(listOf("이름 변경", "상세 정보")); options.add("삭제") }; AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("파일 작업")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) { options.forEach { option -> TextButton(enabled = when (option) { "새 폴더" -> model.canCreateHere; "복사" -> model.canCopySelection; "이동" -> model.canMoveSelection; "삭제" -> model.canDeleteSelection; "이름 변경" -> model.canRenameSelection; else -> true }, onClick = { dialog = null; when (option) { "추가 저장소 연결" -> dialog = "폴더 추가 안내"; "새로고침" -> model.refresh(manual = true); "현재 폴더 즐겨찾기" -> onFavorite?.invoke(model.path.last()); "복사" -> model.capture(false); "이동" -> model.capture(true); "새 폴더" -> { name = ""; nameError = false; dialog = option }; "이름 변경" -> { name = model.selected.values.first().name; nameError = false; dialog = option }; else -> dialog = option } }, modifier = Modifier.fillMaxWidth()) { Text(appText(option)) } } } }, confirmButton = {}) }
+        "메뉴" -> {
+            val options = toolbar.overflow.map { it.label }.toMutableList()
+            options.add("추가 저장소 연결")
+            if (model.path.isNotEmpty()) options.addAll(listOf("새 폴더", "필터", "정렬 변경", "새로고침"))
+            if (model.canDisconnect) options.add("폴더 연결 해제")
+            if (onFavorite != null && model.path.isNotEmpty() && model.collection == null) options.add("현재 폴더 즐겨찾기")
+            if (model.selected.isNotEmpty()) {
+                options.addAll(listOf("복사", "이동"))
+                if (model.selected.size == 1) options.addAll(listOf("이름 변경", "상세 정보"))
+                options.add("삭제")
+            }
+            AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("파일 작업")) }, text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    options.distinct().forEach { option ->
+                        TextButton(enabled = when (option) {
+                            "뒤로" -> model.busy == null && model.canGoBack
+                            "앞으로" -> model.busy == null && model.canGoForward
+                            "상위 폴더" -> model.busy == null && model.path.isNotEmpty()
+                            "새로고침" -> model.busy == null && !model.refreshing
+                            "새 폴더" -> model.canCreateHere
+                            "복사" -> model.canCopySelection
+                            "이동" -> model.canMoveSelection
+                            "삭제" -> model.canDeleteSelection
+                            "이름 변경" -> model.canRenameSelection
+                            else -> true
+                        }, onClick = {
+                            dialog = null
+                            when (option) {
+                                "뒤로" -> { activate(); model.goBack() }
+                                "앞으로" -> { activate(); model.goForward() }
+                                "상위 폴더" -> { activate(); if (model.path.size > 1) model.up() else model.home() }
+                                "검색" -> toggleSearch()
+                                "추가 저장소 연결" -> dialog = "폴더 추가 안내"
+                                "새로고침" -> model.refresh(manual = true)
+                                "현재 폴더 즐겨찾기" -> onFavorite?.invoke(model.path.last())
+                                "복사" -> model.capture(false)
+                                "이동" -> model.capture(true)
+                                "새 폴더" -> { name = ""; nameError = false; dialog = option }
+                                "이름 변경" -> { name = model.selected.values.first().name; nameError = false; dialog = option }
+                                else -> dialog = option
+                            }
+                        }, modifier = Modifier.fillMaxWidth()) { Text(appText(option)) }
+                    }
+                }
+            }, confirmButton = {})
+        }
         "새 폴더", "이름 변경", "항목 이름 변경" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(if (dialog == "항목 이름 변경") appText("이름 변경") else appText(dialog!!)) }, text = { OutlinedTextField(value = name, onValueChange = { name = it; nameError = false }, singleLine = true, label = { Text(if (dialog == "새 폴더") appText("폴더 이름") else appText("새 이름")) }, isError = nameError, supportingText = { if (nameError) Text(appText("올바른 파일 이름을 입력해 주세요.")) }) }, confirmButton = { TextButton(onClick = { val value = name.trim(); if (!FileRules.validName(value)) nameError = true else { if (dialog == "새 폴더") model.create(value) else model.rename(if (dialog == "항목 이름 변경") contextDoc!! else model.selected.values.first(), value); dialog = null } }) { Text(appText("저장")) } }, dismissButton = { TextButton(onClick = { dialog = null }) { Text(appText("취소")) } })
         "정렬 변경" -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(appText("정렬")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(appText("폴더를 먼저 표시합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -272,6 +327,7 @@ class MainActivity : ComponentActivity() {
         } }, confirmButton = { TextButton(onClick = { dialog = null }) { Text(appText("완료")) } })
         "상세 정보", "항목 상세 정보" -> { val d = if (dialog == "항목 상세 정보") contextDoc!! else model.selected.values.first(); AlertDialog(onDismissRequest = { dialog = null }, title = { Text(d.name) }, text = { Text(appText("종류: {0}\n크기: {1}\n수정: {2}\n가능한 작업: {3}", if (d.dir) appText("폴더") else d.mime, if (d.dir) appText("하위 파일 크기 미집계") else Formatter.formatFileSize(model.getApplication(), d.size), if (d.modified > 0) SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault()).format(d.modified) else appText("정보 없음"), d.capabilities.summary(d.dir))) }, confirmButton = { TextButton(onClick = { dialog = null }) { Text(appText("확인")) } }) }
         "삭제", "항목 삭제", "폴더 연결 해제" -> { val singleItem = dialog == "항목 삭제"; val deleting = dialog != "폴더 연결 해제"; AlertDialog(onDismissRequest = { dialog = null }, title = { Text(if (singleItem) appText("{0} 항목을 삭제할까요?", contextDoc!!.name) else if (deleting) appText("{0}개 항목을 삭제할까요?", model.selected.size) else appText("폴더 연결을 해제할까요?")) }, text = { Text(if (deleting) appText("폴더 안의 파일도 함께 삭제됩니다. 휴지통으로 이동하지 않으며 복구할 수 없습니다.") else appText("파일은 그대로 유지되고 앱의 접근 권한만 해제됩니다.")) }, confirmButton = { TextButton(onClick = { dialog = null; if (singleItem) model.deleteItem(contextDoc!!) else if (deleting) model.delete() else { model.disconnect(); onConnected() } }) { Text(if (deleting) appText("삭제") else appText("연결 해제")) } }, dismissButton = { TextButton(onClick = { dialog = null }) { Text(appText("취소")) } }) }
+    }
     }
 }
 

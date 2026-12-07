@@ -4,7 +4,7 @@
 
 Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿의 두 창 탐색, 로컬 파일 작업, HTTPS WebDAV, TXT/Markdown 및 ZIP 내장 보기와 WebDAV 미디어 스트리밍을 제공합니다.
 
-**Android 8.0(API 26) 이상 · v1.3.9 / build61**
+**Android 8.0(API 26) 이상 · v1.3.11 / build63**
 
 [APK 다운로드](https://github.com/heemoonc/FilePocket/releases/latest) · [영문 안내](README.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
 
@@ -30,9 +30,12 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 </details>
 
-빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
+위 build61 캡처는 build62의 폰 상단 메뉴 및 build63의 업데이트 화면 수정 전 자료입니다. 빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
 
 ## 최근 변경
+
+- **앱 내 업데이트 확인:** 브라우저를 열기 전에 설치 버전과 공개 버전을 비교합니다. 새 버전·최신 버전·공개판보다 새 빌드·확인 실패를 구분하며, 새 버전이 있을 때만 다운로드를 제공합니다. APK 다운로드 후 설치는 사용자가 선택합니다.
+- **폰 상단 메뉴:** 한 줄을 유지하고 공간이 부족한 버튼은 파일 메뉴로 옮깁니다. 48dp 터치 영역을 유지하며 넓은 창에서는 모든 버튼을 표시합니다.
 
 - **메뉴 밀도 개선:** 저장소(+), 네트워크(+), 즐겨찾기로 구성하고 이미지·동영상·새 파일을 저장소에 배치했습니다. 로고·앱 이름으로 접고 축소 로고로 펼치며, 로고 위치는 동일하게 유지합니다.
 - **표시 설정 저장:** 창 배치·활성 창·정렬·보기 모드를 앱을 다시 열어도 유지합니다. 초기 정렬은 수정일 내림차순입니다.
@@ -43,7 +46,7 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 ## 설치
 
-[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.3.9-build61.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
+[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.3.11-build63.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
 
 v1.0.0은 전용 배포 서명키를 사용합니다. 이전 개발판(build33 이하)과 서명이 달라 덮어설치할 수 없습니다. 개발판 삭제 시 앱 설정과 저장된 연결 정보가 지워질 수 있으므로 필요한 정보를 먼저 기록하세요. 이후 공식 배포판은 같은 서명키로 업데이트합니다.
 
@@ -90,7 +93,7 @@ WebDAV는 사용자가 지정한 HTTPS 서버에 연결합니다. 저장하도�
 
 ## 검증 상태
 
-build61은 **JVM 단위 테스트 238개 통과**, Lint 오류 0건(경고 35건, 정보 4건)이며 공식 배포 서명을 확인했습니다. 현재 태블릿에서 설치 버전, 영어·한국어 전환, 두 창·좁은 창, SVG 썸네일, Markdown 렌더링, ZIP 목록, 라이트·다크 설정 화면을 확인했습니다. 전체 파일 작업·외부 재생 앱·실제 폰·다른 Android 버전까지 검증한 것은 아닙니다. [build61 검증 기록](docs/VALIDATION-v1.3.9.md)을 참고하세요.
+build63은 **JVM 단위 테스트 253개 통과**, Lint 오류 0건(경고 39건, 정보 4건)입니다. 공식 배포 서명, APK 버전과 업데이트 코드 포함 여부를 확인했고, 개발 환경에서 익명 공개 API 요청의 HTTP 200 응답을 확인했습니다. 업데이트 화면과 폰 상단 메뉴 수정의 실기기 검증은 설치 후 필요합니다. 화면 캡처는 실제 build61 태블릿·좁은 창 자료이며 build63 또는 폰 실기기 검증 자료가 아닙니다. [build63 검증 기록](docs/VALIDATION-v1.3.11.md)과 [이전 실기기 확인](docs/VALIDATION-v1.3.9.md)을 참고하세요.
 
 ## 빌드
 
@@ -115,6 +118,7 @@ ARM64 Android 개발 환경에서 별도 aapt2를 사용하는 경우 해당 환
 ## 문서와 라이선스
 
 - [영어 사용 설명서](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
+- [v1.3.11 릴리스 안내](docs/RELEASE-v1.3.11.md)
 - [v1.3.9 릴리스 안내](docs/RELEASE-v1.3.9.md)
 - [v1.2.0 릴리스 안내](docs/RELEASE-v1.2.0.md)
 - [v1.0.2 릴리스 안내](docs/RELEASE-v1.0.2.md)

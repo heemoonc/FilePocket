@@ -6,13 +6,11 @@
 
 ## 1. Install and update
 
-Download the APK from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases/latest), open it, and confirm installation in Android. Allow installation from your download app when Android asks. Official v1.0.0 and newer APKs share a signing key. Earlier development APKs use a different key; they cannot be updated in place with official releases.
+Download the APK from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases/latest), open it, and confirm installation in Android. Official v1.0.0 and newer APKs share a signing key. Earlier development APKs use a different key and cannot be updated in place with official releases. Uninstalling removes app data.
 
-To check a downloaded update from FilePocket, open **Settings → Updates → Choose update APK**. The app checks the package ID, signing certificate and newer version before handing installation to Android. Updates are manual. Installation permission and final approval belong to the Android system.
+Open **Settings → Updates → Check for updates** to compare the installed build code with the latest public release. The result distinguishes **An update is available**, **You are up to date**, and **This build is newer than the public release**. Network errors, request limits and invalid release files are shown separately with **Check again**. The app queries GitHub only when you tap the button; it does not automatically download or install updates.
 
-When a USB storage device is attached, Android can offer FilePocket as an app to open. Choose it and, if desired, select **Always open** in the system dialog. If a different app already opens automatically, clear that app’s USB/default launch preference in Android settings first; exact wording varies by device. FilePocket opens Home with available storage destinations and does not change defaults itself. USB launch permission is separate from filesystem access.
-
-USB/external-storage mount changes automatically refresh the storage list while the app is open. An idle pane viewing a removed volume returns to Home; saved permissions and favorites are retained for reconnection. Unplugging during writes can cause failures or incomplete data—finish operations before removing a drive.
+For a newer public build, choose **Download update**, download in the browser, then choose **Install downloaded APK**. FilePocket verifies the package ID, official signing certificate and newer build code before handing the APK to Android for your confirmation. **What's new** opens the checked release; **All releases** opens the release list. Installation permission and final approval remain in the Android system screen.
 
 ## 2. Choose language and appearance
 

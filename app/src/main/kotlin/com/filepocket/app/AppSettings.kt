@@ -51,6 +51,18 @@ private enum class SettingsPage(private val labelKey: String) {
     var revoke by remember { mutableStateOf<Uri?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var checkingApk by remember { mutableStateOf(false) }
+    var releaseState by remember { mutableStateOf<ReleaseCheckState>(ReleaseCheckState.Idle) }
+    val releases = remember { ReleaseUpdates() }
+    fun checkRelease() {
+        if (releaseState == ReleaseCheckState.Checking) return
+        releaseState = ReleaseCheckState.Checking
+        scope.launch {
+            releaseState = try { ReleaseCheckState.Checked(releases.latest()) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: ReleaseCheckException) { ReleaseCheckState.Failed(e.problem) }
+            catch (_: Exception) { ReleaseCheckState.Failed(ReleaseProblem.NETWORK) }
+        }
+    }
     var licenseDetail by remember { mutableStateOf<String?>(null) }
     val info = remember { context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES) }
     val version = remember { if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong() }
@@ -236,13 +248,58 @@ private enum class SettingsPage(private val labelKey: String) {
                                 }
                                 SettingsPage.Updates -> {
                                     Text(appText("설치 버전 {0} · build{1}", info.versionName, version))
-                                    TextButton(onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/heemoonc/FilePocket/releases"))) }) { Text(appText("GitHub 릴리스 열기")) }
-                                    Text(appText("자동 업데이트 배포 주소는 아직 없습니다. 제공받은 새 파일포켓 APK를 선택해 수동으로 업데이트할 수 있습니다."))
-                                    Text(appText("앱 ID·서명·버전을 확인하며, 다른 앱 또는 현재보다 낮거나 같은 버전은 설치로 넘기지 않습니다."), style = MaterialTheme.typography.bodySmall)
-                                    Button(enabled = !checkingApk && !operationsBusy, onClick = { apkPicker.launch(arrayOf("application/vnd.android.package-archive")) }) { Text(if (checkingApk) appText("APK 확인 중…") else appText("업데이트 APK 선택")) }
+                                    val checked = releaseState as? ReleaseCheckState.Checked
+                                    val release = checked?.release
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                                        when (val state = releaseState) {
+                                            ReleaseCheckState.Idle -> Text(appText("업데이트 확인을 눌러 공개된 최신 버전을 확인하세요."))
+                                            ReleaseCheckState.Checking -> {
+                                                Text(appText("업데이트 확인 중…"))
+                                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                                            }
+                                            is ReleaseCheckState.Checked -> {
+                                                if (state.release == null) Text(appText("아직 공개된 릴리스가 없습니다.")) else {
+                                                    Text(appText(when (state.release.compare(version)) {
+                                                        ReleaseComparison.NEWER_AVAILABLE -> "새 버전이 있습니다."
+                                                        ReleaseComparison.UP_TO_DATE -> "최신 버전입니다."
+                                                        ReleaseComparison.AHEAD_OF_PUBLIC -> "공개 버전보다 새로운 빌드입니다."
+                                                    }), style = MaterialTheme.typography.titleMedium)
+                                                    Text(appText("공개 최신 버전 {0} · build{1}", state.release.versionName, state.release.versionCode), style = MaterialTheme.typography.bodyMedium)
+                                                }
+                                            }
+                                            is ReleaseCheckState.Failed -> Text(appText(when (state.problem) {
+                                                ReleaseProblem.NETWORK -> "업데이트를 확인하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요."
+                                                ReleaseProblem.RATE_LIMIT -> "업데이트 확인 요청이 많습니다. 잠시 후 다시 시도하세요."
+                                                ReleaseProblem.INVALID_RELEASE -> "공개 릴리스의 업데이트 파일 정보를 확인하지 못했습니다. 전체 릴리스에서 확인해 주세요."
+                                            }), color = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
+                                    if (release != null && release.compare(version) == ReleaseComparison.NEWER_AVAILABLE) {
+                                        Button(enabled = !checkingApk && !operationsBusy, onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl))) }) {
+                                            Text(appText("새 버전 다운로드"))
+                                        }
+                                        Text(appText("브라우저에서 APK를 내려받은 뒤 아래 ‘다운로드한 APK로 설치’를 선택하세요."), style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    OutlinedButton(enabled = releaseState != ReleaseCheckState.Checking && !checkingApk, onClick = ::checkRelease) {
+                                        Text(appText(when (releaseState) {
+                                            ReleaseCheckState.Idle -> "업데이트 확인"
+                                            ReleaseCheckState.Checking -> "업데이트 확인 중…"
+                                            is ReleaseCheckState.Failed -> "다시 확인"
+                                            else -> "다시 확인"
+                                        }))
+                                    }
+                                    if (release != null) TextButton(onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse(release.pageUrl))) }) { Text(appText("변경 내용 보기")) }
+                                    Text(appText("확인 버튼을 누를 때만 GitHub의 공개 릴리스를 조회합니다."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    HorizontalDivider()
+                                    Text(appText("직접 설치"), style = MaterialTheme.typography.titleSmall)
+                                    OutlinedButton(enabled = !checkingApk && !operationsBusy && releaseState != ReleaseCheckState.Checking, onClick = { apkPicker.launch(arrayOf("application/vnd.android.package-archive")) }) {
+                                        Text(if (checkingApk) appText("APK 확인 중…") else appText("다운로드한 APK로 설치"))
+                                    }
                                     if (checkingApk) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                    Text(appText("공식 FilePocket의 더 높은 버전만 설치할 수 있습니다."), style = MaterialTheme.typography.bodySmall)
                                     TextButton(enabled = !checkingApk, onClick = { launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))) }) { Text(appText("설치 권한 설정")) }
                                     Text(appText("실제 설치와 설치 권한 승인은 Android 시스템 화면에서 직접 확인합니다."), style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = { launch(Intent(Intent.ACTION_VIEW, Uri.parse(ReleaseUpdates.RELEASES_URL))) }) { Text(appText("전체 릴리스 보기")) }
                                 }
                                 SettingsPage.Licenses -> {
                                     if (licenseDetail != null) {

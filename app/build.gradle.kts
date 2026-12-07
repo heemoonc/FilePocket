@@ -12,7 +12,7 @@ val releaseSigning = System.getenv("FILEPOCKET_SIGNING_PROPERTIES")?.let { path 
 android {
     namespace = "com.filepocket.app"
     compileSdk = 35
-    defaultConfig { applicationId = "com.filepocket.app"; minSdk = 26; targetSdk = 35; versionCode = 61; versionName = "1.3.9" }
+    defaultConfig { applicationId = "com.filepocket.app"; minSdk = 26; targetSdk = 35; versionCode = 63; versionName = "1.3.11" }
     signingConfigs {
         if (releaseSigning != null) create("release") {
             storeFile = file(releaseSigning.getProperty("storeFile"))
@@ -41,6 +41,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.caverock:androidsvg-aar:1.4")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")

@@ -2,7 +2,7 @@
 
 An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, preview text, Markdown and ZIP archives, and stream WebDAV media to a compatible player.
 
-**Android 8.0+ · v1.3.9 / build61 · English / 한국어**
+**Android 8.0+ · v1.3.11 / build63 · English / 한국어**
 
 [Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
 
@@ -28,9 +28,12 @@ Actual **v1.3.9 / build61** captures, taken on 2026-12-07 with the English app U
 
 </details>
 
-The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
+These build61 captures predate the build62 phone-toolbar and build63 update-screen fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
 
 ## Recent updates
+
+- **In-app update checks:** compare the installed and latest public builds before opening a browser. Distinguishes an available update, up-to-date installation, a build ahead of the public release, and check failures. Newer releases offer Download update and What's new; downloaded APK installation stays under your control.
+- **Phone toolbar:** navigation stays on one row. Buttons that do not fit move into the file menu while preserving 48 dp touch targets; wide panes retain all actions.
 
 - **Denser navigation:** Storage (+), Network (+) and Favorites; Images, Videos and New files under Storage. Tap the logo or app title to collapse, and the compact logo to expand. Logo alignment stays fixed.
 - **Saved display choices:** pane layout, active pane, sorting and view modes survive relaunches. New panes default to modification date, descending.
@@ -41,7 +44,7 @@ The red phone-control button belongs to the capture tool. [Capture details](docs
 
 ## Install
 
-Download `FilePocket-v1.3.9-build61.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
+Download `FilePocket-v1.3.11-build63.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
 Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
 
@@ -77,7 +80,7 @@ By default, the app uses **Korean when the primary device language is Korean**, 
 
 All files access allows browsing shared storage. You may also connect individual folders through Android's system folder picker (SAF). Android-protected areas and other apps' private data remain restricted.
 
-WebDAV connects to the HTTPS server you specify. Passwords you choose to save are protected using Android Keystore. No advertising or analytics SDK is included. TXT/MD content is read into memory; ZIP previews use temporary app cache. The viewer does not execute HTML or automatically load external images.
+Update checks contact the public GitHub releases API only when requested, without account credentials or automatic downloads. WebDAV connects to the HTTPS server you specify. Passwords you choose to save are protected using Android Keystore. No advertising or analytics SDK is included. TXT/MD content is read into memory; ZIP previews use temporary app cache. The viewer does not execute HTML or automatically load external images.
 
 ## Current limitations
 
@@ -90,7 +93,7 @@ WebDAV connects to the HTTPS server you specify. Passwords you choose to save ar
 
 ## Validation status
 
-Build61 passed **238 JVM unit tests** and Android lint with **0 errors** (35 warnings and 4 informational findings). The release APK uses the official signing certificate. Current-device checks confirmed the installed build number, English/Korean switching, tablet and narrow-window layouts, SVG thumbnail display, Markdown rendering, ZIP browsing and light/dark settings. These checks do not establish complete file-operation, streaming-player, physical-phone or other-Android-version coverage. See the [build61 validation report](docs/VALIDATION-v1.3.9.md).
+Build63 passed **253 JVM unit tests** and Android lint with **0 errors** (39 warnings and 4 informational findings). The official release signature, APK version and inclusion of the new update-check code were verified. A host-side anonymous request to the public release API returned HTTP 200. The update screen and corrected phone toolbar still require installed-device checks. The screenshots remain actual build61 tablet/narrow-window captures; they are not build63 or physical-phone validation. See the [build63 validation report](docs/VALIDATION-v1.3.11.md) and [earlier device checks](docs/VALIDATION-v1.3.9.md).
 
 ## Build
 
@@ -115,7 +118,7 @@ For an ARM64 Android development environment that supplies its own aapt2, pass `
 ## Documentation and licenses
 
 - [User guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
-- [v1.3.9 release notes](docs/RELEASE-v1.3.9.md) · [v1.2.0 release notes](docs/RELEASE-v1.2.0.md) · [v1.0.2 release notes](docs/RELEASE-v1.0.2.md) · [v1.0.1 release notes](docs/RELEASE-v1.0.1.md) · [v1.0.0 release notes](docs/RELEASE-v1.0.0.md)
+- [v1.3.11 release notes](docs/RELEASE-v1.3.11.md) · [v1.3.9 release notes](docs/RELEASE-v1.3.9.md) · [v1.2.0 release notes](docs/RELEASE-v1.2.0.md) · [v1.0.2 release notes](docs/RELEASE-v1.0.2.md) · [v1.0.1 release notes](docs/RELEASE-v1.0.1.md) · [v1.0.0 release notes](docs/RELEASE-v1.0.0.md)
 - Open **Settings → Open-source licenses** for complete offline license texts.
 - [Library notices](app/src/main/assets/open-source-libraries.json), [Apache 2.0](app/src/main/assets/APACHE-2.0.txt), [MPL 2.0](app/src/main/assets/MPL-2.0.txt), [Gradle Wrapper license](WRAPPER-LICENSE.txt)
 - A license for the project's own source has not yet been designated. Publishing this repository does not grant an additional license to code beyond the included third-party licenses.

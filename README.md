@@ -2,7 +2,7 @@
 
 An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, preview text, Markdown and ZIP archives, and stream WebDAV media to a compatible player.
 
-**Android 8.0+ · v1.3.11 / build63 · English / 한국어**
+**Android 8.0+ · v1.3.13 / build65 · English / 한국어**
 
 [Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
 
@@ -28,9 +28,12 @@ Actual **v1.3.9 / build61** captures, taken on 2026-12-07 with the English app U
 
 </details>
 
-These build61 captures predate the build62 phone-toolbar and build63 update-screen fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
+These build61 captures predate the build62–65 toolbar, update-screen and grid fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
 
 ## Recent updates
+
+- **Phone grid:** two columns fit from 212 dp of pane content; wider panes gain more columns.
+- **View state:** the button depicts the current view; tap to cycle and long-press to see the next action. The top overflow menu aligns to the right.
 
 - **In-app update checks:** compare the installed and latest public builds before opening a browser. Distinguishes an available update, up-to-date installation, a build ahead of the public release, and check failures. Newer releases offer Download update and What's new; downloaded APK installation stays under your control.
 - **Phone toolbar:** navigation stays on one row. Buttons that do not fit move into the file menu while preserving 48 dp touch targets; wide panes retain all actions.
@@ -44,7 +47,7 @@ These build61 captures predate the build62 phone-toolbar and build63 update-scre
 
 ## Install
 
-Download `FilePocket-v1.3.11-build63.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
+Download `FilePocket-v1.3.13-build65.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
 Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
 

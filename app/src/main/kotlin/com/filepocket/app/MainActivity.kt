@@ -136,6 +136,7 @@ class MainActivity : ComponentActivity() {
     BoxWithConstraints(Modifier.fillMaxSize()) {
     // Restore occupies a 48dp button plus a 1dp divider and symmetric 8dp insets.
     val restoreWidth = if (LocalPaneRestore.current != null) 65.dp else 0.dp
+    val gridColumns = FileGridLayout.columns((maxWidth - 24.dp).value)
     val toolbar = NavigationToolbar.forWidth((maxWidth - 24.dp - restoreWidth).value, model.path.isNotEmpty())
     val toggleSearch = {
         activate()
@@ -176,6 +177,7 @@ class MainActivity : ComponentActivity() {
                         NavigationCommand.SEARCH -> BrowserAction(if (searchOpen || model.query.isNotEmpty()) appText("검색 닫기") else appText("검색"), BrowserSymbol.Search, onClick = toggleSearch)
                         NavigationCommand.REFRESH -> BrowserAction(appText("새로고침"), BrowserSymbol.Refresh, enabled = model.busy == null && !model.refreshing) { activate(); model.refresh(manual = true) }
                     }
+                    Spacer(Modifier.weight(1f))
                     BrowserAction(appText("파일 메뉴"), BrowserSymbol.More, enabled = model.busy == null && remoteTarget?.busy == null) { activate(); dialog = "메뉴" }
                 }
                 PaneRestoreAction(1)
@@ -218,12 +220,13 @@ class MainActivity : ComponentActivity() {
                     }
                     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                         val nextMode = model.viewMode.next()
+                        val currentLabel = appText("현재 보기: {0}", appText(model.viewMode.label))
                         val label = appText("{0} 보기로 전환", appText(nextMode.label))
                         TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                            tooltip = { PlainTooltip { Text(label) } }, state = rememberTooltipState()) {
+                            tooltip = { PlainTooltip { Text("$currentLabel\n$label") } }, state = rememberTooltipState()) {
                             IconButton(enabled = model.busy == null, onClick = { activate(); model.viewMode = model.viewMode.next() },
                                 modifier = Modifier.size(48.dp).semantics { contentDescription = label; stateDescription = appText(model.viewMode.label) }) {
-                                BrowserIcon(when (nextMode) {
+                                BrowserIcon(when (model.viewMode) {
                                     FileViewMode.LIST -> BrowserSymbol.List
                                     FileViewMode.GRID -> BrowserSymbol.Grid
                                     FileViewMode.DETAILS -> BrowserSymbol.Details
@@ -249,8 +252,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 if (visible.isEmpty()) Text(if (model.entries.isEmpty()) appText("폴더가 비어 있어요") else appText("조건에 맞는 파일이 없어요"), Modifier.weight(1f).dragAutoScroll { }.padding(24.dp))
-                else if (model.largeIcons) LazyVerticalGrid(columns = GridCells.Adaptive(144.dp),
-                    state = gridState, modifier = Modifier.weight(1f).dragAutoScroll { gridState.scrollBy(it) }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                else if (model.largeIcons) LazyVerticalGrid(columns = GridCells.Fixed(gridColumns),
+                    state = gridState, modifier = Modifier.weight(1f).dragAutoScroll { gridState.scrollBy(it) }, horizontalArrangement = Arrangement.spacedBy(FileGridLayout.GAP_DP.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     gridItems(visible, key = { it.uri.toString() }) { renderFile(it) }
                 } else LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f).dragAutoScroll { listState.scrollBy(it) }) {
                     items(visible, key = { it.uri.toString() }) { renderFile(it) }

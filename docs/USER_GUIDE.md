@@ -144,3 +144,7 @@ Each pane remembers its view mode (List, Grid or Details), sort field and sort d
 ## SVG and small image previews
 
 Local and SAF image files now show thumbnails in List and Details as well as Grid. SVG is rendered natively with AndroidSVG 1.4; scripts and external image/font/CSS resources are not loaded. Transparent images have a checkerboard backdrop, and an extension badge identifies the format. Previews retain the aspect ratio and are decoded in the background with a bounded memory cache. Unreadable or overly complex previews fall back to the category icon. SVG filters and animation are outside the static renderer’s supported feature set; see the [AndroidSVG feature reference](https://bigbadaboom.github.io/androidsvg/).
+
+### View button and narrow grids
+
+The view button depicts the **current** view. Tap to cycle List → Large icons / Thumbnails → Details → List. Long-press for the current view and next action. Grid shows two columns from 212 dp of available pane content (after sidebar and gutters); unusually narrow windows retain one column so selection and menu controls do not overlap. Wider panes add columns. The top file menu stays at the right of the navigation row.

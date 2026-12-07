@@ -16,6 +16,7 @@ internal enum class AppLanguage(val code: String, val nativeName: String) {
 internal object AppText {
     @Volatile var language: AppLanguage = AppLanguage.English
     internal val english: Map<String, String> = mapOf(
+        "현재 보기: {0}" to "Current view: {0}",
         "폴더는 재생할 수 없습니다." to "Folders cannot be played.",
         "스트리밍을 준비하는 중…" to "Preparing streaming\u2026",
         "스트리밍 인증 또는 접근 권한을 확인해 주세요." to "Check streaming authentication and access permissions.",

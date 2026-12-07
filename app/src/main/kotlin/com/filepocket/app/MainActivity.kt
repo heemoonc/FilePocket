@@ -115,6 +115,9 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable private fun FilePocket(home: HomeDestinations, model: FilesModel = viewModel(), other: FilesModel? = null, active: Boolean = true, activate: () -> Unit = {}, onFavorite: ((Doc) -> Unit)? = null, onConnected: () -> Unit = {}, remoteTarget: DavModel? = null) {
+    val phoneNavigation = LocalPhoneNavigation.current
+    val compactPhone = phoneNavigation != null
+    val paneGutter = if (compactPhone) 8.dp else 12.dp
     ObserveFolderChanges(model)
     val panelDraft = model.panelDraft
     var dialog by panelDraft.dialog
@@ -125,7 +128,7 @@ class MainActivity : ComponentActivity() {
     val requestStorageAccess = LocalStorageAccess.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result -> result.data?.let { data -> data.data?.let { model.connect(it, data.flags); onConnected() } } }
     val pick = { activate(); val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION); picker.launch(intent) }
-    BackHandler(enabled = active && (searchOpen || model.query.isNotEmpty() || model.path.isNotEmpty() || model.canGoBack) && model.busy == null) { if (searchOpen || model.query.isNotEmpty()) { searchOpen = false; model.query = "" } else model.back() }
+    BackHandler(enabled = active && phoneNavigation?.expanded != true && (searchOpen || model.query.isNotEmpty() || model.path.isNotEmpty() || model.canGoBack) && model.busy == null) { if (searchOpen || model.query.isNotEmpty()) { searchOpen = false; model.query = "" } else model.back() }
     val showHidden = LocalFileDisplay.current.showHidden
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
@@ -136,8 +139,10 @@ class MainActivity : ComponentActivity() {
     BoxWithConstraints(Modifier.fillMaxSize()) {
     // Restore occupies a 48dp button plus a 1dp divider and symmetric 8dp insets.
     val restoreWidth = if (LocalPaneRestore.current != null) 65.dp else 0.dp
-    val gridColumns = FileGridLayout.columns((maxWidth - 24.dp).value)
-    val toolbar = NavigationToolbar.forWidth((maxWidth - 24.dp - restoreWidth).value, model.path.isNotEmpty())
+    val contentWidth = maxWidth - paneGutter * 2
+    val gridColumns = if (compactPhone) PhoneGalleryPolicy.columns(contentWidth.value) else FileGridLayout.columns(contentWidth.value)
+    val toolbar = if (compactPhone) PhoneGalleryPolicy.toolbar(contentWidth.value, model.path.isNotEmpty())
+        else NavigationToolbar.forWidth((contentWidth - restoreWidth).value, model.path.isNotEmpty())
     val toggleSearch = {
         activate()
         if (searchOpen || model.query.isNotEmpty()) { searchOpen = false; model.query = "" } else searchOpen = true
@@ -166,10 +171,15 @@ class MainActivity : ComponentActivity() {
             }
         }
     }) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp)) {
+        Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = paneGutter)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 PaneRestoreAction(0)
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    if (phoneNavigation != null) {
+                        BrowserAction(appText("탐색 메뉴 열기"), BrowserSymbol.Menu, onClick = phoneNavigation.open)
+                        Text(if (model.path.isEmpty()) appText("홈") else model.collection?.let { appText(it.label) } ?: model.path.last().name,
+                            Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     for (command in toolbar.visible) when (command) {
                         NavigationCommand.BACK -> BrowserAction(appText("뒤로"), BrowserSymbol.Back, enabled = model.busy == null && model.canGoBack) { activate(); model.goBack() }
                         NavigationCommand.FORWARD -> BrowserAction(appText("앞으로"), BrowserSymbol.Forward, enabled = model.busy == null && model.canGoForward) { activate(); model.goForward() }
@@ -177,7 +187,7 @@ class MainActivity : ComponentActivity() {
                         NavigationCommand.SEARCH -> BrowserAction(if (searchOpen || model.query.isNotEmpty()) appText("검색 닫기") else appText("검색"), BrowserSymbol.Search, onClick = toggleSearch)
                         NavigationCommand.REFRESH -> BrowserAction(appText("새로고침"), BrowserSymbol.Refresh, enabled = model.busy == null && !model.refreshing) { activate(); model.refresh(manual = true) }
                     }
-                    Spacer(Modifier.weight(1f))
+                    if (!compactPhone) Spacer(Modifier.weight(1f))
                     BrowserAction(appText("파일 메뉴"), BrowserSymbol.More, enabled = model.busy == null && remoteTarget?.busy == null) { activate(); dialog = "메뉴" }
                 }
                 PaneRestoreAction(1)
@@ -192,7 +202,7 @@ class MainActivity : ComponentActivity() {
                     CompactSearch(value = model.query, onValueChange = { model.query = it }, modifier = Modifier.weight(1f))
                     BrowserAction(appText("검색 닫기"), BrowserSymbol.Close) { model.query = ""; searchOpen = false }
                 }
-                model.collection?.let { kind -> Text(appText(if (kind == AndroidCollection.RECENT) "최근 7일 안에 Android 색인에 추가된 파일입니다." else "Android가 색인한 공유 저장소 파일입니다."),
+                if (!compactPhone) model.collection?.let { kind -> Text(appText(if (kind == AndroidCollection.RECENT) "최근 7일 안에 Android 색인에 추가된 파일입니다." else "Android가 색인한 공유 저장소 파일입니다."),
                     Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 BreadcrumbTrail(model.path.map { if (model.collection != null) appText(model.collection!!.label) else it.name }, enabled = model.busy == null, homeLabel = appText("저장소"),
                     onHome = { activate(); model.home() }, navigate = { index -> activate(); model.jumpTo(index) })
@@ -236,7 +246,20 @@ class MainActivity : ComponentActivity() {
                     }
                     TextButton(enabled = model.busy == null, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), onClick = { activate(); model.selectAll(visible) }) { Text(if (model.selected.isEmpty()) appText("전체 선택") else appText("선택 해제")) }
                     }
-                    if (maxWidth >= 360.dp) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (compactPhone) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        count(Modifier.weight(1f))
+                        CompositionLocalProvider(LocalContentColor provides if (model.category == "전체") MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary) {
+                            BrowserAction(appText("필터") + ": " + appText(model.category), BrowserSymbol.Filter, enabled = model.busy == null) { activate(); dialog = "필터" }
+                        }
+                        IconButton(enabled = model.busy == null, onClick = { activate(); dialog = "정렬 변경" },
+                            modifier = Modifier.size(48.dp).semantics { contentDescription = appText("정렬 변경"); stateDescription = sortLabel }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) { BrowserIcon(BrowserSymbol.Sort); Text(if (model.ascending) "↑" else "↓", style = MaterialTheme.typography.labelSmall) }
+                        }
+                        val nextMode = model.viewMode.next()
+                        BrowserAction(appText("현재 보기: {0}", appText(model.viewMode.label)) + ". " + appText("{0} 보기로 전환", appText(nextMode.label)),
+                            when (model.viewMode) { FileViewMode.LIST -> BrowserSymbol.List; FileViewMode.GRID -> BrowserSymbol.Grid; FileViewMode.DETAILS -> BrowserSymbol.Details }, enabled = model.busy == null) { activate(); model.viewMode = nextMode }
+                        BrowserAction(if (model.selected.isEmpty()) appText("전체 선택") else appText("선택 해제"), BrowserSymbol.SelectAll, enabled = model.busy == null) { activate(); model.selectAll(visible) }
+                    } else if (maxWidth >= 360.dp) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         count(Modifier.weight(1f)); actions()
                     } else Column {
                         count(Modifier.padding(vertical = 4.dp))
@@ -253,7 +276,7 @@ class MainActivity : ComponentActivity() {
                 }
                 if (visible.isEmpty()) Text(if (model.entries.isEmpty()) appText("폴더가 비어 있어요") else appText("조건에 맞는 파일이 없어요"), Modifier.weight(1f).dragAutoScroll { }.padding(24.dp))
                 else if (model.largeIcons) LazyVerticalGrid(columns = GridCells.Fixed(gridColumns),
-                    state = gridState, modifier = Modifier.weight(1f).dragAutoScroll { gridState.scrollBy(it) }, horizontalArrangement = Arrangement.spacedBy(FileGridLayout.GAP_DP.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state = gridState, modifier = Modifier.weight(1f).dragAutoScroll { gridState.scrollBy(it) }, horizontalArrangement = Arrangement.spacedBy((if (compactPhone) PhoneGalleryPolicy.GAP_DP else FileGridLayout.GAP_DP).dp), verticalArrangement = Arrangement.spacedBy(if (compactPhone) 6.dp else 8.dp)) {
                     gridItems(visible, key = { it.uri.toString() }) { renderFile(it) }
                 } else LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f).dragAutoScroll { listState.scrollBy(it) }) {
                     items(visible, key = { it.uri.toString() }) { renderFile(it) }
@@ -353,6 +376,7 @@ private data class Favorite(val uri: String, val name: String)
 @Composable private fun AdaptiveFilePocket(usbLaunchId: Int) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val dualPane = maxWidth >= 900.dp
+    val compactWindow = PhoneGalleryPolicy.compact(maxWidth.value)
     var navigationOpen by remember { mutableStateOf(false) }
     val left = filePaneModel("left")
     val right = filePaneModel("right")
@@ -569,7 +593,8 @@ private data class Favorite(val uri: String, val name: String)
             dismissButton = { TextButton(onClick = { removingFavoriteUri = null }) { Text(appText("취소")) } },
         )
     }
-    CompositionLocalProvider(LocalFileDisplay provides display, LocalStorageAccess provides requestStorageAccess,
+    CompositionLocalProvider(LocalPhoneNavigation provides if (compactWindow) PhoneNavigation(navigationOpen) { navigationOpen = true } else null,
+        LocalFileDisplay provides display, LocalStorageAccess provides requestStorageAccess,
         LocalStorageLocationsChanged provides { left.refreshRoots(); right.refreshRoots() }) {
     fun addStorage() {
         navigationOpen = false
@@ -624,7 +649,7 @@ private data class Favorite(val uri: String, val name: String)
                     }
                 }
                 item(key = "home-divider") { HorizontalDivider(Modifier.padding(vertical = if (compact) 8.dp else 2.dp)) }
-                if (!dualPane && compact) item(key = "pane-switcher") {
+                if (!dualPane) item(key = "pane-switcher") {
                     for (index in 0..1) Surface(onClick = {
                         focusManager.clearFocus(force = true)
                         panes = if (panes.collapsed == index) panes.restorePane(index) else panes.activate(index)
@@ -730,13 +755,14 @@ private data class Favorite(val uri: String, val name: String)
             SidebarPlace(appText("설정"), BrowserSymbol.Settings, selected = settingsOpen, enabled = true, compact = compact, modifier = Modifier.padding(vertical = if (compact) 8.dp else 0.dp)) { navigationOpen = false; settingsOpen = true }
         }
     }
-    if (!dualPane && navigationOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { navigationOpen = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+    if (!dualPane && !compactWindow && navigationOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { navigationOpen = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.widthIn(max = 224.dp).fillMaxWidth(.92f).fillMaxHeight(.9f), shape = RoundedCornerShape(16.dp)) { navigation(false) }
     }
+    PhoneDrawerFrame(compactWindow, navigationOpen, { navigationOpen = it }, drawer = { navigation(false) }) {
     Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        navigation(!dualPane || !showSidebar)
+        if (!compactWindow) navigation(!dualPane || !showSidebar)
         val addFavorite: (Doc) -> Unit = { doc -> if (favorites.none { left.sameLocation(Uri.parse(it.uri), doc.uri) }) save(favorites + Favorite(doc.uri.toString(), doc.name)) }
-        Box(Modifier.weight(1f).fillMaxHeight().padding(end = 12.dp)) {
+        Box(Modifier.weight(1f).fillMaxHeight().padding(end = if (compactWindow) 0.dp else 12.dp)) {
         val hiddenRestore = panes.collapsed?.takeIf { dualPane }?.let { hidden -> HiddenPaneRestore(hidden) {
             focusManager.clearFocus(force = true)
             panes = panes.restorePane(hidden)
@@ -775,6 +801,7 @@ private data class Favorite(val uri: String, val name: String)
         }))
         }
         }
+    }
     }
     }
 }

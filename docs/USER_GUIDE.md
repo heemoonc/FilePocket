@@ -150,3 +150,9 @@ Local and SAF image files now show thumbnails in List and Details as well as Gri
 The view button depicts the **current** view. Tap to cycle List → Large icons / Thumbnails → Details → List. Long-press for the current view and next action. Grid shows two columns from 212 dp of available pane content (after sidebar and gutters); unusually narrow windows retain one column so selection and menu controls do not overlap. Wider panes add columns. The top file menu stays at the right of the navigation row.
 
 In grid view, the checkbox and item menu overlay the upper-left and upper-right corners of the thumbnail area. The checkbox has an 18 dp visual with a filled interior and no outer background; the 16 dp menu dots have no background tile. A fine dark outline preserves visibility on bright photos. Each retains an independent 48 dp touch target; the extension badge stays at the bottom right. Selecting an item or opening its menu does not open the file.
+
+### Phone gallery layout (v1.3.16)
+
+For windows narrower than 600 dp, tap the top-left navigation menu to open Storage, Network, Favorites, Settings and pane **1 / 2** switching. Tap outside the drawer or use Android Back to close it. The current folder title and right-aligned file menu remain at the top; navigation actions that do not fit are available in that menu.
+
+The compact count/tools row has filter, sort/direction, current-view and select-all controls. Grid uses up to three columns with square raster previews cropped to fill; this changes the preview only. Open a file to see its original content. SVG previews keep their complete aspect ratio. Filename and size appear on one line each; use the item menu for detailed metadata. Extremely narrow windows reduce columns to retain independent 48 dp controls. Wider tablet windows retain the sidebar and dual-pane layout.

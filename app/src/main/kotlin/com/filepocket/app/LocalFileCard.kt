@@ -14,11 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable internal fun LocalFileCard(model: FilesModel, d: Doc, mode: FileViewMode, activate: () -> Unit, context: (String) -> Unit) {
+    val compactPhone = LocalPhoneNavigation.current != null
     val checked = model.selected.containsKey(d.uri.toString())
     var menuOpen by remember(d.uri) { mutableStateOf(false) }
     val open = { if (d.dir) model.enter(d) else model.open(d) }
@@ -58,15 +60,18 @@ import java.util.Locale
         .clickable(enabled = model.busy == null,
             role = Role.Button, onClickLabel = if (d.dir) appText("폴더 열기") else appText("파일 열기"),
             onClick = { activate(); if (model.selected.isNotEmpty()) model.toggle(d) else open() })) {
-        if (mode == FileViewMode.GRID) Column(Modifier.fillMaxWidth().padding(4.dp)) {
-            Box(Modifier.fillMaxWidth().height(112.dp)) {
-                FileThumbnail(model, d, Modifier.fillMaxSize())
+        if (mode == FileViewMode.GRID) Column(Modifier.fillMaxWidth().padding(if (compactPhone) 0.dp else 4.dp)) {
+            Box(if (compactPhone) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier.fillMaxWidth().height(112.dp)) {
+                FileThumbnail(model, d, Modifier.fillMaxSize(), crop = compactPhone)
                 ThumbnailCheckbox(checked, model.busy == null, appText("{0} 선택", d.name),
                     Modifier.align(Alignment.TopStart)) { activate(); model.toggle(d) }
                 Box(Modifier.align(Alignment.TopEnd)) { menu() }
             }
-            Text(d.name, Modifier.padding(horizontal = 8.dp).heightIn(min = 44.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(if (!d.readable) appText("접근 제한") else metadata, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(d.name, if (compactPhone) Modifier.padding(horizontal = 2.dp, vertical = 2.dp) else Modifier.padding(horizontal = 8.dp).heightIn(min = 44.dp),
+                style = if (compactPhone) MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp) else MaterialTheme.typography.bodyLarge,
+                maxLines = if (compactPhone) 1 else 2, overflow = TextOverflow.Ellipsis)
+            val gridMetadata = if (compactPhone) { if (d.dir) appText("폴더") else Formatter.formatShortFileSize(model.getApplication(), d.size) } else metadata
+            Text(if (!d.readable) appText("접근 제한") else gridMetadata, Modifier.padding(horizontal = if (compactPhone) 2.dp else 8.dp, vertical = if (compactPhone) 0.dp else 4.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (mode == FileViewMode.DETAILS) FileDetailsRow(d, model, selection, menu)
         else Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             selection()

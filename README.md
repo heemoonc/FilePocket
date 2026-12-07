@@ -2,7 +2,7 @@
 
 An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, preview text, Markdown and ZIP archives, and stream WebDAV media to a compatible player.
 
-**Android 8.0+ · v1.3.15 / build67 · English / 한국어**
+**Android 8.0+ · v1.3.16 / build68 · English / 한국어**
 
 [Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
 
@@ -15,7 +15,7 @@ An Android file manager built with **Kotlin and Jetpack Compose**. Browse local 
 <a href="docs/images/tablet-build61-en.jpg"><img src="docs/images/tablet-build61-en.jpg" width="620" alt="FilePocket tablet with a compact expanded sidebar, local file list and SVG thumbnail grid" /></a>
 </p>
 
-Actual **v1.3.9 / build61** captures, taken on 2026-12-07 with the English app UI and public sample files. The portrait image is a real narrow tablet window cropped to its bounds (**990 × 1767**, approximately 9:16), not a physical-phone compatibility test. Use **1 / 2** to switch panes in narrow windows. The tablet capture shows both panes.
+Actual **v1.3.9 / build61** captures, taken on 2026-12-07 with the English app UI and public sample files. The portrait image is a real narrow tablet window cropped to its bounds (**990 × 1767**, approximately 9:16), not a physical-phone compatibility test. In the current phone layout, open the navigation drawer and use **1 / 2** to switch panes. The tablet capture shows both panes.
 
 | Markdown preview | ZIP contents and extraction |
 | --- | --- |
@@ -28,9 +28,11 @@ Actual **v1.3.9 / build61** captures, taken on 2026-12-07 with the English app U
 
 </details>
 
-These build61 captures predate the build62–67 toolbar, update-screen and grid fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
+These build61 captures predate the build62–68 toolbar, update-screen and grid fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
 
 ## Recent updates
+
+- **Phone gallery layout:** windows below 600 dp use a navigation drawer, a compact toolbar and up to three thumbnail columns. Raster previews fill square cells by cropping; filenames and file sizes occupy one line each. Tablet rails and dual panes remain available on wider windows.
 
 - **Minimal grid controls:** an 18 dp filled checkbox and 16 dp menu dots overlay the thumbnail corners without large backgrounds. Independent 48 dp touch targets are retained; a fine outline keeps the controls visible over bright and dark images.
 
@@ -49,7 +51,7 @@ These build61 captures predate the build62–67 toolbar, update-screen and grid 
 
 ## Install
 
-Download `FilePocket-v1.3.15-build67.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
+Download `FilePocket-v1.3.16-build68.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
 Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
 

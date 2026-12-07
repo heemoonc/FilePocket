@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
 
-internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Folder, Cloud, Home, Star, Settings, Collapse, Expand, Down, ChevronRight, Sort, Filter, Grid, List, Details, Plus, Refresh, Android, Image, Video, Clock }
+internal enum class BrowserSymbol { Menu, SelectAll, Back, Forward, Up, Search, More, Close, Folder, Cloud, Home, Star, Settings, Collapse, Expand, Down, ChevronRight, Sort, Filter, Grid, List, Details, Plus, Refresh, Android, Image, Video, Clock }
 
 @Composable internal fun BrowserIcon(symbol: BrowserSymbol) {
     val color = LocalContentColor.current
@@ -33,6 +33,8 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
             drawPath(path, color, style = Stroke(1.8f * scale))
         }
         when (symbol) {
+            BrowserSymbol.Menu -> { line(3f,6f,21f,6f); line(3f,12f,21f,12f); line(3f,18f,21f,18f) }
+            BrowserSymbol.SelectAll -> { line(3f,3f,21f,3f,21f,21f,3f,21f,3f,3f); line(7f,12f,10f,15f,17f,8f) }
             BrowserSymbol.Refresh -> {
                 val p = Path().apply {
                     moveTo(20f*scale,9f*scale); cubicTo(18f*scale,2f*scale,7f*scale,2f*scale,4f*scale,9f*scale)

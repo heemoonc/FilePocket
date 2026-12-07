@@ -73,7 +73,7 @@ import androidx.compose.ui.unit.dp
         try { DavAddress.root(address) } catch (e: Exception) { addressError = e.message; addressFocus.requestFocus(); return null }
         return try { DavEndpoint.address(address, port) } catch (e: Exception) { portError = e.message; portFocus.requestFocus(); null }
     }
-    BackHandler(enabled = active) {
+    BackHandler(enabled = active && LocalPhoneNavigation.current?.expanded != true) {
         when {
             busy -> model.cancel()
             model.selected.isNotEmpty() -> model.clearSelection()
@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.dp
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             PaneRestoreAction(0)
+            LocalPhoneNavigation.current?.let { navigation -> BrowserAction(appText("탐색 메뉴 열기"), BrowserSymbol.Menu, onClick = navigation.open) }
             Text(if (model.connected) model.path.last().let { it.host + if (it.port != 443) ":${it.port}" else "" } else "WebDAV", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             if (model.connected) BrowserAction(appText("새로고침"), BrowserSymbol.Refresh, enabled = !busy && !model.refreshing) { activate(); model.refresh(manual = true) }
             Box {

@@ -72,7 +72,7 @@ private object Thumbnails {
     FileThumbnail(model, d, Modifier.size(side), compact = true)
 }
 
-@Composable internal fun FileThumbnail(model: FilesModel, d: Doc, modifier: Modifier = Modifier, compact: Boolean = false) {
+@Composable internal fun FileThumbnail(model: FilesModel, d: Doc, modifier: Modifier = Modifier, compact: Boolean = false, crop: Boolean = false) {
     val cacheKey = "${d.uri}|${d.modified}|${d.size}|${d.mime}|${d.name}"
     val imageFile = !d.dir && d.canTransfer && ThumbnailKind.of(d.name, d.mime) != ThumbnailKind.NONE
     key(cacheKey, imageFile) {
@@ -100,7 +100,7 @@ private object Thumbnails {
             if (loaded != null) {
                 Box(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
                     if (loaded.hasAlpha()) TransparencyBackground(Modifier.fillMaxSize())
-                    Image(loaded.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    Image(loaded.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = if (crop && ThumbnailKind.of(d.name, d.mime) != ThumbnailKind.SVG) ContentScale.Crop else ContentScale.Fit)
                     Text(FileIconStyle.of(d.name, d.mime).extension, color = Color.White, fontSize = if (compact) 8.sp else 10.sp,
                         lineHeight = if (compact) 10.sp else 14.sp, maxLines = 1,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(if (compact) 1.dp else 4.dp)

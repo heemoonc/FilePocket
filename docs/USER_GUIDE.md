@@ -148,3 +148,5 @@ Local and SAF image files now show thumbnails in List and Details as well as Gri
 ### View button and narrow grids
 
 The view button depicts the **current** view. Tap to cycle List → Large icons / Thumbnails → Details → List. Long-press for the current view and next action. Grid shows two columns from 212 dp of available pane content (after sidebar and gutters); unusually narrow windows retain one column so selection and menu controls do not overlap. Wider panes add columns. The top file menu stays at the right of the navigation row.
+
+In grid view, the checkbox and item menu overlay the upper-left and upper-right corners of the thumbnail area. Each retains a 48 dp touch target with a theme background; the extension badge stays at the bottom right. Selecting an item or opening its menu does not open the file.

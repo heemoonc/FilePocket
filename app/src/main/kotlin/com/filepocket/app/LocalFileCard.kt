@@ -58,8 +58,22 @@ import java.util.Locale
             role = Role.Button, onClickLabel = if (d.dir) appText("폴더 열기") else appText("파일 열기"),
             onClick = { activate(); if (model.selected.isNotEmpty()) model.toggle(d) else open() })) {
         if (mode == FileViewMode.GRID) Column(Modifier.fillMaxWidth().padding(4.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { selection(); menu() }
-            FileThumbnail(model, d, Modifier.fillMaxWidth().height(112.dp))
+            Box(Modifier.fillMaxWidth().height(112.dp)) {
+                FileThumbnail(model, d, Modifier.fillMaxSize())
+                // Keep controls within the thumbnail footprint, above the image layer.
+                // Opaque theme surfaces preserve contrast over light/dark photographs.
+                val controlBackground = MaterialTheme.colorScheme.surfaceContainerHigh
+                Box(Modifier.align(Alignment.TopStart).size(48.dp)
+                    .background(controlBackground, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                    selection()
+                }
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                    Box(Modifier.align(Alignment.TopEnd).size(48.dp)
+                        .background(controlBackground, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                        menu()
+                    }
+                }
+            }
             Text(d.name, Modifier.padding(horizontal = 8.dp).heightIn(min = 44.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (!d.readable) appText("접근 제한") else metadata, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (mode == FileViewMode.DETAILS) FileDetailsRow(d, model, selection, menu)

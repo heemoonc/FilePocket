@@ -4,7 +4,7 @@
 
 Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿의 두 창 탐색, 로컬 파일 작업, HTTPS WebDAV, TXT/Markdown 및 ZIP 내장 보기와 WebDAV 미디어 스트리밍을 제공합니다.
 
-**Android 8.0(API 26) 이상 · v1.3.14 / build66**
+**Android 8.0(API 26) 이상 · v1.3.15 / build67**
 
 [APK 다운로드](https://github.com/heemoonc/FilePocket/releases/latest) · [영문 안내](README.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
 
@@ -30,11 +30,11 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 </details>
 
-위 build61 캡처는 build62–66의 상단 메뉴·업데이트 화면·격자 수정 전 자료입니다. 빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
+위 build61 캡처는 build62–67의 상단 메뉴·업데이트 화면·격자 수정 전 자료입니다. 빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
 
 ## 최근 변경
 
-- **격자 공간 절약:** 체크박스와 항목 메뉴를 썸네일 상단 좌우에 겹쳐 배치해 별도 48dp 줄을 제거했습니다. 라이트·다크 테마 배경으로 이미지 위에서도 버튼을 구분합니다.
+- **미니멀 격자 버튼:** 체크박스 18dp·메뉴 16dp로 표시하고 큰 바깥 배경을 제거했습니다. 체크박스 내부 채움과 가는 외곽선으로 밝고 어두운 이미지에서 구분하며, 각 터치 영역은 48dp로 유지합니다.
 
 - **폰 격자:** 파일 영역 너비 212dp부터 두 열을 표시하고 넓은 창에서는 열 수를 늘립니다.
 - **보기 상태:** 버튼에는 현재 모드를 표시합니다. 누르면 순환하고 길게 누르면 다음 동작을 안내합니다. 상단 ⋮ 메뉴는 오른쪽에 정렬했습니다.
@@ -51,7 +51,7 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 ## 설치
 
-[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.3.14-build66.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
+[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.3.15-build67.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
 
 v1.0.0은 전용 배포 서명키를 사용합니다. 이전 개발판(build33 이하)과 서명이 달라 덮어설치할 수 없습니다. 개발판 삭제 시 앱 설정과 저장된 연결 정보가 지워질 수 있으므로 필요한 정보를 먼저 기록하세요. 이후 공식 배포판은 같은 서명키로 업데이트합니다.
 

@@ -27,7 +27,8 @@ import java.util.Locale
     }
     val menu: @Composable () -> Unit = {
         Box {
-            BrowserAction(appText("{0} 메뉴", d.name), BrowserSymbol.More, enabled = model.busy == null) { activate(); menuOpen = true }
+            if (mode == FileViewMode.GRID) ThumbnailMenuButton(appText("{0} 메뉴", d.name), model.busy == null) { activate(); menuOpen = true }
+            else BrowserAction(appText("{0} 메뉴", d.name), BrowserSymbol.More, enabled = model.busy == null) { activate(); menuOpen = true }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(text = { Text(appText("열기")) }, onClick = { menuOpen = false; open() })
                 if (!d.dir && TextDocument.supports(d.name)) DropdownMenuItem(text = { Text(appText("다른 앱으로 열기")) }, onClick = { menuOpen = false; model.openExternal(d) })
@@ -60,19 +61,9 @@ import java.util.Locale
         if (mode == FileViewMode.GRID) Column(Modifier.fillMaxWidth().padding(4.dp)) {
             Box(Modifier.fillMaxWidth().height(112.dp)) {
                 FileThumbnail(model, d, Modifier.fillMaxSize())
-                // Keep controls within the thumbnail footprint, above the image layer.
-                // Opaque theme surfaces preserve contrast over light/dark photographs.
-                val controlBackground = MaterialTheme.colorScheme.surfaceContainerHigh
-                Box(Modifier.align(Alignment.TopStart).size(48.dp)
-                    .background(controlBackground, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    selection()
-                }
-                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                    Box(Modifier.align(Alignment.TopEnd).size(48.dp)
-                        .background(controlBackground, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                        menu()
-                    }
-                }
+                ThumbnailCheckbox(checked, model.busy == null, appText("{0} 선택", d.name),
+                    Modifier.align(Alignment.TopStart)) { activate(); model.toggle(d) }
+                Box(Modifier.align(Alignment.TopEnd)) { menu() }
             }
             Text(d.name, Modifier.padding(horizontal = 8.dp).heightIn(min = 44.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (!d.readable) appText("접근 제한") else metadata, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)

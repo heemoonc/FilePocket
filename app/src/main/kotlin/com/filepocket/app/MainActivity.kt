@@ -648,12 +648,9 @@ private data class Favorite(val uri: String, val name: String)
                 }
                 item(key = "home-divider") { HorizontalDivider(Modifier.padding(vertical = if (compact) 8.dp else 2.dp)) }
                 if (!dualPane) item(key = "pane-switcher") {
-                    for (index in 0..1) Surface(onClick = {
+                    PaneSwitcher(compact = compact, active = active) { index ->
                         focusManager.clearFocus(force = true)
                         panes = if (panes.collapsed == index) panes.restorePane(index) else panes.activate(index)
-                    }, shape = RoundedCornerShape(8.dp), color = if (active == index) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.size(48.dp).semantics { selected = active == index; contentDescription = if (index == 0) appText("첫 번째 창으로 전환") else appText("두 번째 창으로 전환") }) {
-                        Box(contentAlignment = Alignment.Center) { Text("${index + 1}", style = MaterialTheme.typography.titleMedium) }
                     }
                     HorizontalDivider(Modifier.padding(vertical = if (compact) 8.dp else 2.dp))
                 }

@@ -1,6 +1,8 @@
 package com.filepocket.app
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -60,5 +62,28 @@ internal val LocalPaneRestore = staticCompositionLocalOf<HiddenPaneRestore?> { n
                 if (hidden.index == 0) BrowserSymbol.Expand else BrowserSymbol.Collapse) { hidden.restore() }
         }
         if (side == 0) VerticalDivider(Modifier.padding(horizontal = 8.dp).height(24.dp))
+    }
+}
+
+/** Expanded navigation pairs the panes in one row; the narrow rail keeps numeric buttons. */
+@Composable internal fun PaneSwitcher(compact: Boolean, active: Int, select: (Int) -> Unit) {
+    val button: @Composable (Int, Modifier) -> Unit = { index, modifier ->
+        Surface(onClick = { select(index) }, shape = RoundedCornerShape(8.dp),
+            color = if (active == index) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+            modifier = modifier.heightIn(min = 48.dp).semantics {
+                selected = active == index
+                role = Role.Tab
+                contentDescription = if (index == 0) appText("첫 번째 창으로 전환") else appText("두 번째 창으로 전환")
+            }) {
+            Box(Modifier.padding(horizontal = if (compact) 0.dp else 8.dp), contentAlignment = Alignment.Center) {
+                Text(if (compact) "${index + 1}" else appText("창 {0}", index + 1),
+                    style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+    if (compact) Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (index in 0..1) button(index, Modifier.width(48.dp))
+    } else Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (index in 0..1) button(index, Modifier.weight(1f))
     }
 }

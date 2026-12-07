@@ -2,7 +2,7 @@
 
 An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, preview text, Markdown and ZIP archives, and stream WebDAV media to a compatible player.
 
-**Android 8.0+ · v1.3.17 / build69 · English / 한국어**
+**Android 8.0+ · v1.3.18 / build70 · English / 한국어**
 
 [Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
 
@@ -28,9 +28,11 @@ Actual **v1.3.9 / build61** captures, taken on 2026-12-07 with the English app U
 
 </details>
 
-These build61 captures predate the build62–69 toolbar, update-screen and grid fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
+These build61 captures predate the build62–70 toolbar, update-screen and grid fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
 
 ## Recent updates
+
+- **Pane switching:** expanded navigation places Pane 1 and Pane 2 side by side in one row, with the active pane highlighted. The compact rail retains vertical numeric controls.
 
 - **Phone gallery layout:** windows below 600 dp use a navigation drawer, a compact toolbar and up to three thumbnail columns. Raster previews fill square cells by cropping; filenames and file sizes occupy one line each. Tablet rails and dual panes remain available on wider windows.
 
@@ -52,7 +54,7 @@ These build61 captures predate the build62–69 toolbar, update-screen and grid 
 
 ## Install
 
-Download `FilePocket-v1.3.17-build69.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
+Download `FilePocket-v1.3.18-build70.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
 Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
 

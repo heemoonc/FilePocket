@@ -1,8 +1,8 @@
 # FilePocket
 
-An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage and HTTPS WebDAV, work in two panes on a tablet, preview text, Markdown and ZIP archives, and stream WebDAV media to a compatible player.
+An Android file manager built with **Kotlin and Jetpack Compose**. Browse local storage, HTTPS WebDAV, SMB, FTP/FTPS and SFTP, work in two panes on a tablet, preview text, Markdown and ZIP archives, and stream WebDAV media to a compatible player.
 
-**Android 8.0+ · v1.3.19 / build71 · English / 한국어**
+**Android 8.0+ · v1.4.0 / build73 · English / 한국어**
 
 [Download APK](https://github.com/heemoonc/FilePocket/releases/latest) · [English user guide](docs/USER_GUIDE.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md) · [한국어 소개](README.ko.md)
 
@@ -28,9 +28,12 @@ Actual **v1.3.9 / build61** captures, taken on 2026-12-07 with the English app U
 
 </details>
 
-These build61 captures predate the build62–71 toolbar, update-screen and grid fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
+These build61 captures predate the build62–73 toolbar, update-screen and grid fixes. The red phone-control button belongs to the capture tool. [Capture details](docs/images/README.md).
 
 ## Recent updates
+
+- **More server protocols:** SMB 2/3, FTP, explicit/implicit FTPS and password-authenticated SFTP, with FTPS certificate/hostname validation and SSH host-key approval.
+- **Cloud scope:** Google Drive, OneDrive and Dropbox use official-app Android document providers only when those providers offer folder access. Native OAuth login and direct cloud API adapters are not implemented. [Connection and registration guide](docs/NETWORK-CONNECTIONS.md).
 
 - **Adaptive view modes:** phones and windows below 600 dp switch between List and Grid. Wider windows retain Details. A saved Details choice displays as List when narrowed and returns when widened unless you change the view.
 
@@ -56,7 +59,7 @@ These build61 captures predate the build62–71 toolbar, update-screen and grid 
 
 ## Install
 
-Download `FilePocket-v1.3.19-build71.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
+Download `FilePocket-v1.4.0-build73.apk` from [GitHub Releases](https://github.com/heemoonc/FilePocket/releases). Confirm installation in Android. Official APKs are release builds with debugging disabled.
 
 Official v1.0.0 and later releases use the same signing key and can update each other. Development builds up to build33 use a different key and cannot be overwritten by an official APK. Record any needed settings and connection information before switching; uninstalling removes app data. Do not uninstall just to try an update.
 
@@ -74,7 +77,7 @@ Official v1.0.0 and later releases use the same signing key and can update each 
 - Two independent panes, a shared local copy/move queue, and cross-pane drag to the current folder or a specific folder, with edge scrolling; pane collapse/restore, favorites and a compact sidebar.
 - Home/sidebar groups: Storage (+, Images, Videos, New files), Network (+) and Favorites.
 - Search the current folder; filter by type; sort by name, modification date or size in either direction; list, thumbnail and details views (tap the view button to cycle).
-- HTTPS WebDAV connection testing, saved profiles, explicit ports, file upload/download and folder creation.
+- HTTPS WebDAV, SMB 2/3, FTP, explicit/implicit FTPS and SFTP connection testing, saved profiles, file upload/download and folder creation.
 - WebDAV audio/video streaming with seeking through a temporary read-only URI; credentials stay inside FilePocket.
 - TXT and Markdown viewer with Text/Markdown modes, tables, lists, code, quotes, text sizing and encoding selection.
 - ZIP contents in a popup, folder navigation and whole-archive extraction into a new local folder.
@@ -92,7 +95,7 @@ By default, the app uses **Korean when the primary device language is Korean**, 
 
 All files access allows browsing shared storage. You may also connect individual folders through Android's system folder picker (SAF). Android-protected areas and other apps' private data remain restricted.
 
-Update checks contact the public GitHub releases API only when requested, without account credentials or automatic downloads. WebDAV connects to the HTTPS server you specify. Passwords you choose to save are protected using Android Keystore. No advertising or analytics SDK is included. TXT/MD content is read into memory; ZIP previews use temporary app cache. The viewer does not execute HTML or automatically load external images.
+Update checks contact the public GitHub releases API only when requested, without account credentials or automatic downloads. Network connections contact the servers you specify. HTTPS WebDAV and FTPS validate certificates; plain FTP is unencrypted. Passwords you choose to save are protected using Android Keystore. No advertising or analytics SDK is included. TXT/MD content is read into memory; ZIP previews use temporary app cache. The viewer does not execute HTML or automatically load external images.
 
 ## Current limitations
 
@@ -101,11 +104,11 @@ Update checks contact the public GitHub releases API only when requested, withou
 - ZIP files: up to 256 MiB; 20,000 entries including intermediate folders; each extracted file up to 512 MiB; total extraction up to 1 GiB. Additional path and metadata bounds apply.
 - Whole ZIP extraction only. No opening files directly inside ZIP, selected extraction, encrypted ZIP, 7z/RAR or all legacy filename encodings.
 - Failed/cancelled extraction removes its newly created incomplete folder when possible. Provider failures may prevent cleanup; the remaining folder is reported.
-- Streaming depends on HTTP byte ranges and player codec support. After FilePocket process loss, reopen the media file.
+- Streaming depends on protocol-specific range reads and player codec support; WebDAV requires HTTP byte ranges. After FilePocket process loss, reopen the media file.
 
 ## Validation status
 
-Build63 passed **253 JVM unit tests** and Android lint with **0 errors** (39 warnings and 4 informational findings). The official release signature, APK version and inclusion of the new update-check code were verified. A host-side anonymous request to the public release API returned HTTP 200. The update screen and corrected phone toolbar still require installed-device checks. The screenshots remain actual build61 tablet/narrow-window captures; they are not build63 or physical-phone validation. See the [build63 validation report](docs/VALIDATION-v1.3.11.md) and [earlier device checks](docs/VALIDATION-v1.3.9.md).
+Build73 passed **270 JVM tests** and lint with **0 errors**, 42 warnings and 4 informational findings. Tablet checks verified the installed version, SFTP host-key approval, listing and TXT viewing. Actual SMB NAS transfers, cloud-account end-to-end access, physical phones and other Android versions remain unverified. See the [v1.4.0 validation report](docs/VALIDATION-v1.4.0.md). Screenshots remain build61 captures.
 
 ## Build
 

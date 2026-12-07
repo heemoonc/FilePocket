@@ -6,8 +6,8 @@ import okhttp3.Response
 import java.io.IOException
 
 /** Seekable HTTPS reads. Credentials stay on authenticated requests inside this process. */
-internal class DavMediaSource(private val http: OkHttpClient, private val base: Request, val name: String, val mime: String, etag: String?) {
-    var size: Long = 0; private set
+internal class DavMediaSource(private val http: OkHttpClient, private val base: Request, override val name: String, override val mime: String, etag: String?) : MediaSource {
+    override var size: Long = 0; private set
     private var validator = etag?.takeIf { it.startsWith('"') && it.endsWith('"') }
     private var modified: String? = null
     fun request(start: Long, end: Long): Request = base.newBuilder()
@@ -51,7 +51,7 @@ internal class DavMediaSource(private val http: OkHttpClient, private val base: 
         if (validator == null) validator = response.header("ETag")?.takeIf { it.startsWith('"') && it.endsWith('"') }
         modified = response.header("Last-Modified")
     }
-    fun read(offset: Long, count: Int): ByteArray {
+    override fun read(offset: Long, count: Int): ByteArray {
         require(offset >= 0 && count in 0..BLOCK_SIZE)
         if (count == 0 || offset >= size) return ByteArray(0)
         val length = minOf(count.toLong(), size - offset).toInt()
@@ -64,7 +64,7 @@ internal class DavMediaSource(private val http: OkHttpClient, private val base: 
 }
 
 /** One bounded block per open descriptor, shared by sequential reads until a seek needs another block. */
-internal class DavMediaReader(private val source: DavMediaSource) {
+internal class DavMediaReader(private val source: MediaSource) {
     private var start = -1L
     private var block = ByteArray(0)
     @Synchronized fun read(offset: Long, requested: Int, destination: ByteArray): Int {

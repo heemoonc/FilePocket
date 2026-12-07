@@ -253,7 +253,11 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
         broadAccess = StorageAccess.granted(getApplication())
         roots = resolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }
         locations = storage.volumes.map { StorageLocation(Uri.fromFile(it.directory), it.label, true, broadAccess) } +
-            roots.filter { storage.available(it) && (!broadAccess || storage.resolve(it) == it) }.map { StorageLocation(it, storage.label(it), false, true) }
+            roots.filter { storage.available(it) && (!broadAccess || storage.resolve(it) == it) }.map { run {
+                val providerPackage = getApplication<Application>().packageManager.resolveContentProvider(it.authority.orEmpty(), 0)?.packageName
+                val cloud = CloudService.entries.firstOrNull { service -> service.packageName == providerPackage }
+                StorageLocation(it, (cloud?.label?.plus(" · ") ?: "") + storage.label(it), false, true, cloud != null)
+            } }
         if (busy == null && clipboardParent?.let { !storage.available(it) } == true) clearClipboard()
         val current = path.firstOrNull()?.uri ?: return
         if (collection != null && broadAccess) return
@@ -302,7 +306,7 @@ class FilesModel(app: Application) : AndroidViewModel(app) {
     }
     fun connect(tree: Uri, flags: Int) { try { resolver.takePersistableUriPermission(tree, flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)); refreshRoots(); openRoot(tree) } catch (e: Exception) { error = FileErrors.message(e) } }
     internal fun clearTransferred(docs: List<Doc>) { selected = selected - docs.map { it.uri.toString() }.toSet() }
-    internal suspend fun receiveRemote(client: DavClient, item: DavItem, destination: Uri, targetName: String = item.name, progress: (Long) -> Unit) {
+    internal suspend fun receiveRemote(client: NetworkClient, item: DavItem, destination: Uri, targetName: String = item.name, progress: (Long) -> Unit) {
         if (!FileRules.validName(item.name)) throw IOException(appText("지원하지 않는 파일 이름입니다."))
         if (!read(destination).canCreate) throw IOException(appText("대상 폴더는 새 파일 생성을 지원하지 않습니다."))
         ensureAvailable(destination, targetName)

@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import java.io.File
 
 internal data class SharedVolume(val directory: File, val label: String)
-internal data class StorageLocation(val uri: Uri, val label: String, val direct: Boolean, val available: Boolean)
+internal data class StorageLocation(val uri: Uri, val label: String, val direct: Boolean, val available: Boolean, val network: Boolean = false)
 
 internal val LocalStorageLocationsChanged = staticCompositionLocalOf<() -> Unit> { {} }
 

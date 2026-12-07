@@ -160,3 +160,7 @@ The compact count/tools row has filter, sort/direction, current-view and select-
 ### Pane switching (v1.3.18)
 
 Expanded navigation shows Pane 1 and Pane 2 side by side. Tap a button to choose the destination pane; the drawer stays open so you can choose a storage location next. The active pane is highlighted and exposed as selected to accessibility services. Each button has a minimum 48 dp touch height. The compact rail keeps vertical numeric buttons.
+
+### Network protocols and cloud-provider folders
+
+The new connection form includes SMB 2/3, FTP, explicit/implicit FTPS and SFTP alongside HTTPS WebDAV. Google Drive, OneDrive and Dropbox folders can be connected through an installed Android document provider when available; direct FilePocket OAuth login is not implemented yet. See [connection types, limitations and cloud app registration](NETWORK-CONNECTIONS.md).

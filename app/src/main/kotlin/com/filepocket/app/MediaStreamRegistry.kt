@@ -5,15 +5,15 @@ import java.util.UUID
 
 /** Bounded, process-only leases. Nothing is persisted, and tokens never encode server addresses. */
 internal class MediaStreamRegistry(private val now: () -> Long = System::currentTimeMillis) {
-    class Lease internal constructor(val source: DavMediaSource, private val release: () -> Unit) : java.io.Closeable {
+    class Lease internal constructor(val source: MediaSource, private val release: () -> Unit) : java.io.Closeable {
         private val closed = java.util.concurrent.atomic.AtomicBoolean()
         override fun close() { if (closed.compareAndSet(false, true)) release() }
     }
-    private class Entry(val source: DavMediaSource, var touched: Long, var readers: Int = 0)
+    private class Entry(val source: MediaSource, var touched: Long, var readers: Int = 0)
     private val entries = linkedMapOf<String, Entry>()
     private var readers = 0
     private fun prune() { entries.entries.removeAll { it.value.readers == 0 && now() - it.value.touched >= RETENTION } }
-    @Synchronized fun register(source: DavMediaSource): String {
+    @Synchronized fun register(source: MediaSource): String {
         prune()
         if (entries.size >= MAX_SESSIONS) {
             val oldest = entries.filterValues { it.readers == 0 }.minByOrNull { it.value.touched }?.key
@@ -24,7 +24,7 @@ internal class MediaStreamRegistry(private val now: () -> Long = System::current
         entries[token] = Entry(source, now())
         return token
     }
-    @Synchronized fun find(token: String): DavMediaSource? {
+    @Synchronized fun find(token: String): MediaSource? {
         prune()
         return entries[token]?.also { it.touched = now() }?.source
     }

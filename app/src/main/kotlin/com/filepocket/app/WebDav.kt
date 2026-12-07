@@ -27,9 +27,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
-@Composable internal fun WebDavPanel(model: DavModel, active: Boolean, activate: () -> Unit, onClose: () -> Unit, localTarget: FilesModel?, profiles: DavProfilesModel) {
+@Composable internal fun WebDavPanel(model: DavModel, active: Boolean, activate: () -> Unit, onClose: () -> Unit, localTarget: FilesModel?, profiles: DavProfilesModel, onCloudConnected: (android.net.Uri, Int) -> Unit) {
     ObserveRemoteChanges(model)
     val draft = model.connectionDraft
+    var protocol by draft.protocol
+    var domain by draft.domain
+    var protocolMenu by remember { mutableStateOf(false) }
     var profileId by draft.profileId
     var connectionName by draft.connectionName
     var port by draft.port
@@ -70,8 +73,15 @@ import androidx.compose.ui.unit.dp
     fun validateTarget(requireName: Boolean): String? {
         nameError = null; addressError = null; portError = null
         if (requireName && (connectionName.trim().isEmpty() || connectionName.trim().length > 80)) { nameError = appText("연결 이름은 1~80자로 입력해 주세요."); nameFocus.requestFocus(); return null }
-        try { DavAddress.root(address) } catch (e: Exception) { addressError = e.message; addressFocus.requestFocus(); return null }
-        return try { DavEndpoint.address(address, port) } catch (e: Exception) { portError = e.message; portFocus.requestFocus(); null }
+        try { NetworkEndpoint.root(address) } catch (e: Exception) { addressError = e.message; addressFocus.requestFocus(); return null }
+        return try { NetworkEndpoint.address(address, port) } catch (e: Exception) { portError = e.message; portFocus.requestFocus(); null }
+    }
+    model.hostKeyChallenge?.let { challenge ->
+        AlertDialog(onDismissRequest = model::dismissHostKey,
+            title = { Text(appText(if (challenge.changed) "SSH 호스트 키가 변경되었습니다" else "SSH 호스트 키 확인")) },
+            text = { Column { Text(challenge.host); Text(challenge.fingerprint); Text(appText("서버 관리자의 지문과 비교한 뒤 신뢰하세요. 비밀번호는 키를 신뢰하기 전에는 전송하지 않습니다.")) } },
+            confirmButton = { if (!challenge.changed) TextButton(onClick = { draft.hostKey.value = challenge.fingerprint; model.dismissHostKey() }) { Text(appText("이 키 신뢰")) } },
+            dismissButton = { TextButton(onClick = model::dismissHostKey) { Text(appText("취소")) } })
     }
     BackHandler(enabled = active && LocalPhoneNavigation.current?.expanded != true) {
         when {
@@ -85,10 +95,10 @@ import androidx.compose.ui.unit.dp
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             PaneRestoreAction(0)
             LocalPhoneNavigation.current?.let { navigation -> BrowserAction(appText("탐색 메뉴 열기"), BrowserSymbol.Menu, onClick = navigation.open) }
-            Text(if (model.connected) model.path.last().let { it.host + if (it.port != 443) ":${it.port}" else "" } else "WebDAV", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(if (model.connected) model.path.last().let { it.host + if (it.port != 443) ":${it.port}" else "" } else appText("네트워크"), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             if (model.connected) BrowserAction(appText("새로고침"), BrowserSymbol.Refresh, enabled = !busy && !model.refreshing) { activate(); model.refresh(manual = true) }
             Box {
-                BrowserAction(appText("WebDAV 메뉴"), BrowserSymbol.More) { activate(); menuOpen = true }
+                BrowserAction(appText("네트워크 메뉴"), BrowserSymbol.More) { activate(); menuOpen = true }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(text = { Text(appText("기기 폴더 보기")) }, enabled = !busy, onClick = { menuOpen = false; onClose() })
                     DropdownMenuItem(text = { Text(appText("새 연결")) }, enabled = !busy, onClick = { menuOpen = false; model.newConnection() })
@@ -101,15 +111,38 @@ import androidx.compose.ui.unit.dp
         }
         if (!model.connected) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Text("HTTPS WebDAV", style = MaterialTheme.typography.titleSmall)
+                Box {
+                    OutlinedButton(enabled = !busy, onClick = { protocolMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(protocol.label, Modifier.weight(1f)); BrowserIcon(BrowserSymbol.Down)
+                    }
+                    DropdownMenu(expanded = protocolMenu, onDismissRequest = { protocolMenu = false }) {
+                        NetworkProtocol.entries.forEach { choice ->
+                            DropdownMenuItem(text = { Text(choice.label) }, modifier = Modifier.semantics { selected = protocol == choice }, onClick = {
+                                protocolMenu = false
+                                if (protocol != choice) {
+                                    protocol = choice; profileId = null; port = ""; draft.hostKey.value = ""
+                                    address = if (address.contains("://")) choice.scheme + "://" + address.substringAfter("://") else choice.scheme + "://"
+                                    model.invalidateConnectionTest()
+                                }
+                            })
+                        }
+                    }
+                }
+                CloudStorageConnections(enabled = !busy, onConnected = onCloudConnected)
+                if (protocol == NetworkProtocol.FTP) Text(appText("FTP는 계정 정보와 파일을 암호화하지 않습니다. 가능하면 FTPS 또는 SFTP를 사용하세요."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (protocol == NetworkProtocol.SMB) Text(appText("예: smb://서버/공유폴더/경로 · SMB 2/3 · 서명 필수"), style = MaterialTheme.typography.bodySmall)
+                if (protocol == NetworkProtocol.FTPS) Text(appText("명시적 TLS · 기본 포트 21 · 데이터 연결도 암호화합니다."), style = MaterialTheme.typography.bodySmall)
+                if (protocol == NetworkProtocol.FTPS_IMPLICIT) Text(appText("암시적 TLS · 기본 포트 990 · 데이터 연결도 암호화합니다."), style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(connectionName, { connectionName = it; nameError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("연결 이름")) }, isError = nameError != null, supportingText = nameError?.let { error -> { Text(error) } }, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(nameFocus))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(address, { address = it; addressError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("HTTPS 주소 (경로 포함)")) }, isError = addressError != null, supportingText = addressError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true, modifier = Modifier.weight(1f).focusRequester(addressFocus))
+                    OutlinedTextField(address, { address = it; addressError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(if (protocol == NetworkProtocol.WEBDAV) appText("HTTPS 주소 (경로 포함)") else appText("서버 주소 (경로 포함)")) }, isError = addressError != null, supportingText = addressError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true, modifier = Modifier.weight(1f).focusRequester(addressFocus))
                     Spacer(Modifier.width(8.dp))
-                    OutlinedTextField(port, { port = it; portError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("포트")) }, placeholder = { Text("443") }, isError = portError != null, supportingText = portError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.width(100.dp).focusRequester(portFocus))
+                    OutlinedTextField(port, { port = it; portError = null; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("포트")) }, placeholder = { Text(protocol.port.toString()) }, isError = portError != null, supportingText = portError?.let { error -> { Text(error) } }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.width(100.dp).focusRequester(portFocus))
                 }
-                Text(appText("포트를 비우면 주소의 포트 또는 443을 사용합니다. 입력한 포트가 주소보다 우선합니다."), style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(username, { username = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("사용자 이름 (익명은 비움)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text(appText("포트를 비우면 주소의 포트 또는 {0}을 사용합니다.", protocol.port), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(username, { username = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText(if (protocol in listOf(NetworkProtocol.SMB, NetworkProtocol.SFTP)) "사용자 이름" else "사용자 이름 (익명은 비움)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (protocol == NetworkProtocol.SMB) OutlinedTextField(domain, { domain = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("도메인 / 작업 그룹 (선택)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (protocol == NetworkProtocol.SFTP && draft.hostKey.value.isNotBlank()) Text(appText("신뢰한 SSH 키: {0}", draft.hostKey.value), style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(password, { password = it; model.invalidateConnectionTest() }, enabled = !busy, label = { Text(appText("비밀번호")) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = saveConnection, enabled = !busy && !profiles.busy, role = Role.Checkbox, onValueChange = { saveConnection = it }), verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = saveConnection, enabled = !busy && !profiles.busy, onCheckedChange = null); Spacer(Modifier.width(8.dp)); Text(appText("연결 저장")) }
                 if (saveConnection) {
@@ -123,16 +156,17 @@ import androidx.compose.ui.unit.dp
                     OutlinedButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
                         activate()
                         val target = validateTarget(false) ?: return@OutlinedButton
-                        model.testConnection(target, username, password)
+                        model.testConnection(target, username, password, draft.options())
                     }) { Text(appText("연결 테스트")) }
                     Button(enabled = !busy && (!saveConnection || !profiles.busy), modifier = Modifier.weight(1f), onClick = {
                         activate()
                         val target = validateTarget(saveConnection) ?: return@Button
                         val shouldSave = saveConnection; val retainedPassword = if (savePassword) password else null
+                        val capturedOptions = draft.options()
                         val capturedName = connectionName; val capturedUser = username; val capturedId = profileId
-                        model.connect(target, username, password) {
+                        model.connect(target, username, password, capturedOptions) {
                             if (shouldSave) {
-                                val saved = profiles.save(capturedId, capturedName, target, capturedUser, retainedPassword)
+                                val saved = profiles.save(capturedId, capturedName, target, capturedUser, retainedPassword, capturedOptions)
                                 withContext(Dispatchers.Main.immediate) { profileId = saved.id }
                             }
                         }
@@ -224,7 +258,7 @@ import androidx.compose.ui.unit.dp
     FolderPickerDialog(model.folderPicker, model::extractZip)
     TextViewer(model.textViewer)
     detailsItem?.let { item -> AlertDialog(onDismissRequest = { detailsItem = null }, title = { Text(item.name) }, text = { Text(appText("종류: {0}\n크기: {1}\n위치: /{2}", if (item.directory) appText("폴더") else appText("파일"), item.size?.let { "${it} B" } ?: appText("정보 없음"), item.url.pathSegments.filter { it.isNotEmpty() }.joinToString("/"))) }, confirmButton = { TextButton(onClick = { detailsItem = null }) { Text(appText("확인")) } }) }
-    if (managerOpen) AlertDialog(onDismissRequest = { managerOpen = false }, title = { Text(appText("저장한 WebDAV 연결")) }, text = {
+    if (managerOpen) AlertDialog(onDismissRequest = { managerOpen = false }, title = { Text(appText("저장한 네트워크 연결")) }, text = {
         LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (profiles.profiles.isEmpty()) item { Text(appText("저장한 연결이 없습니다. 연결 화면에서 이름을 정하고 연결 저장을 선택하세요.")) }
             items(profiles.profiles, key = { it.id }) { saved ->
@@ -242,6 +276,6 @@ import androidx.compose.ui.unit.dp
         }
     }, confirmButton = { TextButton(onClick = { managerOpen = false }) { Text(appText("닫기")) } })
     deleteProfile?.let { saved -> AlertDialog(onDismissRequest = { deleteProfile = null }, title = { Text(appText("저장한 연결을 삭제할까요?")) }, text = { Text(appText("{0}의 기기에 저장한 연결 정보만 삭제합니다. 서버 파일은 삭제하지 않습니다.", saved.name)) }, confirmButton = { TextButton(enabled = !profiles.busy, onClick = { profiles.remove(saved.id); deleteProfile = null; if (profileId == saved.id) { profileId = null; password = ""; savePassword = false } }) { Text(appText("삭제")) } }, dismissButton = { TextButton(onClick = { deleteProfile = null }) { Text(appText("취소")) } }) }
-    if (helpOpen) AlertDialog(onDismissRequest = { helpOpen = false }, title = { Text(appText("WebDAV 지원 기능")) }, text = { Text(appText("파일 업로드·다운로드, 폴더 만들기를 지원합니다. 폴더 전송과 원격 이름 변경·이동·삭제는 아직 지원하지 않습니다.\n\n기존 이름은 전송 전에 확인합니다. 같은 이름의 동시 업로드 보호는 서버 지원에 따라 달라집니다. 취소한 업로드는 서버에 일부 파일이 남을 수 있습니다.")) }, confirmButton = { TextButton(onClick = { helpOpen = false }) { Text(appText("확인")) } })
+    if (helpOpen) AlertDialog(onDismissRequest = { helpOpen = false }, title = { Text(appText("네트워크 지원 기능")) }, text = { Text(appText("파일 업로드·다운로드, 폴더 만들기를 지원합니다. 폴더 전송과 원격 이름 변경·이동·삭제는 아직 지원하지 않습니다.\n\n기존 이름은 전송 전에 확인합니다. 같은 이름의 동시 업로드 보호는 서버 지원에 따라 달라집니다. 취소한 업로드는 서버에 일부 파일이 남을 수 있습니다.")) }, confirmButton = { TextButton(onClick = { helpOpen = false }) { Text(appText("확인")) } })
     if (folderDialog) AlertDialog(onDismissRequest = { folderDialog = false }, title = { Text(appText("원격 새 폴더")) }, text = { OutlinedTextField(folderName, { folderName = it }, singleLine = true, label = { Text(appText("폴더 이름")) }) }, confirmButton = { TextButton(enabled = FileRules.validName(folderName.trim()), onClick = { folderDialog = false; model.createFolder(folderName.trim()) }) { Text(appText("만들기")) } }, dismissButton = { TextButton(onClick = { folderDialog = false }) { Text(appText("취소")) } })
 }

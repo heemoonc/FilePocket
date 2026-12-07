@@ -53,17 +53,17 @@ internal object DavAddress {
 
 /** A single in-memory HTTPS session. Redirects and automatic write retries are disabled. */
 internal class DavClient(
-    val root: HttpUrl,
+    override val root: HttpUrl,
     username: String,
     password: String,
     private val http: OkHttpClient = defaultHttp(),
-) {
+) : NetworkClient {
     private val authorization = if (username.isEmpty()) null else {
         require(':' !in username && username.none { it.isISOControl() }) { appText("사용자 이름에 콜론이나 제어 문자를 사용할 수 없습니다.") }
         Credentials.basic(username, password, Charsets.UTF_8)
     }
     private val active = AtomicReference<Call?>(null)
-    fun cancel() { active.get()?.cancel() }
+    override fun cancel() { active.get()?.cancel() }
     private fun builder(url: HttpUrl): Request.Builder {
         if (!DavAddress.within(root, url)) throw IOException(appText("연결한 WebDAV 폴더 밖의 주소는 사용할 수 없습니다."))
         return Request.Builder().url(url).apply { authorization?.let { header("Authorization", it) } }
@@ -85,7 +85,7 @@ internal class DavClient(
         in 300..399 -> appText("서버가 다른 주소를 요청했습니다. 최종 HTTPS 주소를 직접 입력해 주세요.")
         else -> appText("서버 요청에 실패했습니다 (HTTP {0}).", code)
     })
-    fun list(folder: HttpUrl): List<DavItem> {
+    override fun list(folder: HttpUrl): List<DavItem> {
         val url = DavAddress.collection(folder)
         val xml = """<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>"""
         val request = builder(url).header("Depth", "1").method("PROPFIND", xml.toRequestBody(XML)).build()
@@ -95,13 +95,13 @@ internal class DavClient(
             DavListing.parse(url, body.byteStream())
         }
     }
-    fun prepareMedia(item: DavItem, mime: String): DavMediaSource {
+    override fun prepareMedia(item: DavItem, mime: String): DavMediaSource {
         if (item.directory) throw IOException(appText("폴더는 재생할 수 없습니다."))
         val source = DavMediaSource(http, builder(item.url).get().build(), item.name, mime, item.etag)
         execute(source.request(0, 0)) { source.initialize(it) }
         return source
     }
-    fun readText(item: DavItem): ByteArray {
+    override fun readText(item: DavItem): ByteArray {
         if (item.directory) throw IOException(appText("폴더는 문서로 열 수 없습니다."))
         if (item.size != null && item.size > TextDocument.MAX_BYTES) throw IOException(appText("내장 뷰어는 2 MiB 이하의 문서를 지원합니다."))
         val request = builder(item.url).apply { item.etag?.takeIf { !it.startsWith("W/") }?.let { header("If-Match", it) } }.get().build()
@@ -111,7 +111,7 @@ internal class DavClient(
             body.byteStream().use { TextDocument.read(it, body.contentLength().takeIf { length -> length >= 0 }) }
         }
     }
-    fun downloadZip(item: DavItem, output: OutputStream, check: () -> Unit) {
+    override fun downloadZip(item: DavItem, output: OutputStream, check: () -> Unit) {
         if (item.size != null && item.size > ZipArchive.MAX_ARCHIVE) throw IOException(appText("ZIP 파일은 256 MiB까지 지원합니다."))
         var total = 0L
         download(item, object : OutputStream() {
@@ -123,7 +123,7 @@ internal class DavClient(
             }
         }) { check() }
     }
-    fun download(item: DavItem, output: OutputStream, progress: (Long) -> Unit = {}): Long {
+    override fun download(item: DavItem, output: OutputStream, progress: (Long) -> Unit): Long {
         if (item.directory) throw IOException(appText("폴더 다운로드는 아직 지원하지 않습니다."))
         val request = builder(item.url).apply { item.etag?.takeIf { !it.startsWith("W/") }?.let { header("If-Match", it) } }.get().build()
         return execute(request) { response ->
@@ -147,7 +147,7 @@ internal class DavClient(
                 item.url.pathSegments.lastOrNull { it.isNotEmpty() }?.equals(name, ignoreCase = true) == true
         }) throw DavNameConflictException(name)
     }
-    fun upload(folder: HttpUrl, name: String, length: Long?, input: () -> InputStream, progress: (Long) -> Unit = {}) {
+    override fun upload(folder: HttpUrl, name: String, length: Long?, input: () -> InputStream, progress: (Long) -> Unit) {
         if (!FileRules.validName(name)) throw IOException(appText("올바른 파일 이름이 아닙니다."))
         requireNewName(folder, name)
         // Check the caller's cancellation state between the read and write requests.
@@ -170,7 +170,7 @@ internal class DavClient(
             if (response.code !in listOf(200, 201, 204)) failure(response.code)
         }
     }
-    fun createFolder(folder: HttpUrl, name: String) {
+    override fun createFolder(folder: HttpUrl, name: String) {
         if (!FileRules.validName(name)) throw IOException(appText("올바른 폴더 이름이 아닙니다."))
         requireNewName(folder, name)
         val url = DavAddress.collection(folder).newBuilder().addPathSegment(name).addPathSegment("").build()

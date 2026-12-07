@@ -5,7 +5,7 @@ import javax.crypto.Cipher
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-internal data class DavProfile(val id: String, val name: String, val url: String, val username: String, val password: String?) {
+internal data class DavProfile(val id: String, val name: String, val url: String, val username: String, val password: String?, val options: Map<String, String> = emptyMap()) {
     override fun toString() = "DavProfile(redacted)"
 }
 
@@ -26,11 +26,13 @@ internal object DavProfileCodec {
         require(profiles.size <= 100) { appText("연결은 최대 100개까지 저장할 수 있습니다.") }
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { out ->
-            out.writeInt(1); out.writeInt(profiles.size)
+            out.writeInt(2); out.writeInt(profiles.size)
             fun field(value: String) { val raw = value.toByteArray(Charsets.UTF_8); require(raw.size <= LIMIT); out.writeInt(raw.size); out.write(raw) }
             profiles.forEach { p ->
                 field(p.id); field(p.name); field(p.url); field(p.username)
                 out.writeBoolean(p.password != null); p.password?.let { field(it) }
+                require(p.options.size <= 8)
+                out.writeInt(p.options.size); p.options.toSortedMap().forEach { (key, value) -> field(key); field(value) }
             }
         }
         return bytes.toByteArray()
@@ -38,15 +40,19 @@ internal object DavProfileCodec {
     fun decode(bytes: ByteArray): List<DavProfile> {
         require(bytes.size <= 8 * 1024 * 1024)
         return DataInputStream(ByteArrayInputStream(bytes)).use { input ->
-            require(input.readInt() == 1)
+            val version = input.readInt(); require(version in 1..2)
             val count = input.readInt(); require(count in 0..100)
             fun field(): String { val size = input.readInt(); require(size in 0..LIMIT); return ByteArray(size).also { input.readFully(it) }.toString(Charsets.UTF_8) }
             val profiles = List(count) {
                 val id = field(); val name = field(); val url = field(); val user = field()
                 val pass = if (input.readBoolean()) field() else null
                 require(id.isNotBlank() && name.isNotBlank())
-                DavAddress.root(url)
-                DavProfile(id, name, url, user, pass)
+                val options = if (version == 2) {
+                    val size = input.readInt(); require(size in 0..8)
+                    buildMap { repeat(size) { val key = field(); val value = field(); require(key !in this); put(key, value) } }
+                } else emptyMap()
+                NetworkEndpoint.root(url)
+                DavProfile(id, name, url, user, pass, options)
             }
             require(input.available() == 0 && profiles.map { it.id }.distinct().size == count)
             profiles

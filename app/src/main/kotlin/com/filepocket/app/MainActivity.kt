@@ -151,8 +151,8 @@ class MainActivity : ComponentActivity() {
     Scaffold(containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             if (remoteTarget != null && model.selected.isNotEmpty()) {
-                Text("${model.path.lastOrNull()?.name.orEmpty()} → ${remoteTarget.path.lastOrNull()?.let { it.host + it.encodedPath } ?: appText("WebDAV에 먼저 연결해 주세요")}", style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                TextButton(enabled = model.busy == null && remoteTarget.busy == null && remoteTarget.connected && model.canCopySelection && model.selected.values.none { it.dir }, onClick = { activate(); remoteTarget.upload(model) }) { Text(appText("선택 파일을 WebDAV에 업로드")) }
+                Text("${model.path.lastOrNull()?.name.orEmpty()} → ${remoteTarget.path.lastOrNull()?.let { it.host + it.encodedPath } ?: appText("서버에 먼저 연결해 주세요")}", style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                TextButton(enabled = model.busy == null && remoteTarget.busy == null && remoteTarget.connected && model.canCopySelection && model.selected.values.none { it.dir }, onClick = { activate(); remoteTarget.upload(model) }) { Text(appText("선택 파일을 서버에 업로드")) }
             }
             if (other != null && model.selected.isNotEmpty() && model.path.isNotEmpty()) {
                 Text("${model.path.last().name} → ${other.path.lastOrNull()?.name ?: appText("대상 폴더를 열어 주세요")}", style = MaterialTheme.typography.bodySmall, maxLines = 1)
@@ -515,7 +515,7 @@ private data class Favorite(val uri: String, val name: String)
 
     fun dropDestination(side: Int): String {
         val remote = if (side == 0) remoteLeft else remoteRight
-        return if (remote) (if (side == 0) davLeft else davRight).path.lastOrNull()?.encodedPath ?: appText("WebDAV에 먼저 연결해 주세요")
+        return if (remote) (if (side == 0) davLeft else davRight).path.lastOrNull()?.encodedPath ?: appText("서버에 먼저 연결해 주세요")
         else (if (side == 0) left else right).path.lastOrNull()?.name ?: appText("대상 폴더를 열어 주세요")
     }
     LaunchedEffect(canDragBetweenPanes) { if (!canDragBetweenPanes) dragState.cancel() }
@@ -545,7 +545,7 @@ private data class Favorite(val uri: String, val name: String)
             panes = panes.activate(index)
             if (index == 0) remoteLeft = true else remoteRight = true
         }
-        val storage = local.locations.map { location ->
+        val storage = local.locations.filterNot { it.network }.map { location ->
             LocationShortcut("root-" + location.uri, location.label + if (!location.available) appText(" · 권한 필요") else "",
                 BrowserSymbol.Folder, enabled = enabled) {
                 panes = panes.activate(index)
@@ -553,10 +553,17 @@ private data class Favorite(val uri: String, val name: String)
             }
         }
         val webdav = profiles.profiles.map { saved ->
-            LocationShortcut("dav-" + saved.id, saved.name, BrowserSymbol.Cloud, enabled = enabled && !profiles.busy) {
+            LocationShortcut("dav-" + saved.id, saved.name + " · " + NetworkProtocol.of(saved.url).label, BrowserSymbol.Cloud, enabled = enabled && !profiles.busy) {
                 showRemote(); remote.openProfile(saved)
             }
         }.toMutableList()
+        webdav.addAll(local.locations.filter { it.network }.map { location ->
+            LocationShortcut("cloud-" + location.uri, location.label, BrowserSymbol.Cloud, enabled = enabled) {
+                panes = panes.activate(index)
+                if (index == 0) remoteLeft = false else remoteRight = false
+                local.openRoot(location.uri)
+            }
+        })
         if (remote.connected && profiles.profiles.none { it.id == remote.requestedProfile?.id }) {
             webdav.add(0, LocationShortcut("connected-dav", remote.path.first().host, BrowserSymbol.Cloud,
                 enabled = enabled) { showRemote() })
@@ -658,7 +665,7 @@ private data class Favorite(val uri: String, val name: String)
 
                 if (compact) {
                     item(key = "compact-device") {
-                        val shortcuts = left.locations.map { location ->
+                        val shortcuts = left.locations.filterNot { it.network }.map { location ->
                             LocationShortcut("root-" + location.uri, location.label + if (!location.available) appText(" · 권한 필요") else "", BrowserSymbol.Folder, enabled = canSwitch) {
                                 if (location.available) {
                                     navigationOpen = false; if (active == 0) remoteLeft = false else remoteRight = false
@@ -671,9 +678,16 @@ private data class Favorite(val uri: String, val name: String)
                     }
                     item(key = "compact-webdav") {
                         val shortcuts = profiles.profiles.map { saved ->
-                            LocationShortcut("dav-" + saved.id, saved.name, BrowserSymbol.Cloud, selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile?.id == saved.id, enabled = canSwitch && !profiles.busy) {
+                            LocationShortcut("dav-" + saved.id, saved.name + " · " + NetworkProtocol.of(saved.url).label, BrowserSymbol.Cloud, selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile?.id == saved.id, enabled = canSwitch && !profiles.busy) {
                                 navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
                                 focusedRemote.openProfile(saved)
+                            }
+                        }
+                        val cloudShortcuts = left.locations.filter { it.network }.map { location ->
+                            LocationShortcut("cloud-" + location.uri, location.label, BrowserSymbol.Cloud, enabled = canSwitch) {
+                                navigationOpen = false
+                                if (active == 0) remoteLeft = false else remoteRight = false
+                                focused.openRoot(location.uri)
                             }
                         }
                         val current = if (focusedRemote.connected && profiles.profiles.none { it.id == focusedRemote.requestedProfile?.id }) listOf(
@@ -682,7 +696,7 @@ private data class Favorite(val uri: String, val name: String)
                                 navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
                             }
                         ) else emptyList()
-                        CompactLocations(appText("네트워크"), BrowserSymbol.Cloud, current + shortcuts +
+                        CompactLocations(appText("네트워크"), BrowserSymbol.Cloud, current + cloudShortcuts + shortcuts +
                             LocationShortcut("add-network", appText("새 네트워크 연결"), BrowserSymbol.Plus, enabled = canSwitch && !profiles.busy) { addNetwork() })
                     }
                     item(key = "compact-favorites") {
@@ -696,7 +710,7 @@ private data class Favorite(val uri: String, val name: String)
                 } else {
                 item(key = "device-heading") { SidebarSection(appText("저장소"), BrowserSymbol.Folder, rootsOpen, compact, add = { addStorage() }, enabled = canSwitch) { rootsOpen = !rootsOpen; layoutPrefs.edit().putBoolean("rootsOpen", rootsOpen).apply() } }
                 if (rootsOpen) {
-                items(left.locations, key = { "root-" + it.uri.toString() }) { location ->
+                items(left.locations.filterNot { it.network }, key = { "root-" + it.uri.toString() }) { location ->
                     SidebarPlace(location.label + if (!location.available) appText(" · 권한 필요") else "", BrowserSymbol.Folder,
                         selected = !(if (active == 0) remoteLeft else remoteRight) && focused.isCurrentRoot(location.uri), enabled = canSwitch, compact = compact) {
                         if (location.available) {
@@ -712,8 +726,17 @@ private data class Favorite(val uri: String, val name: String)
                 item(key = "webdav-divider") { HorizontalDivider(Modifier.padding(vertical = if (compact) 8.dp else 2.dp)) }
                 item(key = "saved-dav-heading") { SidebarSection(appText("네트워크"), BrowserSymbol.Cloud, savedOpen, compact, add = { addNetwork() }, enabled = canSwitch && !profiles.busy, addLabel = "새 네트워크 연결") { savedOpen = !savedOpen; layoutPrefs.edit().putBoolean("savedOpen", savedOpen).apply() } }
                 if (savedOpen) {
+                    items(left.locations.filter { it.network }, key = { "cloud-" + it.uri }) { location ->
+                        SidebarPlace(location.label, BrowserSymbol.Cloud,
+                            selected = !(if (active == 0) remoteLeft else remoteRight) && focused.isCurrent(location.uri),
+                            enabled = canSwitch, compact = compact) {
+                            navigationOpen = false
+                            if (active == 0) remoteLeft = false else remoteRight = false
+                            focused.openRoot(location.uri)
+                        }
+                    }
                     items(profiles.profiles, key = { "dav-" + it.id }) { saved ->
-                        SidebarPlace(saved.name, BrowserSymbol.Cloud, selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile?.id == saved.id,
+                        SidebarPlace(saved.name + " · " + NetworkProtocol.of(saved.url).label, BrowserSymbol.Cloud, selected = (if (active == 0) remoteLeft else remoteRight) && focusedRemote.requestedProfile?.id == saved.id,
                             enabled = canSwitch && !profiles.busy, compact = compact) {
                             navigationOpen = false; if (active == 0) remoteLeft = true else remoteRight = true
                             focusedRemote.openProfile(saved)
@@ -768,7 +791,7 @@ private data class Favorite(val uri: String, val name: String)
         RetainedPane(visible = !leftCollapsed) {
         Box(Modifier.fillMaxSize().clipToBounds().then(if (showPaneBorders) Modifier.border(if (active == 0) 2.dp else 1.dp, if (active == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier).activateOnTouch { panes = panes.activate(0) }.semantics { selected = active == 0; stateDescription = if (active == 0) appText("선택된 창") else appText("선택되지 않은 창") }) {
             CompositionLocalProvider(LocalPaneDrag provides PaneDragContext(dragState, 0)) {
-            if (remoteLeft) WebDavPanel(model = davLeft, active = active == 0, activate = { panes = panes.activate(0) }, onClose = { remoteLeft = false }, localTarget = if (remoteRight) null else right, profiles = profiles) else FilePocket(home = homeDestinations(0), model = left, other = if (remoteRight) null else right, active = active == 0, activate = { panes = panes.activate(0) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteRight) davRight else null)
+            if (remoteLeft) WebDavPanel(model = davLeft, active = active == 0, activate = { panes = panes.activate(0) }, onClose = { remoteLeft = false }, localTarget = if (remoteRight) null else right, profiles = profiles, onCloudConnected = { uri, flags -> left.connect(uri, flags); right.refreshRoots(); remoteLeft = false }) else FilePocket(home = homeDestinations(0), model = left, other = if (remoteRight) null else right, active = active == 0, activate = { panes = panes.activate(0) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteRight) davRight else null)
             }
             PaneDropOverlay(dragState, 0, canDragBetweenPanes, dropDestination(0), accepts = { payload, folder -> acceptsDrop(0, payload, folder) }, drop = { payload, folder -> dropInto(0, payload, folder) })
         }
@@ -777,7 +800,7 @@ private data class Favorite(val uri: String, val name: String)
         RetainedPane(visible = !rightCollapsed) {
         Box(Modifier.fillMaxSize().clipToBounds().then(if (showPaneBorders) Modifier.border(if (active == 1) 2.dp else 1.dp, if (active == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier).activateOnTouch { panes = panes.activate(1) }.semantics { selected = active == 1; stateDescription = if (active == 1) appText("선택된 창") else appText("선택되지 않은 창") }) {
             CompositionLocalProvider(LocalPaneDrag provides PaneDragContext(dragState, 1)) {
-            if (remoteRight) WebDavPanel(model = davRight, active = active == 1, activate = { panes = panes.activate(1) }, onClose = { remoteRight = false }, localTarget = if (remoteLeft) null else left, profiles = profiles) else FilePocket(home = homeDestinations(1), model = right, other = if (remoteLeft) null else left, active = active == 1, activate = { panes = panes.activate(1) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteLeft) davLeft else null)
+            if (remoteRight) WebDavPanel(model = davRight, active = active == 1, activate = { panes = panes.activate(1) }, onClose = { remoteRight = false }, localTarget = if (remoteLeft) null else left, profiles = profiles, onCloudConnected = { uri, flags -> right.connect(uri, flags); left.refreshRoots(); remoteRight = false }) else FilePocket(home = homeDestinations(1), model = right, other = if (remoteLeft) null else left, active = active == 1, activate = { panes = panes.activate(1) }, onFavorite = addFavorite, onConnected = { left.refreshRoots(); right.refreshRoots() }, remoteTarget = if (remoteLeft) davLeft else null)
             }
             PaneDropOverlay(dragState, 1, canDragBetweenPanes, dropDestination(1), accepts = { payload, folder -> acceptsDrop(1, payload, folder) }, drop = { payload, folder -> dropInto(1, payload, folder) })
         }

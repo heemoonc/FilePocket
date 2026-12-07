@@ -50,12 +50,12 @@ internal class DavProfilesModel(app: Application) : AndroidViewModel(app) {
             finally { busy = false }
         }
     }
-    suspend fun save(id: String?, name: String, url: String, username: String, password: String?): DavProfile = withContext(Dispatchers.Main.immediate) {
+    suspend fun save(id: String?, name: String, url: String, username: String, password: String?, options: Map<String, String> = emptyMap()): DavProfile = withContext(Dispatchers.Main.immediate) {
         if (busy) throw IOException(appText("다른 연결을 저장하고 있습니다. 잠시 후 다시 시도해 주세요."))
         if (!readable) throw IOException(appText("기존 연결을 읽을 수 없어 덮어쓰지 않았습니다."))
         val title = name.trim()
         if (title.isBlank() || title.length > 80) throw IOException(appText("연결 이름은 1~80자로 입력해 주세요."))
-        val item = DavProfile(id ?: UUID.randomUUID().toString(), title, url, username, password)
+        val item = DavProfile(id ?: UUID.randomUUID().toString(), title, url, username, password, options)
         val next = if (id != null && profiles.any { it.id == id }) profiles.map { if (it.id == id) item else it } else profiles + item
         busy = true; error = null
         try {

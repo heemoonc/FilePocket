@@ -75,7 +75,7 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
             } catch (failure: Exception) { error = appText("파일을 열 수 없습니다: {0}", failure.message) }
         })
     }
-    private fun streamMedia(connection: DavClient, item: DavItem, mime: String) {
+    private fun streamMedia(connection: NetworkClient, item: DavItem, mime: String) {
         work(appText("스트리밍을 준비하는 중…"), { connection.prepareMedia(item, mime) }, { source ->
             val context = getApplication<Application>()
             var token: String? = null
@@ -105,7 +105,7 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
     var progress by mutableStateOf(0L); private set
     var error by mutableStateOf<String?>(null); private set
     var result by mutableStateOf<String?>(null); private set
-    private var client: DavClient? = null
+    private var client: NetworkClient? = null
     internal var refreshing by mutableStateOf(false); private set
     private val refreshLeases = mutableSetOf<Any>()
     private val listingRefresher = ListingRefresher<List<DavItem>>(viewModelScope,
@@ -123,8 +123,10 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
     }
     internal fun refresh(manual: Boolean = false) { if (connected) listingRefresher.request(manual) }
 
+    var hostKeyChallenge by mutableStateOf<SshHostKeyRequired?>(null); private set
+    fun dismissHostKey() { hostKeyChallenge = null }
     private var job: Job? = null
-    private var pendingConnection: DavClient? = null
+    private var pendingConnection: NetworkClient? = null
     var connectionTestResult by mutableStateOf<String?>(null); private set
     var lastAttemptWasTest by mutableStateOf(false); private set
     fun invalidateConnectionTest() {
@@ -138,11 +140,11 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         if (busy != null) return
         disconnect()
         requestedProfile = profile; profileRequest++
-        if (autoConnect && (profile.username.isEmpty() || profile.password != null)) connect(profile.url, profile.username, profile.password.orEmpty())
+        if (autoConnect && (profile.username.isEmpty() || profile.password != null)) connect(profile.url, profile.username, profile.password.orEmpty(), profile.options)
     }
     fun newConnection() {
         if (busy != null) return
-        disconnect(); requestedProfile = null; profileRequest++
+        disconnect(); hostKeyChallenge = null; requestedProfile = null; profileRequest++
     }
 
     private fun <T> work(label: String, action: suspend () -> T, done: (T) -> Unit) {
@@ -152,19 +154,19 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         job = viewModelScope.launch {
             try { val value = runDavTask { withContext(Dispatchers.IO) { action() } }; done(value) }
             catch (e: CancellationException) { result = appText("작업을 취소했습니다. 전송 중이었다면 대상에 일부 파일이 남았는지 확인해 주세요.") }
-            catch (e: Exception) { error = friendly(e) }
+            catch (e: Exception) { if (e is SshHostKeyRequired) hostKeyChallenge = e else error = friendly(e) }
             finally { busy = null; job = null; pendingConnection = null; listingRefresher.drain() }
         }
     }
-    fun testConnection(raw: String, username: String, password: String) = attemptConnection(raw, username, password, DavConnectIntent.Test) {}
-    fun connect(raw: String, username: String, password: String, beforeOpen: suspend () -> Unit = {}) = attemptConnection(raw, username, password, DavConnectIntent.Connect, beforeOpen)
-    private fun attemptConnection(raw: String, username: String, password: String, intent: DavConnectIntent, beforeOpen: suspend () -> Unit) {
+    fun testConnection(raw: String, username: String, password: String, options: Map<String, String> = emptyMap()) = attemptConnection(raw, username, password, options, DavConnectIntent.Test) {}
+    fun connect(raw: String, username: String, password: String, options: Map<String, String> = emptyMap(), beforeOpen: suspend () -> Unit = {}) = attemptConnection(raw, username, password, options, DavConnectIntent.Connect, beforeOpen)
+    private fun attemptConnection(raw: String, username: String, password: String, options: Map<String, String>, intent: DavConnectIntent, beforeOpen: suspend () -> Unit) {
         if (busy != null) return
         invalidateConnectionTest()
         lastAttemptWasTest = intent == DavConnectIntent.Test
-        val connection = try { DavClient(DavAddress.root(raw), username, password) } catch (e: Exception) { error = friendly(e); return }
+        val connection = try { NetworkEndpoint.create(raw, username, password, options) } catch (e: Exception) { error = friendly(e); return }
         pendingConnection = connection
-        work(if (intent == DavConnectIntent.Test) appText("WebDAV 연결 테스트 중…") else appText("WebDAV 연결 중…"), {
+        work(if (intent == DavConnectIntent.Test) appText("네트워크 연결 테스트 중…") else appText("네트워크 연결 중…"), {
             runDavConnectFlow(intent, verify = { connection.list(connection.root) }, save = { beforeOpen() }, open = { list ->
                 withContext(Dispatchers.Main.immediate) {
                     client = connection; path = listOf(connection.root); entries = list; selected = emptySet()
@@ -196,7 +198,7 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         val destination = destinationFolder ?: path.lastOrNull() ?: return
         val connection = client ?: return
         if (sources.isEmpty()) return
-        if (sources.any { it.dir }) { error = appText("현재 WebDAV 업로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."); return }
+        if (sources.any { it.dir }) { error = appText("네트워크 업로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."); return }
         if (sources.any { !it.canTransfer }) { error = appText("가상 문서는 원본 앱에서 파일로 내보낸 후 업로드해 주세요."); return }
         val visibleFolder = path.lastOrNull() ?: return
         work(appText("{0}{1}로 {2}개 업로드 중…", destination.host, destination.encodedPath, sources.size), {
@@ -229,7 +231,7 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         val destinationLabel = local.path.joinToString(" / ") { it.name } + if (local.path.lastOrNull()?.uri != destination) " / " + folder.name else ""
         val connection = client ?: return
         if (sources.isEmpty()) return
-        if (sources.any { it.directory }) { error = appText("현재 WebDAV 다운로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."); return }
+        if (sources.any { it.directory }) { error = appText("네트워크 다운로드는 파일만 지원합니다. 폴더 선택을 해제해 주세요."); return }
         work(appText("{0}에 {1}개 다운로드 중…", folder.name, sources.size), {
             var completed = 0
             for (source in sources) {

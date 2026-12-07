@@ -117,6 +117,7 @@ class MainActivity : ComponentActivity() {
 @Composable private fun FilePocket(home: HomeDestinations, model: FilesModel = viewModel(), other: FilesModel? = null, active: Boolean = true, activate: () -> Unit = {}, onFavorite: ((Doc) -> Unit)? = null, onConnected: () -> Unit = {}, remoteTarget: DavModel? = null) {
     val phoneNavigation = LocalPhoneNavigation.current
     val compactPhone = phoneNavigation != null
+    val displayMode = model.viewMode.displayed(compactPhone)
     val paneGutter = if (compactPhone) 8.dp else 12.dp
     ObserveFolderChanges(model)
     val panelDraft = model.panelDraft
@@ -227,14 +228,14 @@ class MainActivity : ComponentActivity() {
                         Text(sortLabel, maxLines = 1)
                     }
                     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                        val nextMode = model.viewMode.next()
-                        val currentLabel = appText("현재 보기: {0}", appText(model.viewMode.label))
+                        val nextMode = displayMode.next(compactPhone)
+                        val currentLabel = appText("현재 보기: {0}", appText(displayMode.label))
                         val label = appText("{0} 보기로 전환", appText(nextMode.label))
                         TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
                             tooltip = { PlainTooltip { Text("$currentLabel\n$label") } }, state = rememberTooltipState()) {
-                            IconButton(enabled = model.busy == null, onClick = { activate(); model.viewMode = model.viewMode.next() },
-                                modifier = Modifier.size(48.dp).semantics { contentDescription = label; stateDescription = appText(model.viewMode.label) }) {
-                                BrowserIcon(when (model.viewMode) {
+                            IconButton(enabled = model.busy == null, onClick = { activate(); model.viewMode = displayMode.next(compactPhone) },
+                                modifier = Modifier.size(48.dp).semantics { contentDescription = label; stateDescription = appText(displayMode.label) }) {
+                                BrowserIcon(when (displayMode) {
                                     FileViewMode.LIST -> BrowserSymbol.List
                                     FileViewMode.GRID -> BrowserSymbol.Grid
                                     FileViewMode.DETAILS -> BrowserSymbol.Details
@@ -253,9 +254,9 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.size(48.dp).semantics { contentDescription = appText("정렬 변경"); stateDescription = sortLabel }) {
                             Row(verticalAlignment = Alignment.CenterVertically) { BrowserIcon(BrowserSymbol.Sort); Text(if (model.ascending) "↑" else "↓", style = MaterialTheme.typography.labelSmall) }
                         }
-                        val nextMode = model.viewMode.next()
-                        BrowserAction(appText("현재 보기: {0}", appText(model.viewMode.label)) + ". " + appText("{0} 보기로 전환", appText(nextMode.label)),
-                            when (model.viewMode) { FileViewMode.LIST -> BrowserSymbol.List; FileViewMode.GRID -> BrowserSymbol.Grid; FileViewMode.DETAILS -> BrowserSymbol.Details }, enabled = model.busy == null) { activate(); model.viewMode = nextMode }
+                        val nextMode = displayMode.next(compactPhone)
+                        BrowserAction(appText("현재 보기: {0}", appText(displayMode.label)) + ". " + appText("{0} 보기로 전환", appText(nextMode.label)),
+                            when (displayMode) { FileViewMode.LIST -> BrowserSymbol.List; FileViewMode.GRID -> BrowserSymbol.Grid; FileViewMode.DETAILS -> BrowserSymbol.Details }, enabled = model.busy == null) { activate(); model.viewMode = nextMode }
                         BrowserAction(if (model.selected.isEmpty()) appText("전체 선택") else appText("선택 해제"), BrowserSymbol.SelectAll, enabled = model.busy == null) { activate(); model.selectAll(visible) }
                     } else if (maxWidth >= 360.dp) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         count(Modifier.weight(1f)); actions()
@@ -264,16 +265,16 @@ class MainActivity : ComponentActivity() {
                         FlowRow(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center) { actions() }
                     }
                 }
-                if (model.viewMode == FileViewMode.DETAILS && visible.isNotEmpty()) FileDetailsHeader()
+                if (displayMode == FileViewMode.DETAILS && visible.isNotEmpty()) FileDetailsHeader()
                 val renderFile: @Composable (Doc) -> Unit = { d ->
-                    LocalFileCard(model, d, model.viewMode, activate) { action ->
+                    LocalFileCard(model, d, displayMode, activate) { action ->
                         contextDoc = d
                         if (action == "항목 이름 변경") { name = d.name; nameError = false }
                         dialog = action
                     }
                 }
                 if (visible.isEmpty()) Text(if (model.entries.isEmpty()) appText("폴더가 비어 있어요") else appText("조건에 맞는 파일이 없어요"), Modifier.weight(1f).dragAutoScroll { }.padding(24.dp))
-                else if (model.largeIcons) LazyVerticalGrid(columns = GridCells.Fixed(gridColumns),
+                else if (displayMode == FileViewMode.GRID) LazyVerticalGrid(columns = GridCells.Fixed(gridColumns),
                     state = gridState, modifier = Modifier.weight(1f).dragAutoScroll { gridState.scrollBy(it) }, horizontalArrangement = Arrangement.spacedBy((if (compactPhone) PhoneGalleryPolicy.GAP_DP else FileGridLayout.GAP_DP).dp), verticalArrangement = Arrangement.spacedBy(if (compactPhone) 6.dp else 8.dp)) {
                     gridItems(visible, key = { it.uri.toString() }) { renderFile(it) }
                 } else LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f).dragAutoScroll { listState.scrollBy(it) }) {

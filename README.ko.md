@@ -4,7 +4,7 @@
 
 Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿의 두 창 탐색, 로컬 파일 작업, HTTPS WebDAV, TXT/Markdown 및 ZIP 내장 보기와 WebDAV 미디어 스트리밍을 제공합니다.
 
-**Android 8.0(API 26) 이상 · v1.3.18 / build70**
+**Android 8.0(API 26) 이상 · v1.3.19 / build71**
 
 [APK 다운로드](https://github.com/heemoonc/FilePocket/releases/latest) · [영문 안내](README.md) · [한국어 사용 설명서](docs/USER_GUIDE.ko.md)
 
@@ -30,9 +30,11 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 </details>
 
-위 build61 캡처는 build62–70의 상단 메뉴·업데이트 화면·격자 수정 전 자료입니다. 빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
+위 build61 캡처는 build62–71의 상단 메뉴·업데이트 화면·격자 수정 전 자료입니다. 빨간 휴대폰 제어 버튼은 촬영 도구의 오버레이입니다. [촬영 정보](docs/images/README.md).
 
 ## 최근 변경
+
+- **화면별 보기 모드:** 폰과 600dp 미만 창은 리스트 ↔ 격자로 전환합니다. 넓은 창은 자세히도 유지하며, 저장된 자세히 설정은 좁은 창에서 리스트로 표시하고 다시 넓히면 복원합니다. 보기 버튼을 직접 변경하면 선택한 모드를 저장합니다.
 
 - **창 전환:** 펼친 메뉴의 창 1·창 2를 가로 한 줄로 배치하고 현재 창을 강조합니다. 접힌 좁은 메뉴는 숫자를 세로로 표시합니다.
 
@@ -56,7 +58,7 @@ Kotlin과 Jetpack Compose로 만든 Android 파일 관리자입니다. 태블릿
 
 ## 설치
 
-[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.3.18-build70.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
+[GitHub Releases](https://github.com/heemoonc/FilePocket/releases)에서 `FilePocket-v1.3.19-build71.apk`를 다운로드해 설치합니다. 배포 APK는 디버그 모드를 끈 release 빌드입니다.
 
 v1.0.0은 전용 배포 서명키를 사용합니다. 이전 개발판(build33 이하)과 서명이 달라 덮어설치할 수 없습니다. 개발판 삭제 시 앱 설정과 저장된 연결 정보가 지워질 수 있으므로 필요한 정보를 먼저 기록하세요. 이후 공식 배포판은 같은 서명키로 업데이트합니다.
 

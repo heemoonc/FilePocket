@@ -36,4 +36,14 @@ class FileGridLayoutTest {
         assertEquals(FileViewMode.DETAILS, FileViewMode.GRID.next())
         assertEquals(FileViewMode.LIST, FileViewMode.DETAILS.next())
     }
+
+    @Test fun narrowWindowSkipsDetailsAndMapsSavedDetailsWithoutLosingWideChoice() {
+        val saved = FileViewMode.DETAILS
+        assertEquals(FileViewMode.LIST, saved.displayed(true))
+        assertEquals(FileViewMode.DETAILS, saved.displayed(false))
+        assertEquals(FileViewMode.GRID, saved.next(true))
+        assertEquals(FileViewMode.GRID, FileViewMode.LIST.next(true))
+        assertEquals(FileViewMode.LIST, FileViewMode.GRID.next(true))
+    }
+
 }

@@ -149,7 +149,7 @@ Local and SAF image files now show thumbnails in List and Details as well as Gri
 
 The view button depicts the **current** view. Tap to cycle List → Large icons / Thumbnails → Details → List. Long-press for the current view and next action. Grid shows two columns from 212 dp of available pane content (after sidebar and gutters); unusually narrow windows retain one column so selection and menu controls do not overlap. Wider panes add columns. The top file menu stays at the right of the navigation row.
 
-In grid view, the checkbox and item menu overlay the upper-left and upper-right corners of the thumbnail area. The checkbox has an 18 dp visual with a filled interior and no outer background; the 16 dp menu dots have no background tile. A fine dark outline preserves visibility on bright photos. Each retains an independent 48 dp touch target; the extension badge stays at the bottom right. Selecting an item or opening its menu does not open the file.
+In grid view, the checkbox and item menu overlay the upper-left and upper-right corners of the thumbnail area. The checkbox has a 16 dp visual with a filled interior and no outer background; the 14 dp menu dots have no background tile. A fine dark outline preserves visibility on bright photos. Both visuals sit 4 dp from the top and side edges. Each retains an independent 48 dp touch target; the extension badge stays at the bottom right. Selecting an item or opening its menu does not open the file.
 
 ### Phone gallery layout (v1.3.16)
 

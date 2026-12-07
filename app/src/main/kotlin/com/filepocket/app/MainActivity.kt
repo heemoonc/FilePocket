@@ -202,8 +202,6 @@ class MainActivity : ComponentActivity() {
                     CompactSearch(value = model.query, onValueChange = { model.query = it }, modifier = Modifier.weight(1f))
                     BrowserAction(appText("검색 닫기"), BrowserSymbol.Close) { model.query = ""; searchOpen = false }
                 }
-                if (!compactPhone) model.collection?.let { kind -> Text(appText(if (kind == AndroidCollection.RECENT) "최근 7일 안에 Android 색인에 추가된 파일입니다." else "Android가 색인한 공유 저장소 파일입니다."),
-                    Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 BreadcrumbTrail(model.path.map { if (model.collection != null) appText(model.collection!!.label) else it.name }, enabled = model.busy == null, homeLabel = appText("저장소"),
                     onHome = { activate(); model.home() }, navigate = { index -> activate(); model.jumpTo(index) })
                 val sortLabel = listOf(appText("이름"), appText("수정일"), appText("크기")).getOrElse(model.sort) { appText("이름") } + if (model.ascending) " ↑" else " ↓"

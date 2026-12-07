@@ -32,8 +32,8 @@ private val ThumbnailKeyline = Color(BrowserPalette.Light.secondaryText)
     val opacity = if (enabled) 1f else 0.38f
     Box(modifier.size(48.dp).semantics { contentDescription = label }
         .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() }),
-        contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(18.dp)) {
+        contentAlignment = Alignment.TopStart) {
+        Canvas(Modifier.padding(start = 4.dp, top = 4.dp).size(16.dp)) {
             val inset = 0.75.dp.toPx()
             val origin = Offset(inset, inset)
             val boxSize = Size(size.width - inset * 2, size.height - inset * 2)
@@ -55,12 +55,14 @@ private val ThumbnailKeyline = Color(BrowserPalette.Light.secondaryText)
 @Composable internal fun ThumbnailMenuButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick, enabled = enabled,
         modifier = Modifier.size(48.dp).semantics { contentDescription = label }) {
-        Canvas(Modifier.size(16.dp)) {
-            val opacity = if (enabled) 1f else 0.38f
-            for (fraction in listOf(0.2f, 0.5f, 0.8f)) {
-                val center = Offset(size.width / 2, size.height * fraction)
-                drawCircle(ThumbnailKeyline, 2.dp.toPx(), center, alpha = opacity)
-                drawCircle(Color.White, 1.2.dp.toPx(), center, alpha = opacity)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+            Canvas(Modifier.padding(top = 4.dp, end = 4.dp).width(4.dp).height(14.dp)) {
+                val opacity = if (enabled) 1f else 0.38f
+                for (fraction in listOf(0.2f, 0.5f, 0.8f)) {
+                    val center = Offset(size.width / 2, size.height * fraction)
+                    drawCircle(ThumbnailKeyline, 2.dp.toPx(), center, alpha = opacity)
+                    drawCircle(Color.White, 1.2.dp.toPx(), center, alpha = opacity)
+                }
             }
         }
     }

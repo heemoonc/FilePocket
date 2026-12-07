@@ -16,4 +16,3 @@
 - Full-screen tablet resize restored dual panes without a crash. Original light theme, active first pane and collapsed second pane restored.
 - Korean labels checked on device; English labels and placeholders checked by source review and existing translation tests.
 - Physical phones, other Android/OEM versions, screen-reader interaction, largest system font and reduced-motion settings were not separately tested. The compact rail's vertical layout was reviewed in source, not exercised in this device pass.
-

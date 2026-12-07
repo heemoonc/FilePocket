@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
 
-internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Folder, Cloud, Home, Star, Settings, Collapse, Expand, Down, ChevronRight, Sort, Filter, Grid, List }
+internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Folder, Cloud, Home, Star, Settings, Collapse, Expand, Down, ChevronRight, Sort, Filter, Grid, List, Details, Plus, Refresh, Android, Image, Video, Clock }
 
 @Composable internal fun BrowserIcon(symbol: BrowserSymbol) {
     val color = LocalContentColor.current
@@ -33,6 +33,18 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
             drawPath(path, color, style = Stroke(1.8f * scale))
         }
         when (symbol) {
+            BrowserSymbol.Refresh -> {
+                val p = Path().apply {
+                    moveTo(20f*scale,9f*scale); cubicTo(18f*scale,2f*scale,7f*scale,2f*scale,4f*scale,9f*scale)
+                    cubicTo(0f*scale,18f*scale,12f*scale,25f*scale,19f*scale,17f*scale)
+                }
+                drawPath(p, color, style = Stroke(1.8f*scale)); line(20f,3f,20f,9f,14f,9f)
+            }
+            BrowserSymbol.Plus -> { line(4f,12f,20f,12f); line(12f,4f,12f,20f) }
+            BrowserSymbol.Android -> { line(5f,8f,19f,8f,19f,20f,5f,20f,5f,8f); line(7f,3f,9f,6f); line(17f,3f,15f,6f); line(2f,10f,2f,17f); line(22f,10f,22f,17f); line(8f,20f,8f,23f); line(16f,20f,16f,23f) }
+            BrowserSymbol.Image -> { line(3f,3f,21f,3f,21f,21f,3f,21f,3f,3f); line(3f,18f,9f,12f,13f,16f,16f,13f,21f,18f); drawCircle(color, 2f*scale, Offset(15f*scale,8f*scale)) }
+            BrowserSymbol.Video -> { line(3f,5f,16f,5f,16f,19f,3f,19f,3f,5f); line(16f,10f,22f,6f,22f,18f,16f,14f) }
+            BrowserSymbol.Clock -> { drawCircle(color,9f*scale,Offset(12f*scale,12f*scale),style=Stroke(1.8f*scale)); line(12f,6f,12f,12f,16f,15f) }
             BrowserSymbol.Star -> {
                 val p = Path()
                 for (i in 0 until 10) {
@@ -59,6 +71,7 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
             BrowserSymbol.Filter -> { line(3f,4f,21f,4f,14f,12f,14f,20f,10f,18f,10f,12f,3f,4f) }
             BrowserSymbol.Grid -> { for (x in listOf(3f,14f)) for (y in listOf(3f,14f)) line(x,y,x+7f,y,x+7f,y+7f,x,y+7f,x,y) }
             BrowserSymbol.List -> { for (y in listOf(5f,12f,19f)) { line(3f,y,5f,y); line(9f,y,21f,y) } }
+            BrowserSymbol.Details -> { for (y in listOf(5f,12f,19f)) { line(3f,y,11f,y); line(14f,y,16f,y); line(19f,y,22f,y) } }
             BrowserSymbol.Sort -> { line(3f,6f,21f,6f); line(3f,12f,15f,12f); line(3f,18f,9f,18f) }
             BrowserSymbol.Back -> { line(14f,5f,7f,12f,14f,19f); line(7f,12f,21f,12f) }
             BrowserSymbol.Forward -> { line(10f,5f,17f,12f,10f,19f); line(3f,12f,17f,12f) }
@@ -101,14 +114,21 @@ internal enum class BrowserSymbol { Back, Forward, Up, Search, More, Close, Fold
     }
 }
 
-@Composable internal fun SidebarSection(label: String, symbol: BrowserSymbol, expanded: Boolean, compact: Boolean, change: () -> Unit) {
-    Surface(onClick = change, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().semantics { contentDescription = label + if (expanded) appText(" 접기") else appText(" 펼치기"); stateDescription = if (expanded) appText("펼쳐짐") else appText("접힘") }) {
-        Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (compact) BrowserIcon(symbol) else {
-                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                BrowserIcon(if (expanded) BrowserSymbol.Down else BrowserSymbol.ChevronRight)
+@Composable internal fun SidebarSection(label: String, symbol: BrowserSymbol, expanded: Boolean, compact: Boolean,
+    add: (() -> Unit)? = null, enabled: Boolean = true, addLabel: String = "추가 저장소 연결", change: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Surface(onClick = change, color = MaterialTheme.colorScheme.surface, modifier = Modifier.weight(1f).semantics {
+            contentDescription = label + if (expanded) appText(" 접기") else appText(" 펼치기")
+            stateDescription = if (expanded) appText("펼쳐짐") else appText("접힘")
+        }) {
+            Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (compact) BrowserIcon(symbol) else {
+                    Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    BrowserIcon(if (expanded) BrowserSymbol.Down else BrowserSymbol.ChevronRight)
+                }
             }
         }
+        if (add != null) BrowserAction(appText(addLabel), BrowserSymbol.Plus, enabled, add)
     }
 }
 

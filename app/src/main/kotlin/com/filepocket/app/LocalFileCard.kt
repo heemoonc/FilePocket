@@ -18,7 +18,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
-@Composable internal fun LocalFileCard(model: FilesModel, d: Doc, grid: Boolean, activate: () -> Unit, context: (String) -> Unit) {
+@Composable internal fun LocalFileCard(model: FilesModel, d: Doc, mode: FileViewMode, activate: () -> Unit, context: (String) -> Unit) {
     val checked = model.selected.containsKey(d.uri.toString())
     var menuOpen by remember(d.uri) { mutableStateOf(false) }
     val open = { if (d.dir) model.enter(d) else model.open(d) }
@@ -31,6 +31,7 @@ import java.util.Locale
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(text = { Text(appText("열기")) }, onClick = { menuOpen = false; open() })
                 if (!d.dir && TextDocument.supports(d.name)) DropdownMenuItem(text = { Text(appText("다른 앱으로 열기")) }, onClick = { menuOpen = false; model.openExternal(d) })
+                if (model.collection != null) DropdownMenuItem(text = { Text(appText("파일이 있는 폴더 열기")) }, onClick = { menuOpen = false; model.openContainingFolder(d) })
                 DropdownMenuItem(text = { Text(appText("복사")) }, enabled = d.canTransfer, onClick = { menuOpen = false; model.captureItem(d, false) })
                 DropdownMenuItem(text = { Text(appText("이동")) }, enabled = d.canTransfer && d.canDelete, onClick = { menuOpen = false; model.captureItem(d, true) })
                 DropdownMenuItem(text = { Text(appText("이름 변경")) }, enabled = d.canRename, onClick = { menuOpen = false; context("항목 이름 변경") })
@@ -56,14 +57,15 @@ import java.util.Locale
         .clickable(enabled = model.busy == null,
             role = Role.Button, onClickLabel = if (d.dir) appText("폴더 열기") else appText("파일 열기"),
             onClick = { activate(); if (model.selected.isNotEmpty()) model.toggle(d) else open() })) {
-        if (grid) Column(Modifier.fillMaxWidth().padding(4.dp)) {
+        if (mode == FileViewMode.GRID) Column(Modifier.fillMaxWidth().padding(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { selection(); menu() }
             FileThumbnail(model, d, Modifier.fillMaxWidth().height(112.dp))
             Text(d.name, Modifier.padding(horizontal = 8.dp).heightIn(min = 44.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (!d.readable) appText("접근 제한") else metadata, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        } else if (mode == FileViewMode.DETAILS) FileDetailsRow(d, model, selection, menu)
+        else Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             selection()
-            Spacer(Modifier.width(8.dp)); FileGlyph(d.dir, d.name, d.mime); Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(8.dp)); SmallFilePreview(model, d); Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(d.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(metadata, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

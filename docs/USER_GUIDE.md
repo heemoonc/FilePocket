@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · [한국어](USER_GUIDE.ko.md)
 
-[Screenshots and quick start](../README.md#screenshots). The captures use sample files on build48; this guide also describes the newer build50 streaming feature.
+[Screenshots and quick start](../README.md#screenshots). The captures show installed v1.3.9 / build61 with public sample files; the narrow portrait capture is a tablet window, not a physical-phone test.
 
 ## 1. Install and update
 
@@ -24,28 +24,30 @@ In **Settings → Appearance**, choose Light, Dark or System default. Appearance
 
 Select **Home** or **Storage**, then **Internal storage**. If access is missing, choose **Allow all files access** and confirm on the Android settings screen. On older Android versions, allow the requested storage permissions.
 
-Alternatively, choose **Connect additional storage** and select a folder in Android's document picker. This grants access to that folder and its children without broad storage access. Extra document providers may be available here. Manage grants in **Settings → Permissions**. Revoking a grant does not delete files.
+Alternatively, tap **+** beside the **Storage** heading and select a folder in Android's document picker. This grants access to that folder and its children without broad storage access. Extra document providers may be available here. Manage grants in **Settings → Permissions**. Revoking a grant does not delete files.
 
 All files access covers shared storage, not other apps' private data or every protected Android directory. An unavailable location may require a new grant or a connected storage device.
 
 ## 4. Navigate and use panes
 
-**Home** is the first sidebar destination in both expanded and icon-only layouts. A pane at Home is titled **Home** and groups **Storage**, **WebDAV** and **Favorites**, separated by section dividers. Tap a destination to open it in that same pane. Storage includes available internal and USB/external locations; WebDAV includes saved profiles and an unsaved current connection when available. Empty groups show a short hint. Folder access and new WebDAV connection actions are placed within their related groups.
+**Home** is the first sidebar destination in both expanded and icon-only layouts. A pane at Home is titled **Home** and groups **Storage**, **Network** and **Favorites**, separated by section dividers. Tap a destination to open it in that same pane. Storage includes available internal and USB/external locations; Network currently includes saved WebDAV profiles and an unsaved current connection when available. Empty groups show a short hint. Folder access and new WebDAV connection actions are placed within their related groups.
 
-Tap a folder to open it. The toolbar provides Back, Forward, Parent folder and Search. Breadcrumbs let you jump to an ancestor; an overflow entry exposes ancestors that do not fit.
+**Storage** also includes **Images**, **Videos** and **New files** collections using Android's shared-storage index. New files includes files added to the index within the last 7 days; the list initially sorts by modification time, newest first. These collections require all files access and may omit files Android has not indexed. They are virtual lists, so create folders and paste into a real storage folder instead. File actions use the original file; **Open containing folder** takes you to its real location. FTP and other network protocols are not implemented yet.
+
+Tap a folder to open it. Folder navigation uses a small toolbar progress line only if loading takes longer than 180 ms; it does not open a modal progress dialog. Copy, move and delete keep their operation progress UI. The toolbar provides Back, Forward, Parent folder and Search. Breadcrumbs let you jump to an ancestor; an overflow entry exposes ancestors that do not fit.
 
 At a window width of at least 900 dp, two panes are visible. Tap within either pane to activate it; sidebar navigation targets the active pane. The active pane has an accent border when both panes are visible. A single visible pane has no accent border.
 
 Use the divider controls to collapse a pane. Restore it using the toolbar button on the corresponding side. On narrower, split-screen or floating windows, use the pane-switch controls to reach the other pane. Widening the window restores the two-pane layout when space permits.
 
-The sidebar can shrink to icons; shortcuts remain available. Favorites are shortcuts, not separate copies of files. The sidebar × asks for confirmation before removing a favorite; Cancel, Back or dismissing the dialog keeps it. Removing a favorite does not delete its files or folder. Choose **Bookmark current folder** from the file menu to add one. Saved WebDAV profiles store server connection details rather than local-folder permissions.
+The sidebar can shrink to icons; shortcuts remain available. Tap the expanded logo/app title or collapse icon to shrink it, and tap the compact logo to expand. The logo position is shared between both states. Expanded menu gaps and the settings footer are compact while keeping 48 dp touch targets. Favorites are shortcuts, not separate copies of files. The sidebar × asks for confirmation before removing a favorite; Cancel, Back or dismissing the dialog keeps it. Removing a favorite does not delete its files or folder. Choose **Bookmark current folder** from the file menu to add one. Saved WebDAV profiles store server connection details rather than local-folder permissions.
 
 ## 5. Search, filter and sort
 
 - **Search** searches names in the current folder; it is not a recursive whole-storage search.
 - **Filter** limits the current list to photos, videos, music, documents, APKs or other files.
 - **Sort** chooses Name, Modified or Size, then Ascending or Descending. Folders stay first in both directions.
-- **View mode** switches between List and Large icons / Thumbnails. Unsupported or damaged images show a file icon.
+- **View mode** advances with each tap: List → Large icons / Thumbnails → Details → List. Details aligns name, size and modification time in columns in wide panes, and wraps metadata below the name in narrow panes. The button icon and tooltip describe the next view. Unsupported or damaged images show a file icon.
 - **Settings → File display** controls dot-prefixed hidden items. Existing selections remain selected when hidden.
 
 Each pane keeps its own navigation, query and sorting state.
@@ -74,7 +76,7 @@ Keep the app open during file transfers. If an operation partly completes, read 
 
 ## 7. Connect to WebDAV
 
-1. Select **New WebDAV connection** on Home or **New connection** in the WebDAV pane menu. The sidebar lists existing connections without an add button.
+1. Tap **+** beside **Network** on Home or in the sidebar, or choose **New connection** in the WebDAV pane menu. In the compact sidebar, open **Network** and choose **New network connection**.
 2. Enter a connection name and final **HTTPS address**, including the desired start path. Use your server's real address; query strings and fragments are unsupported.
 3. Enter a port when needed. A separate port overrides the port in the address. If blank, the address port or HTTPS default 443 is used.
 4. Enter username and password in their own fields. Leave username blank for anonymous access.
@@ -124,3 +126,23 @@ Limits: archive 256 MiB; 20,000 entries including intermediate directories; each
 - Operation partly completed: inspect the reported destination before retrying.
 
 Validation details and remaining device-testing limits are listed in the [README](../README.md) and release notes.
+
+
+## File type icons
+
+File icons combine a muted category drawing with the actual extension (for example XLSX, PPTX, PDF, JPG or MP4). List and Details views use 40dp icons; Grid uses a larger fallback icon. Photo previews retain their original colors and show an extension badge. Local APKs show their own icon when Android can read it; otherwise an Android symbol is displayed. WebDAV and ZIP entries use the category fallback without downloading or extracting APKs just to obtain an icon.
+
+
+## Automatic and manual refresh
+
+Each pane has a Refresh icon in its top toolbar. Refresh preserves the current folder, search, filter, sort, surviving selections and scroll state. Local folders listen for filesystem and Android index changes while the app is visible; a lightweight directory timestamp check runs every 2 seconds with a full fallback every 30 seconds. SAF folders and indexed collections also recheck every 10 seconds because provider notifications may be missing. WebDAV rechecks every 30 seconds while the app is visible. Returning to the app refreshes the current lists. Changes received during a file operation are processed afterward. Automatic failures retain the existing list; manual refresh reports errors.
+
+
+## Remembered layout and sort
+
+Each pane remembers its view mode (List, Grid or Details), sort field and sort direction across app restarts. The active pane and manually collapsed pane are restored as well. Without saved preferences, sorting defaults to modified date, newest first; folders still appear first. An explicit saved sort choice takes priority over the default. Adaptive hiding caused by a narrow window does not overwrite the manually saved pane layout.
+
+
+## SVG and small image previews
+
+Local and SAF image files now show thumbnails in List and Details as well as Grid. SVG is rendered natively with AndroidSVG 1.4; scripts and external image/font/CSS resources are not loaded. Transparent images have a checkerboard backdrop, and an extension badge identifies the format. Previews retain the aspect ratio and are decoded in the background with a bounded memory cache. Unreadable or overly complex previews fall back to the category icon. SVG filters and animation are outside the static renderer’s supported feature set; see the [AndroidSVG feature reference](https://bigbadaboom.github.io/androidsvg/).

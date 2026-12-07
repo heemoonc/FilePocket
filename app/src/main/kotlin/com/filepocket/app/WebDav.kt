@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 @Composable internal fun WebDavPanel(model: DavModel, active: Boolean, activate: () -> Unit, onClose: () -> Unit, localTarget: FilesModel?, profiles: DavProfilesModel) {
+    ObserveRemoteChanges(model)
     val draft = model.connectionDraft
     var profileId by draft.profileId
     var connectionName by draft.connectionName
@@ -58,9 +59,9 @@ import androidx.compose.ui.unit.dp
     val busy = model.busy != null
     val fileListState = rememberLazyListState()
     var showBusyProgress by remember { mutableStateOf(false) }
-    LaunchedEffect(model.busy) {
+    LaunchedEffect(model.busy, model.refreshing) {
         showBusyProgress = false
-        if (model.busy != null) {
+        if (model.busy != null || model.refreshing) {
             kotlinx.coroutines.delay(200)
             showBusyProgress = true
         }
@@ -84,6 +85,7 @@ import androidx.compose.ui.unit.dp
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             PaneRestoreAction(0)
             Text(if (model.connected) model.path.last().let { it.host + if (it.port != 443) ":${it.port}" else "" } else "WebDAV", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            if (model.connected) BrowserAction(appText("새로고침"), BrowserSymbol.Refresh, enabled = !busy && !model.refreshing) { activate(); model.refresh(manual = true) }
             Box {
                 BrowserAction(appText("WebDAV 메뉴"), BrowserSymbol.More) { activate(); menuOpen = true }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -154,12 +156,11 @@ import androidx.compose.ui.unit.dp
                 Text(if (model.selected.isEmpty()) appText("{0}개", visibleEntries.size) else appText("{0}개 · {1}개 선택", visibleEntries.size, model.selected.size),
                     Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 TextButton(enabled = !busy && model.path.size > 1, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path.dropLast(1)) }) { Text(appText("상위")) }
-                TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); model.navigate(model.path) }) { Text(appText("새로고침")) }
                 TextButton(enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), contentPadding = PaddingValues(horizontal = 8.dp), onClick = { activate(); folderName = ""; folderDialog = true }) { Text(appText("새 폴더")) }
                 }
             }
             // Always reserve the same line; progress must not resize the list viewport.
-            if (busy && showBusyProgress) LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
+            if ((busy || model.refreshing) && showBusyProgress) LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
             else Spacer(Modifier.fillMaxWidth().height(4.dp))
             LazyColumn(Modifier.weight(1f).dragAutoScroll { fileListState.scrollBy(it) }, state = fileListState) {
                 items(visibleEntries, key = { it.url.toString() }) { item ->

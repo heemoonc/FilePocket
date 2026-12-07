@@ -106,6 +106,23 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
     var error by mutableStateOf<String?>(null); private set
     var result by mutableStateOf<String?>(null); private set
     private var client: DavClient? = null
+    internal var refreshing by mutableStateOf(false); private set
+    private val refreshLeases = mutableSetOf<Any>()
+    private val listingRefresher = ListingRefresher<List<DavItem>>(viewModelScope,
+        blocked = { busy != null },
+        snapshot = {
+            val connection = client ?: throw IOException("Disconnected")
+            val folder = path.last()
+            suspend { withContext(Dispatchers.IO) { connection.list(folder) } }
+        }, apply = { items ->
+            entries = items; selected = selected.intersect(items.map { it.url }.toSet())
+        }, failed = { error = friendly(it) }, progress = { refreshing = it })
+    internal fun setRefreshActive(token: Any, active: Boolean) {
+        if (active) refreshLeases.add(token) else refreshLeases.remove(token)
+        listingRefresher.setActive(refreshLeases.isNotEmpty())
+    }
+    internal fun refresh(manual: Boolean = false) { if (connected) listingRefresher.request(manual) }
+
     private var job: Job? = null
     private var pendingConnection: DavClient? = null
     var connectionTestResult by mutableStateOf<String?>(null); private set
@@ -130,12 +147,13 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
 
     private fun <T> work(label: String, action: suspend () -> T, done: (T) -> Unit) {
         if (busy != null) return
+        listingRefresher.invalidate()
         busy = label; error = null; result = null; progress = 0
         job = viewModelScope.launch {
             try { val value = runDavTask { withContext(Dispatchers.IO) { action() } }; done(value) }
             catch (e: CancellationException) { result = appText("작업을 취소했습니다. 전송 중이었다면 대상에 일부 파일이 남았는지 확인해 주세요.") }
             catch (e: Exception) { error = friendly(e) }
-            finally { busy = null; job = null; pendingConnection = null }
+            finally { busy = null; job = null; pendingConnection = null; listingRefresher.drain() }
         }
     }
     fun testConnection(raw: String, username: String, password: String) = attemptConnection(raw, username, password, DavConnectIntent.Test) {}
@@ -171,7 +189,7 @@ internal class DavModel(app: Application) : AndroidViewModel(app) {
         pendingConnection?.cancel()
         client?.cancel()
     }
-    fun disconnect() { if (busy != null) return; client = null; path = emptyList(); entries = emptyList(); selected = emptySet(); error = null; result = null; connectionTestResult = null; lastAttemptWasTest = false }
+    fun disconnect() { if (busy != null) return; listingRefresher.invalidate(); client = null; path = emptyList(); entries = emptyList(); selected = emptySet(); error = null; result = null; connectionTestResult = null; lastAttemptWasTest = false }
     fun upload(local: FilesModel) = uploadItems(local, local.selected.values.toList())
     internal fun uploadItems(local: FilesModel, sources: List<Doc>, destinationFolder: HttpUrl? = null) {
         if (busy != null || local.busy != null) return

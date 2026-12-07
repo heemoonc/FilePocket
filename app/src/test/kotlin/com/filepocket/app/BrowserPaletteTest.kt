@@ -37,9 +37,14 @@ class BrowserPaletteTest {
     }
     @Test fun fileIconsRemainVisibleAgainstUnselectedAndSelectedSurfaces() {
         for ((p,f) in listOf(BrowserPalette.Light to BrowserFileColors.Light, BrowserPalette.Dark to BrowserFileColors.Dark)) {
-            for (icon in listOf(f.folder,f.image,f.video,f.audio,f.document,f.apk)) {
+            for (icon in listOf(f.image,f.video,f.audio,f.document,f.apk)) {
                 for (surface in listOf(p.surface,p.background,p.selected)) assertTrue("File icon contrast",contrast(icon,surface) >= 3)
             }
+            // Filled folders can be identified by their silhouette or outline;
+            // the crease/outline must also stay distinct from the yellow fill.
+            assertTrue("Folder detail contrast", contrast(f.folder, f.folderFill) >= 3)
+            for (surface in listOf(p.surface,p.background,p.selected))
+                assertTrue("Folder silhouette contrast", max(contrast(f.folder, surface), contrast(f.folderFill, surface)) >= 3)
         }
     }
 }

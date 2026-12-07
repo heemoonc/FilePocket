@@ -10,9 +10,9 @@ internal data class BrowserPalette(
     }
 }
 
-internal data class BrowserFileColors(val folder: Long, val image: Long, val video: Long, val audio: Long, val document: Long, val apk: Long) {
+internal data class BrowserFileColors(val folder: Long, val image: Long, val video: Long, val audio: Long, val document: Long, val apk: Long, val folderFill: Long = 0xfffff0b7) {
     companion object {
-        val Light = BrowserFileColors(0xff896516, 0xff75629b, 0xffa2524b, 0xff366b80, 0xff366d9a, 0xff596579)
-        val Dark = BrowserFileColors(0xffe8c574, 0xffc9b5ef, 0xfff0aaa3, 0xff91cbde, 0xff9bcaf0, 0xffb9c4da)
+        val Light = BrowserFileColors(0xff926d20, 0xff75629b, 0xffa2524b, 0xff366b80, 0xff366d9a, 0xff596579)
+        val Dark = BrowserFileColors(0xff926d20, 0xffc9b5ef, 0xfff0aaa3, 0xff91cbde, 0xff9bcaf0, 0xffb9c4da)
     }
 }

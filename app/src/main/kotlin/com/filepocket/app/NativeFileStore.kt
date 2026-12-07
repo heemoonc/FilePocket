@@ -47,9 +47,34 @@ internal class NativeFileStore(private val roots: () -> List<File>, private val 
         if (!it.readable) throw NativeAccessException(appText("보호된 폴더이거나 읽기 권한이 없습니다."))
     }
     fun list(file: File): List<NativeEntry> {
-        val entry = readable(file)
-        if (!entry.directory) throw IOException(appText("폴더가 아닙니다."))
-        return (entry.file.listFiles() ?: throw IOException(appText("폴더 목록을 읽을 수 없습니다."))).filterNot { Files.isSymbolicLink(it.toPath()) }.map { read(it) }
+        // Validate the shared ancestry once, rather than once for every child.
+        // Individual operations still use checked() before accessing an item.
+        val (folder, base) = checked(file)
+        val folderAttrs = try { Files.readAttributes(folder.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
+            catch (_: NoSuchFileException) { throw FileNotFoundException() }
+        if (protected(folder, base) || !folder.canRead()) throw NativeAccessException(appText("보호된 폴더이거나 읽기 권한이 없습니다."))
+        if (!folderAttrs.isDirectory) throw IOException(appText("폴더가 아닙니다."))
+        val parentWritable = folder.canWrite()
+        val rootPaths = roots().map { it.absoluteFile.toPath().normalize() }.toSet()
+        val entries = mutableListOf<NativeEntry>()
+        Files.newDirectoryStream(folder.toPath()).use { stream ->
+            for (path in stream) {
+                val attrs = try { Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) }
+                    catch (_: NoSuchFileException) { continue } // removed by another app during enumeration
+                if (attrs.isSymbolicLink) continue
+                val child = path.toFile()
+                val isRoot = path.normalize() in rootPaths
+                val childBase = if (isRoot) child else base
+                val readable = !protected(child, childBase) && child.canRead()
+                val androidRoot = childBase.toPath().relativize(path).toString().equals("Android", true)
+                entries += NativeEntry(child, attrs.isDirectory, if (attrs.isRegularFile) attrs.size() else 0L,
+                    attrs.lastModifiedTime().toMillis(), readable,
+                    readable && !androidRoot && child.canWrite(), readable && !isRoot && !androidRoot && parentWritable)
+            }
+        }
+        // Also reject a permission revocation or ancestry substitution while reading.
+        checked(folder)
+        return entries
     }
     fun input(file: File): InputStream = readable(file).also { if (it.directory) throw IOException(appText("폴더는 파일로 열 수 없습니다.")) }.file.inputStream()
     fun output(file: File): OutputStream {

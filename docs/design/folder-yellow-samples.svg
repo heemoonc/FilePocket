@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1504" height="1352" viewBox="0 0 1504 1352"><style>text{font-family:"Noto Sans CJK KR",sans-serif;letter-spacing:-.2px}</style>
+<rect x="0" y="0" width="1504" height="1352" rx="0" fill="#EDF0F5"/>
+<text x="56" y="54" font-size="14" fill="#4F46E5" font-weight="700" text-anchor="start">FILEPOCKET  /  FOLDER COLOR STUDY</text>
+<text x="56" y="106" font-size="32" fill="#172033" font-weight="700" text-anchor="start">더 밝은 노란색, 차분한 파일 목록</text>
+<text x="56" y="145" font-size="18" fill="#475569" font-weight="400" text-anchor="start">폴더 모양·크기는 그대로 · 밝은 채움과 또렷한 외곽선 · 문서 아이콘은 C안 유지</text>
+<rect x="56" y="180" width="336" height="382" rx="16" fill="#FFFFFF" stroke="#DDE3ED"/>
+<text x="80" y="220" font-size="20" fill="#172033" font-weight="700" text-anchor="start">현재 폴더</text>
+<g transform="translate(164 239) scale(1.875)"><path d="M6 19h19l6 6h27v25H6Z" fill="#ebe8e0" stroke="#896516" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#896516" stroke-width="2.3"/></g>
+<text x="224" y="383" font-size="14" fill="#475569" font-weight="400" text-anchor="middle">옅은 갈색 채움 + 짙은 황토 선</text>
+<rect x="76" y="406" width="296" height="62" rx="8" fill="#F8FAFC"/>
+<g transform="translate(86 414) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#ebe8e0" stroke="#896516" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#896516" stroke-width="2.3"/></g>
+<text x="148" y="439" font-size="17" fill="#172033" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="148" y="459" font-size="12" fill="#475569" font-weight="400" text-anchor="start">40dp 비율의 목록 예시</text>
+<rect x="76" y="480" width="296" height="62" rx="8" fill="#0F1117"/>
+<g transform="translate(86 488) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#292722" stroke="#E8C574" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#E8C574" stroke-width="2.3"/></g>
+<text x="148" y="515" font-size="17" fill="#EEF0F7" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="148" y="535" font-size="12" fill="#B4BED0" font-weight="400" text-anchor="start">다크 배경에서의 구분</text>
+<rect x="408" y="180" width="336" height="382" rx="16" fill="#FFFFFF" stroke="#DDE3ED"/>
+<text x="432" y="220" font-size="20" fill="#172033" font-weight="700" text-anchor="start">01  버터 옐로</text>
+<g transform="translate(516 239) scale(1.875)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFF0B7" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="576" y="383" font-size="14" fill="#475569" font-weight="400" text-anchor="middle">아주 부드럽고 차분한 노랑</text>
+<rect x="428" y="406" width="296" height="62" rx="8" fill="#F8FAFC"/>
+<g transform="translate(438 414) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFF0B7" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="500" y="439" font-size="17" fill="#172033" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="500" y="459" font-size="12" fill="#475569" font-weight="400" text-anchor="start">40dp 비율의 목록 예시</text>
+<rect x="428" y="480" width="296" height="62" rx="8" fill="#0F1117"/>
+<g transform="translate(438 488) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFF0B7" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="500" y="515" font-size="17" fill="#EEF0F7" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="500" y="535" font-size="12" fill="#B4BED0" font-weight="400" text-anchor="start">다크 배경에서의 구분</text>
+<rect x="760" y="180" width="336" height="382" rx="16" fill="#FFFFFF" stroke="#B8B9E7"/>
+<text x="784" y="220" font-size="20" fill="#172033" font-weight="700" text-anchor="start">02  소프트 옐로</text>
+<text x="1066" y="220" font-size="14" fill="#4F46E5" font-weight="700" text-anchor="end">추천</text>
+<g transform="translate(868 239) scale(1.875)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="928" y="383" font-size="14" fill="#475569" font-weight="400" text-anchor="middle">밝기와 차분함의 균형</text>
+<rect x="780" y="406" width="296" height="62" rx="8" fill="#F8FAFC"/>
+<g transform="translate(790 414) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="852" y="439" font-size="17" fill="#172033" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="852" y="459" font-size="12" fill="#475569" font-weight="400" text-anchor="start">40dp 비율의 목록 예시</text>
+<rect x="780" y="480" width="296" height="62" rx="8" fill="#0F1117"/>
+<g transform="translate(790 488) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="852" y="515" font-size="17" fill="#EEF0F7" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="852" y="535" font-size="12" fill="#B4BED0" font-weight="400" text-anchor="start">다크 배경에서의 구분</text>
+<rect x="1112" y="180" width="336" height="382" rx="16" fill="#FFFFFF" stroke="#DDE3ED"/>
+<text x="1136" y="220" font-size="20" fill="#172033" font-weight="700" text-anchor="start">03  선명한 옐로</text>
+<g transform="translate(1220 239) scale(1.875)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFDA66" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="1280" y="383" font-size="14" fill="#475569" font-weight="400" text-anchor="middle">노란색 존재감이 조금 더 강함</text>
+<rect x="1132" y="406" width="296" height="62" rx="8" fill="#F8FAFC"/>
+<g transform="translate(1142 414) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFDA66" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="1204" y="439" font-size="17" fill="#172033" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="1204" y="459" font-size="12" fill="#475569" font-weight="400" text-anchor="start">40dp 비율의 목록 예시</text>
+<rect x="1132" y="480" width="296" height="62" rx="8" fill="#0F1117"/>
+<g transform="translate(1142 488) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFDA66" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="1204" y="515" font-size="17" fill="#EEF0F7" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="1204" y="535" font-size="12" fill="#B4BED0" font-weight="400" text-anchor="start">다크 배경에서의 구분</text>
+<text x="56" y="615" font-size="24" fill="#172033" font-weight="700" text-anchor="start">02 소프트 옐로 · 목록에 적용한 샘플</text>
+<rect x="56" y="644" width="684" height="542" rx="16" fill="#F8FAFC"/>
+<text x="84" y="685" font-size="18" fill="#0F172A" font-weight="700" text-anchor="start">라이트 테마</text>
+<text x="84" y="725" font-size="15" fill="#475569" font-weight="400" text-anchor="start">저장소   ›   내부 저장소   ›   Download</text>
+<path d="M80 746H716" stroke="#DDE3ED"/>
+<rect x="84" y="787" width="21" height="21" rx="2" fill="none" stroke="#475569"/>
+<g transform="translate(121 772) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="186" y="794" font-size="20" fill="#0F172A" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="186" y="819" font-size="13" fill="#475569" font-weight="400" text-anchor="start">폴더 · 2026.12.07</text>
+<circle cx="701" cy="786" r="1.8" fill="#475569"/>
+<circle cx="701" cy="794" r="1.8" fill="#475569"/>
+<circle cx="701" cy="802" r="1.8" fill="#475569"/>
+<rect x="84" y="863" width="21" height="21" rx="2" fill="none" stroke="#475569"/>
+<g transform="translate(121 848) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="186" y="870" font-size="20" fill="#0F172A" font-weight="500" text-anchor="start">다운로드 문서</text>
+<text x="186" y="895" font-size="13" fill="#475569" font-weight="400" text-anchor="start">폴더 · 2026.12.06</text>
+<circle cx="701" cy="862" r="1.8" fill="#475569"/>
+<circle cx="701" cy="870" r="1.8" fill="#475569"/>
+<circle cx="701" cy="878" r="1.8" fill="#475569"/>
+<rect x="84" y="939" width="21" height="21" rx="2" fill="none" stroke="#475569"/>
+<g transform="translate(121 924) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="186" y="946" font-size="20" fill="#0F172A" font-weight="500" text-anchor="start">사진 모음</text>
+<text x="186" y="971" font-size="13" fill="#475569" font-weight="400" text-anchor="start">폴더 · 2026.12.05</text>
+<circle cx="701" cy="938" r="1.8" fill="#475569"/>
+<circle cx="701" cy="946" r="1.8" fill="#475569"/>
+<circle cx="701" cy="954" r="1.8" fill="#475569"/>
+<rect x="84" y="1015" width="21" height="21" rx="2" fill="none" stroke="#475569"/>
+<g transform="translate(121 1000) scale(0.75)">
+<rect x="0" y="0" width="64" height="64" rx="10" fill="#e6ecec"/>
+<g fill="none" stroke="#3c604f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="25" rx="2"/><path d="M15 18h34M15 26h34M26 10v25M37 10v25"/></g>
+<text x="32" y="58" font-size="12" fill="#3c604f" font-weight="700" text-anchor="middle">XLSX</text>
+</g>
+<text x="186" y="1022" font-size="20" fill="#0F172A" font-weight="500" text-anchor="start">매출보고서.xlsx</text>
+<text x="186" y="1047" font-size="13" fill="#475569" font-weight="400" text-anchor="start">8.9 MB · 2026.12.05</text>
+<circle cx="701" cy="1014" r="1.8" fill="#475569"/>
+<circle cx="701" cy="1022" r="1.8" fill="#475569"/>
+<circle cx="701" cy="1030" r="1.8" fill="#475569"/>
+<rect x="84" y="1091" width="21" height="21" rx="2" fill="none" stroke="#475569"/>
+<g transform="translate(121 1076) scale(0.75)">
+<rect x="0" y="0" width="64" height="64" rx="10" fill="#efe9ec"/>
+<g fill="none" stroke="#89494e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h18l8 8v20H20ZM38 8v9h8M26 24h14M26 30h10"/></g>
+<text x="32" y="58" font-size="12" fill="#89494e" font-weight="700" text-anchor="middle">PDF</text>
+</g>
+<text x="186" y="1098" font-size="20" fill="#0F172A" font-weight="500" text-anchor="start">제품 안내.pdf</text>
+<text x="186" y="1123" font-size="13" fill="#475569" font-weight="400" text-anchor="start">2.4 MB · 2026.12.04</text>
+<circle cx="701" cy="1090" r="1.8" fill="#475569"/>
+<circle cx="701" cy="1098" r="1.8" fill="#475569"/>
+<circle cx="701" cy="1106" r="1.8" fill="#475569"/>
+<rect x="764" y="644" width="684" height="542" rx="16" fill="#0F1117"/>
+<text x="792" y="685" font-size="18" fill="#EEF0F7" font-weight="700" text-anchor="start">다크 테마</text>
+<text x="792" y="725" font-size="15" fill="#B4BED0" font-weight="400" text-anchor="start">저장소   ›   내부 저장소   ›   Download</text>
+<path d="M788 746H1424" stroke="#343C4D"/>
+<rect x="792" y="787" width="21" height="21" rx="2" fill="none" stroke="#B4BED0"/>
+<g transform="translate(829 772) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="894" y="794" font-size="20" fill="#EEF0F7" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="894" y="819" font-size="13" fill="#B4BED0" font-weight="400" text-anchor="start">폴더 · 2026.12.07</text>
+<circle cx="1409" cy="786" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="794" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="802" r="1.8" fill="#B4BED0"/>
+<rect x="792" y="863" width="21" height="21" rx="2" fill="none" stroke="#B4BED0"/>
+<g transform="translate(829 848) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="894" y="870" font-size="20" fill="#EEF0F7" font-weight="500" text-anchor="start">다운로드 문서</text>
+<text x="894" y="895" font-size="13" fill="#B4BED0" font-weight="400" text-anchor="start">폴더 · 2026.12.06</text>
+<circle cx="1409" cy="862" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="870" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="878" r="1.8" fill="#B4BED0"/>
+<rect x="792" y="939" width="21" height="21" rx="2" fill="none" stroke="#B4BED0"/>
+<g transform="translate(829 924) scale(0.75)"><path d="M6 19h19l6 6h27v25H6Z" fill="#FFE28A" stroke="#926D20" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 25h52" fill="none" stroke="#926D20" stroke-width="2.3"/></g>
+<text x="894" y="946" font-size="20" fill="#EEF0F7" font-weight="500" text-anchor="start">사진 모음</text>
+<text x="894" y="971" font-size="13" fill="#B4BED0" font-weight="400" text-anchor="start">폴더 · 2026.12.05</text>
+<circle cx="1409" cy="938" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="946" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="954" r="1.8" fill="#B4BED0"/>
+<rect x="792" y="1015" width="21" height="21" rx="2" fill="none" stroke="#B4BED0"/>
+<g transform="translate(829 1000) scale(0.75)">
+<rect x="0" y="0" width="64" height="64" rx="10" fill="#1a2425"/>
+<g fill="none" stroke="#a9bcb3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="25" rx="2"/><path d="M15 18h34M15 26h34M26 10v25M37 10v25"/></g>
+<text x="32" y="58" font-size="12" fill="#a9bcb3" font-weight="700" text-anchor="middle">XLSX</text>
+</g>
+<text x="894" y="1022" font-size="20" fill="#EEF0F7" font-weight="500" text-anchor="start">매출보고서.xlsx</text>
+<text x="894" y="1047" font-size="13" fill="#B4BED0" font-weight="400" text-anchor="start">8.9 MB · 2026.12.05</text>
+<circle cx="1409" cy="1014" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="1022" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="1030" r="1.8" fill="#B4BED0"/>
+<rect x="792" y="1091" width="21" height="21" rx="2" fill="none" stroke="#B4BED0"/>
+<g transform="translate(829 1076) scale(0.75)">
+<rect x="0" y="0" width="64" height="64" rx="10" fill="#2d1f25"/>
+<g fill="none" stroke="#d1b0b3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h18l8 8v20H20ZM38 8v9h8M26 24h14M26 30h10"/></g>
+<text x="32" y="58" font-size="12" fill="#d1b0b3" font-weight="700" text-anchor="middle">PDF</text>
+</g>
+<text x="894" y="1098" font-size="20" fill="#EEF0F7" font-weight="500" text-anchor="start">제품 안내.pdf</text>
+<text x="894" y="1123" font-size="13" fill="#B4BED0" font-weight="400" text-anchor="start">2.4 MB · 2026.12.04</text>
+<circle cx="1409" cy="1090" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="1098" r="1.8" fill="#B4BED0"/>
+<circle cx="1409" cy="1106" r="1.8" fill="#B4BED0"/>
+<rect x="56" y="1212" width="1392" height="80" rx="12" fill="#FFFFFF"/>
+<text x="80" y="1245" font-size="18" fill="#172033" font-weight="700" text-anchor="start">추천: 02 소프트 옐로</text>
+<text x="80" y="1273" font-size="16" fill="#475569" font-weight="400" text-anchor="start">황토색 느낌을 줄이고 밝은 노랑을 채웠습니다. 짙은 외곽선이 라이트 배경에서도 형태를 잡아줍니다.</text>
+<text x="56" y="1327" font-size="13" fill="#475569" font-weight="400" text-anchor="start">DESIGN SAMPLE 03   ·   검토용 벡터 시안 / 실제 앱 화면 캡처가 아니며 아직 앱에 적용하지 않았습니다.</text>
+</svg>

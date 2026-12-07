@@ -11,7 +11,11 @@ import java.io.*
 internal class LocalStorage(private val context: Context) {
     private val resolver = context.contentResolver
     var volumes = StorageAccess.volumes(context); private set
-    fun refresh() { volumes = StorageAccess.volumes(context) }
+    private fun volumeLabels() = volumes.associate { volume ->
+        runCatching { volume.directory.canonicalPath }.getOrDefault(volume.directory.absolutePath) to volume.label
+    }
+    private var nativeLabels = volumeLabels()
+    fun refresh() { volumes = StorageAccess.volumes(context); nativeLabels = volumeLabels() }
     val native = NativeFileStore({ volumes.map { it.directory } }, { StorageAccess.granted(context) })
     fun direct(uri: Uri) = uri.scheme == "file"
     fun file(uri: Uri): File = File(uri.path ?: throw IOException(appText("파일 위치를 확인해 주세요.")))
@@ -50,7 +54,7 @@ internal class LocalStorage(private val context: Context) {
             (if (entry.mutable) DC.Document.FLAG_SUPPORTS_DELETE or DC.Document.FLAG_SUPPORTS_RENAME else 0)
         val uri = Uri.fromFile(entry.file)
         val mime = if (entry.directory) DC.Document.MIME_TYPE_DIR else MimeTypeMap.getSingleton().getMimeTypeFromExtension(entry.file.extension.lowercase(java.util.Locale.ROOT)) ?: "application/octet-stream"
-        return Doc(uri, label(uri), mime, entry.size, entry.modified, flags, entry.readable)
+        return Doc(uri, nativeLabels[entry.file.absolutePath] ?: entry.file.name, mime, entry.size, entry.modified, flags, entry.readable)
     }
     private fun document(uri: Uri, c: android.database.Cursor): Doc {
         fun string(name: String, fallback: String): String { val index = c.getColumnIndex(name); return if (index < 0 || c.isNull(index)) fallback else c.getString(index) }
@@ -88,6 +92,14 @@ internal class LocalStorage(private val context: Context) {
             catch (_: Exception) { throw IOException(appText("항목 생성 확인 실패. 대상 폴더에 미완성 항목이 남아 있을 수 있습니다."), e) }
             throw e
         }
+    }
+    fun iconDescriptor(uri: Uri): android.os.ParcelFileDescriptor {
+        if (direct(uri)) {
+            val entry = native.read(file(uri))
+            if (!entry.readable || entry.directory) throw IOException("Unreadable archive")
+            return android.os.ParcelFileDescriptor.open(entry.file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+        }
+        return resolver.openFileDescriptor(uri, "r") ?: throw IOException("Unreadable archive")
     }
     fun input(uri: Uri): InputStream = if (direct(uri)) native.input(file(uri)) else resolver.openInputStream(uri) ?: throw IOException(appText("원본 파일을 열 수 없습니다."))
     fun output(uri: Uri): OutputStream = if (direct(uri)) native.output(file(uri)) else resolver.openOutputStream(uri, "w") ?: throw IOException(appText("대상 파일을 열 수 없습니다."))

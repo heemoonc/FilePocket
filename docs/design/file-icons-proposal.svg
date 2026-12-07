@@ -1,0 +1,358 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2020" viewBox="0 0 1600 2020"><style>text{font-family:"Noto Sans CJK KR",sans-serif;letter-spacing:-.25px}</style>
+<rect x="0" y="0" width="1600" height="2020" rx="0" fill="#F3F5F9"/>
+<defs><clipPath id="icon-clip"><rect width="64" height="64" rx="12"/></clipPath></defs>
+<text x="64" y="62" font-size="15" fill="#4F46E5" font-weight="700" text-anchor="start">FILEPOCKET  /  ICON DESIGN</text>
+<text x="64" y="119" font-size="36" fill="#172033" font-weight="700" text-anchor="start">모양으로 찾고, 확장자로 확인</text>
+<text x="64" y="159" font-size="19" fill="#566179" font-weight="400" text-anchor="start">파일 아이콘 시안 · 색상 + 카테고리 그림 + 실제 확장자 · 리스트 기준 40dp</text>
+<rect x="64" y="196" width="1472" height="514" rx="20" fill="white"/>
+<text x="96" y="238" font-size="22" fill="#172033" font-weight="700" text-anchor="start">01   카테고리 아이콘</text>
+<text x="1500" y="238" font-size="15" fill="#647086" font-weight="400" text-anchor="end">벡터 원본 · 확대 시안</text>
+<rect x="96" y="272" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(130 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#187548"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="25" rx="2"/><path d="M15 18h34M15 26h34M26 10v25M37 10v25"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">XLS</text>
+</g>
+<g transform="translate(208 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#187548"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="25" rx="2"/><path d="M15 18h34M15 26h34M26 10v25M37 10v25"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">XLSX</text>
+</g>
+<text x="208" y="393" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">스프레드시트</text>
+<text x="208" y="425" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">XLS · XLSX · CSV · ODS</text>
+<rect x="336" y="272" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(370 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#B84727"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="22" rx="2"/><path d="M32 32v5M25 37h14M22 25v-5M29 25V15M36 25v-8M43 25V13"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PPT</text>
+</g>
+<g transform="translate(448 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#B84727"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="22" rx="2"/><path d="M32 32v5M25 37h14M22 25v-5M29 25V15M36 25v-8M43 25V13"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PPTX</text>
+</g>
+<text x="448" y="393" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">프레젠테이션</text>
+<text x="448" y="425" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">PPT · PPTX · ODP</text>
+<rect x="576" y="272" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(610 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#255ABE"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h24M20 17h24M20 24h24M20 31h16"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">DOC</text>
+</g>
+<g transform="translate(688 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#255ABE"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h24M20 17h24M20 24h24M20 31h16"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">DOCX</text>
+</g>
+<text x="688" y="393" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">워드 문서</text>
+<text x="688" y="425" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">DOC · DOCX · ODT</text>
+<rect x="816" y="272" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(896 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#BE3540"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h18l8 8v20H20ZM38 8v9h8M26 24h14M26 30h10"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PDF</text>
+</g>
+<text x="928" y="393" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">PDF 문서</text>
+<text x="928" y="425" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">PDF</text>
+<rect x="1056" y="272" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(1090 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#7650AF"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="9" width="38" height="27" rx="3"/><circle cx="41" cy="17" r="3"/><path d="m15 33 11-13 10 11 6-6 8 9"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">JPG</text>
+</g>
+<g transform="translate(1168 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#7650AF"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="9" width="38" height="27" rx="3"/><circle cx="41" cy="17" r="3"/><path d="m15 33 11-13 10 11 6-6 8 9"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PNG</text>
+</g>
+<text x="1168" y="393" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">이미지</text>
+<text x="1168" y="425" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">JPG · PNG · HEIC · WEBP</text>
+<rect x="1296" y="272" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(1330 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#A53769"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="8" width="40" height="29" rx="4"/><path d="m28 15 12 8-12 8Z" fill="white" stroke="none"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">MP4</text>
+</g>
+<g transform="translate(1408 294) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#A53769"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="8" width="40" height="29" rx="4"/><path d="m28 15 12 8-12 8Z" fill="white" stroke="none"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">MKV</text>
+</g>
+<text x="1408" y="393" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">동영상</text>
+<text x="1408" y="425" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">MP4 · MKV · AVI · MOV</text>
+<rect x="96" y="482" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(130 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#087781"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 29V12l17-4v17M28 17l17-4"/><ellipse cx="22" cy="30" rx="6" ry="4"/><ellipse cx="39" cy="26" rx="6" ry="4"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">MP3</text>
+</g>
+<g transform="translate(208 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#087781"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 29V12l17-4v17M28 17l17-4"/><ellipse cx="22" cy="30" rx="6" ry="4"/><ellipse cx="39" cy="26" rx="6" ry="4"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">FLAC</text>
+</g>
+<text x="208" y="603" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">오디오</text>
+<text x="208" y="635" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">MP3 · WAV · FLAC</text>
+<rect x="336" y="482" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(370 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#92601A"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M29 7h6v5h-6zm0 10h6v5h-6z" fill="white" stroke="none"/><rect x="27" y="27" width="10" height="10" rx="2"/><path d="M29 27v-5"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">ZIP</text>
+</g>
+<g transform="translate(448 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#92601A"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M29 7h6v5h-6zm0 10h6v5h-6z" fill="white" stroke="none"/><rect x="27" y="27" width="10" height="10" rx="2"/><path d="M29 27v-5"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">7Z</text>
+</g>
+<text x="448" y="603" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">압축 파일</text>
+<text x="448" y="635" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">ZIP · 7Z · RAR · TAR</text>
+<rect x="576" y="482" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(656 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#4C5871"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h24M20 17h24M20 24h24M20 31h16"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">TXT</text>
+</g>
+<text x="688" y="603" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">텍스트</text>
+<text x="688" y="635" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">TXT · LOG · SRT</text>
+<rect x="816" y="482" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(896 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#5353B7"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 29V12l9 10 9-10v17M44 10v20m-6-6 6 6 6-6"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">MD</text>
+</g>
+<text x="928" y="603" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">마크다운</text>
+<text x="928" y="635" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">MD · MARKDOWN</text>
+<rect x="1056" y="482" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(1136 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#36618C"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m22 12-10 10 10 10m20-20 10 10-10 10M36 9l-8 26"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">JSON</text>
+</g>
+<text x="1168" y="603" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">코드 · 데이터</text>
+<text x="1168" y="635" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">JSON · XML · KT · PY</text>
+<rect x="1296" y="482" width="224" height="188" rx="12" fill="#F7F8FB"/>
+<g transform="translate(1376 504) scale(1.0)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#626D7C"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 15q0-8 8-8t8 8q0 5-8 9v4"/><circle cx="32" cy="35" r="1" fill="white"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">BIN</text>
+</g>
+<text x="1408" y="603" font-size="18" fill="#172033" font-weight="600" text-anchor="middle">기타 파일</text>
+<text x="1408" y="635" font-size="12.5" fill="#566179" font-weight="400" text-anchor="middle">확장자 그대로 표시</text>
+<rect x="64" y="742" width="720" height="654" rx="20" fill="#FFFFFF"/>
+<text x="96" y="788" font-size="22" fill="#172033" font-weight="700" text-anchor="start">02   목록 적용 · 라이트</text>
+<text x="96" y="829" font-size="17" fill="#59657B" font-weight="400" text-anchor="start">저장소   ›   내부 저장소   ›   Download</text>
+<path d="M88 850H760" stroke="#E2E6EE"/>
+<rect x="96" y="884" width="23" height="23" rx="3" fill="none" stroke="#59657B"/>
+<g transform="translate(140 868) scale(0.875)">
+<path d="M6 19h19l6 6h27v25H6Z" fill="#D8A33A" stroke="#96651C" stroke-width="2"/><path d="M6 25h52" stroke="#96651C"/>
+</g>
+<text x="212" y="892" font-size="21" fill="#172033" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="212" y="921" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">폴더 · 12개 항목</text>
+<circle cx="737" cy="884" r="2" fill="#59657B"/>
+<circle cx="737" cy="892" r="2" fill="#59657B"/>
+<circle cx="737" cy="900" r="2" fill="#59657B"/>
+<rect x="96" y="968" width="23" height="23" rx="3" fill="none" stroke="#59657B"/>
+<g transform="translate(140 952) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#187548"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="25" rx="2"/><path d="M15 18h34M15 26h34M26 10v25M37 10v25"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">XLSX</text>
+</g>
+<text x="212" y="976" font-size="21" fill="#172033" font-weight="500" text-anchor="start">2026_매출보고서.xlsx</text>
+<text x="212" y="1005" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">8.9 MB · 2026.12.05</text>
+<circle cx="737" cy="968" r="2" fill="#59657B"/>
+<circle cx="737" cy="976" r="2" fill="#59657B"/>
+<circle cx="737" cy="984" r="2" fill="#59657B"/>
+<rect x="96" y="1052" width="23" height="23" rx="3" fill="none" stroke="#59657B"/>
+<g transform="translate(140 1036) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#B84727"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="22" rx="2"/><path d="M32 32v5M25 37h14M22 25v-5M29 25V15M36 25v-8M43 25V13"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PPTX</text>
+</g>
+<text x="212" y="1060" font-size="21" fill="#172033" font-weight="500" text-anchor="start">서비스 소개.pptx</text>
+<text x="212" y="1089" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">4.2 MB · 2026.12.05</text>
+<circle cx="737" cy="1052" r="2" fill="#59657B"/>
+<circle cx="737" cy="1060" r="2" fill="#59657B"/>
+<circle cx="737" cy="1068" r="2" fill="#59657B"/>
+<rect x="96" y="1136" width="23" height="23" rx="3" fill="none" stroke="#59657B"/>
+<g transform="translate(140 1120) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#BE3540"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h18l8 8v20H20ZM38 8v9h8M26 24h14M26 30h10"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PDF</text>
+</g>
+<text x="212" y="1144" font-size="21" fill="#172033" font-weight="500" text-anchor="start">제품 안내.pdf</text>
+<text x="212" y="1173" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">2.4 MB · 2026.12.04</text>
+<circle cx="737" cy="1136" r="2" fill="#59657B"/>
+<circle cx="737" cy="1144" r="2" fill="#59657B"/>
+<circle cx="737" cy="1152" r="2" fill="#59657B"/>
+<rect x="96" y="1220" width="23" height="23" rx="3" fill="none" stroke="#59657B"/>
+<g transform="translate(140 1204) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#7650AF"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="9" width="38" height="27" rx="3"/><circle cx="41" cy="17" r="3"/><path d="m15 33 11-13 10 11 6-6 8 9"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">JPG</text>
+</g>
+<text x="212" y="1228" font-size="21" fill="#172033" font-weight="500" text-anchor="start">여행 사진.jpg</text>
+<text x="212" y="1257" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">3.1 MB · 2026.12.03</text>
+<circle cx="737" cy="1220" r="2" fill="#59657B"/>
+<circle cx="737" cy="1228" r="2" fill="#59657B"/>
+<circle cx="737" cy="1236" r="2" fill="#59657B"/>
+<rect x="96" y="1304" width="23" height="23" rx="3" fill="none" stroke="#59657B"/>
+<g transform="translate(140 1288) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#A53769"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="8" width="40" height="29" rx="4"/><path d="m28 15 12 8-12 8Z" fill="white" stroke="none"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">MP4</text>
+</g>
+<text x="212" y="1312" font-size="21" fill="#172033" font-weight="500" text-anchor="start">제품 데모.mp4</text>
+<text x="212" y="1341" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">128 MB · 2026.12.02</text>
+<circle cx="737" cy="1304" r="2" fill="#59657B"/>
+<circle cx="737" cy="1312" r="2" fill="#59657B"/>
+<circle cx="737" cy="1320" r="2" fill="#59657B"/>
+<text x="96" y="1380" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">그림은 카테고리, 하단 글자는 실제 파일 형식입니다.</text>
+<rect x="816" y="742" width="720" height="654" rx="20" fill="#151A24"/>
+<text x="848" y="788" font-size="22" fill="#EAEFF9" font-weight="700" text-anchor="start">02   목록 적용 · 다크</text>
+<text x="848" y="829" font-size="17" fill="#ACB7CC" font-weight="400" text-anchor="start">저장소   ›   내부 저장소   ›   Download</text>
+<path d="M840 850H1512" stroke="#303848"/>
+<rect x="848" y="884" width="23" height="23" rx="3" fill="none" stroke="#ACB7CC"/>
+<g transform="translate(892 868) scale(0.875)">
+<path d="M6 19h19l6 6h27v25H6Z" fill="#D8A33A" stroke="#96651C" stroke-width="2"/><path d="M6 25h52" stroke="#96651C"/>
+</g>
+<text x="964" y="892" font-size="21" fill="#EAEFF9" font-weight="500" text-anchor="start">프로젝트 자료</text>
+<text x="964" y="921" font-size="15" fill="#ACB7CC" font-weight="400" text-anchor="start">폴더 · 12개 항목</text>
+<circle cx="1489" cy="884" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="892" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="900" r="2" fill="#ACB7CC"/>
+<rect x="848" y="968" width="23" height="23" rx="3" fill="none" stroke="#ACB7CC"/>
+<g transform="translate(892 952) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#187548"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="25" rx="2"/><path d="M15 18h34M15 26h34M26 10v25M37 10v25"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">XLSX</text>
+</g>
+<text x="964" y="976" font-size="21" fill="#EAEFF9" font-weight="500" text-anchor="start">2026_매출보고서.xlsx</text>
+<text x="964" y="1005" font-size="15" fill="#ACB7CC" font-weight="400" text-anchor="start">8.9 MB · 2026.12.05</text>
+<circle cx="1489" cy="968" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="976" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="984" r="2" fill="#ACB7CC"/>
+<rect x="848" y="1052" width="23" height="23" rx="3" fill="none" stroke="#ACB7CC"/>
+<g transform="translate(892 1036) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#B84727"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="22" rx="2"/><path d="M32 32v5M25 37h14M22 25v-5M29 25V15M36 25v-8M43 25V13"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PPTX</text>
+</g>
+<text x="964" y="1060" font-size="21" fill="#EAEFF9" font-weight="500" text-anchor="start">서비스 소개.pptx</text>
+<text x="964" y="1089" font-size="15" fill="#ACB7CC" font-weight="400" text-anchor="start">4.2 MB · 2026.12.05</text>
+<circle cx="1489" cy="1052" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1060" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1068" r="2" fill="#ACB7CC"/>
+<rect x="848" y="1136" width="23" height="23" rx="3" fill="none" stroke="#ACB7CC"/>
+<g transform="translate(892 1120) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#BE3540"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h18l8 8v20H20ZM38 8v9h8M26 24h14M26 30h10"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">PDF</text>
+</g>
+<text x="964" y="1144" font-size="21" fill="#EAEFF9" font-weight="500" text-anchor="start">제품 안내.pdf</text>
+<text x="964" y="1173" font-size="15" fill="#ACB7CC" font-weight="400" text-anchor="start">2.4 MB · 2026.12.04</text>
+<circle cx="1489" cy="1136" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1144" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1152" r="2" fill="#ACB7CC"/>
+<rect x="848" y="1220" width="23" height="23" rx="3" fill="none" stroke="#ACB7CC"/>
+<g transform="translate(892 1204) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#7650AF"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="9" width="38" height="27" rx="3"/><circle cx="41" cy="17" r="3"/><path d="m15 33 11-13 10 11 6-6 8 9"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">JPG</text>
+</g>
+<text x="964" y="1228" font-size="21" fill="#EAEFF9" font-weight="500" text-anchor="start">여행 사진.jpg</text>
+<text x="964" y="1257" font-size="15" fill="#ACB7CC" font-weight="400" text-anchor="start">3.1 MB · 2026.12.03</text>
+<circle cx="1489" cy="1220" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1228" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1236" r="2" fill="#ACB7CC"/>
+<rect x="848" y="1304" width="23" height="23" rx="3" fill="none" stroke="#ACB7CC"/>
+<g transform="translate(892 1288) scale(0.875)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#A53769"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="8" width="40" height="29" rx="4"/><path d="m28 15 12 8-12 8Z" fill="white" stroke="none"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">MP4</text>
+</g>
+<text x="964" y="1312" font-size="21" fill="#EAEFF9" font-weight="500" text-anchor="start">제품 데모.mp4</text>
+<text x="964" y="1341" font-size="15" fill="#ACB7CC" font-weight="400" text-anchor="start">128 MB · 2026.12.02</text>
+<circle cx="1489" cy="1304" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1312" r="2" fill="#ACB7CC"/>
+<circle cx="1489" cy="1320" r="2" fill="#ACB7CC"/>
+<text x="848" y="1380" font-size="15" fill="#ACB7CC" font-weight="400" text-anchor="start">그림은 카테고리, 하단 글자는 실제 파일 형식입니다.</text>
+<rect x="64" y="1428" width="1472" height="212" rx="20" fill="white"/>
+<text x="96" y="1473" font-size="22" fill="#172033" font-weight="700" text-anchor="start">03   APK 아이콘 우선순위</text>
+<g transform="translate(100 1500) scale(1.125)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#267844"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m23 12-4-6m22 6 4-6"/><path d="M17 25a15 15 0 0 1 30 0Z" fill="white" stroke="none"/><rect x="17" y="26" width="30" height="11" rx="3" fill="white" stroke="none"/><circle cx="25" cy="19" r="1.5" fill="#267844" stroke="none"/><circle cx="39" cy="19" r="1.5" fill="#267844" stroke="none"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">APK</text>
+</g>
+<text x="190" y="1528" font-size="20" fill="#172033" font-weight="600" text-anchor="start">기본 Android</text>
+<text x="190" y="1559" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">앱 아이콘이 없거나 불러오는 중</text>
+<text x="633" y="1543" font-size="32" fill="#8791A4" font-weight="400" text-anchor="start">→</text>
+<g transform="translate(706 1500) scale(1.125)">
+<rect x="0" y="0" width="64" height="64" rx="13" fill="#4F46E5"/>
+<g transform="translate(0 0) scale(.5926)"><path fill="white" d="M32 22h29l17 17v47H32Z"/><path fill="#C7D2FE" d="M61 22v17h17Z"/><path fill="#312E81" d="M23 51h62v21q0 14-31 20-31-6-31-20Z"/><path fill="none" stroke="white" stroke-width="3" d="M35 65q19 17 38 0"/></g>
+<rect x="27" y="48" width="37" height="16" rx="4" fill="#273346"/>
+<text x="45.5" y="60" font-size="10" fill="white" font-weight="700" text-anchor="middle">APK</text>
+</g>
+<text x="796" y="1528" font-size="20" fill="#172033" font-weight="600" text-anchor="start">앱 자체 아이콘</text>
+<text x="796" y="1559" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">읽기 성공 시 원래 아이콘 + APK 배지</text>
+<text x="96" y="1611" font-size="15" fill="#59657B" font-weight="400" text-anchor="start">자체 아이콘 예시: FilePocket 실제 앱 아이콘  ·  원격 APK는 아이콘 추출 전까지 기본형 표시</text>
+<rect x="64" y="1672" width="1472" height="284" rx="20" fill="white"/>
+<text x="96" y="1714" font-size="22" fill="#172033" font-weight="700" text-anchor="start">04   큰 아이콘 · 썸네일</text>
+<text x="1500" y="1714" font-size="15" fill="#647086" font-weight="400" text-anchor="end">사진·영상은 미리보기 위에 확장자 배지</text>
+<rect x="96" y="1740" width="440" height="180" rx="10" fill="#F3F5F9"/>
+<rect x="108" y="1752" width="164" height="112" rx="8" fill="#DCE6EC"/>
+<path d="M108 1864v-15l50-57 40 42 28-29 46 59Z" fill="#4D7378"/>
+<circle cx="235" cy="1774" r="10" fill="#F0BE54"/>
+<rect x="220" y="1842" width="44" height="20" rx="4" fill="#172033"/>
+<text x="242" y="1857" font-size="12" fill="white" font-weight="700" text-anchor="middle">JPG</text>
+<text x="292" y="1794" font-size="18" fill="#172033" font-weight="600" text-anchor="start">여행 사진.jpg</text>
+<text x="292" y="1823" font-size="14" fill="#59657B" font-weight="400" text-anchor="start">종류를 유지하는 배지</text>
+<rect x="576" y="1740" width="440" height="180" rx="10" fill="#F3F5F9"/>
+<rect x="588" y="1752" width="164" height="112" rx="8" fill="#DCE6EC"/>
+<path d="M588 1864v-15l50-57 40 42 28-29 46 59Z" fill="#4D7378"/>
+<circle cx="715" cy="1774" r="10" fill="#F0BE54"/>
+<circle cx="670" cy="1808" r="21" fill="#172033" opacity=".85"/><path d="m665 1798 15 10-15 10Z" fill="white"/>
+<rect x="700" y="1842" width="44" height="20" rx="4" fill="#172033"/>
+<text x="722" y="1857" font-size="12" fill="white" font-weight="700" text-anchor="middle">MP4</text>
+<text x="772" y="1794" font-size="18" fill="#172033" font-weight="600" text-anchor="start">제품 데모.mp4</text>
+<text x="772" y="1823" font-size="14" fill="#59657B" font-weight="400" text-anchor="start">종류를 유지하는 배지</text>
+<rect x="1056" y="1740" width="440" height="180" rx="10" fill="#F3F5F9"/>
+<g transform="translate(1122 1772) scale(1.125)">
+<rect x="0" y="0" width="64" height="64" rx="12" fill="#187548"/>
+<g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="25" rx="2"/><path d="M15 18h34M15 26h34M26 10v25M37 10v25"/></g>
+<rect x="0" y="43" width="64" height="21" rx="0" fill="#000000" opacity=".17" clip-path="url(#icon-clip)"/>
+<text x="32" y="58" font-size="12" fill="#FFFFFF" font-weight="700" text-anchor="middle">XLSX</text>
+</g>
+<text x="1252" y="1794" font-size="18" fill="#172033" font-weight="600" text-anchor="start">매출보고서.xlsx</text>
+<text x="1252" y="1823" font-size="14" fill="#59657B" font-weight="400" text-anchor="start">종류를 유지하는 배지</text>
+<text x="64" y="1996" font-size="13" fill="#647086" font-weight="400" text-anchor="start">DESIGN PROPOSAL 01     /     구현 전 검토용 시안 · 실제 앱 화면 캡처가 아닙니다.</text>
+</svg>

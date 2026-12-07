@@ -133,4 +133,53 @@ class NativeFileStoreTest {
         rejected { store.input(link) }; rejected { store.output(link) }
         assertEquals("original", file.readText())
     }
+    @Test fun bulkListingPreservesMetadataWithoutPerItemAuthorization() {
+        val root = temporary.newFolder("bulk")
+        val folder = File(root, "a/b/c/d/e/f/g/h").apply { mkdirs() }
+        repeat(512) { File(folder, "file-$it.txt").writeText("payload-$it") }
+        File(folder, "subfolder").mkdir()
+        var checks = 0
+        var rootQueries = 0
+        val store = NativeFileStore({ rootQueries++; listOf(root) }, { checks++; true })
+        // The old listing algorithm validates the same shared ancestry for every item.
+        store.read(folder)
+        val expected = folder.listFiles()!!.map { store.read(it) }.associateBy { it.file.name }
+        val legacyChecks = checks
+        val legacyRoots = rootQueries
+        checks = 0; rootQueries = 0
+        val actual = store.list(folder).associateBy { it.file.name }
+        assertEquals(expected, actual)
+        assertTrue("Authorization must not grow with item count: $checks", checks <= 3)
+        assertTrue("Root discovery must not grow with item count: $rootQueries", rootQueries <= 3)
+        println("514 entries incl. parent: legacy permission=$legacyChecks roots=$legacyRoots; bulk permission=$checks roots=$rootQueries")
+    }
+
+    @Test fun bulkListingDoesNotExposeOrTraverseDirectoryLinks() = scenario { root, store, _ ->
+        val outside = temporary.newFolder("outside-links")
+        File(outside, "private").writeText("keep")
+        val link = File(root, "folder-link")
+        Files.createSymbolicLink(link.toPath(), outside.toPath())
+        assertTrue(store.list(root).isEmpty())
+        rejected { store.list(link) }
+        assertEquals("keep", File(outside, "private").readText())
+    }
+
+    @Test fun listingRechecksAuthorizationBeforeReturningSnapshot() {
+        val root = temporary.newFolder("revoked-list")
+        File(root, "file").writeText("keep")
+        var checks = 0
+        val store = NativeFileStore({ listOf(root) }, { ++checks == 1 })
+        rejected { store.list(root) }
+        assertTrue(checks >= 2)
+    }
+
+    @Test fun nestedVolumeRootRetainsItsNonMutableCapability() {
+        val outer = temporary.newFolder("outer-volume")
+        val nested = File(outer, "nested-volume").apply { mkdir() }
+        val store = NativeFileStore({ listOf(outer, nested) }, { true })
+        val entry = store.list(outer).single()
+        assertEquals(store.read(nested), entry)
+        assertFalse(entry.mutable)
+    }
+
 }
